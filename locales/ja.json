@@ -1,0 +1,243 @@
+{
+  "_meta": {
+    "language": "日本語",
+    "code": "ja",
+    "version": "1"
+  },
+
+  "app": {
+    "name": "SitStandGo",
+    "brand": "SitStandGo"
+  },
+
+  "phase": {
+    "sit": "座る",
+    "stand": "立つ",
+    "move": "動く"
+  },
+
+  "status": {
+    "paused": "一時停止中",
+    "running": "実行中"
+  },
+
+  "controls": {
+    "play": "開始",
+    "pause": "一時停止",
+    "reset": "リセット",
+    "skip": "スキップ"
+  },
+
+  "cycles": {
+    "todayLabel": "今日のサイクル:"
+  },
+
+  "titleBar": {
+    "miniMode": "ミニモード",
+    "settings": "設定",
+    "hideToTray": "トレイに隠す",
+    "close": "閉じる"
+  },
+
+  "settings": {
+    "title": "設定",
+
+    "theme": {
+      "label": "テーマ",
+      "desc": "ダークまたはライトの外観",
+      "dark": "ダーク",
+      "light": "ライト"
+    },
+
+    "audioChimes": {
+      "label": "通知音",
+      "desc": "フェーズ変更時に音を再生します"
+    },
+
+    "sound": {
+      "label": "サウンド",
+      "desc": "各フェーズ切り替え時に再生する通知音を選びます"
+    },
+
+    "testSound": {
+      "label": "サウンドをテスト",
+      "desc": "通知音とシステムビープをプレビューします",
+      "button": "テスト"
+    },
+
+    "floatingPopup": {
+      "label": "フローティングポップアップウィンドウ",
+      "desc": "フェーズ変更時に、クリック可能なポップアップを画面に表示します（SitStandGo がトレイにある場合も動作します）"
+    },
+
+    "miniMode": {
+      "label": "ミニモード",
+      "desc": "コンパクトなデスクトップウィジェット — リング、時間、開始/リセット"
+    },
+
+    "pinMini": {
+      "label": "ミニタイマーを最前面に固定",
+      "desc": "ミニタイマーを他のアプリの上に表示し続けます"
+    },
+
+    "opacity": {
+      "label": "ウィンドウの不透明度",
+      "desc": "ミニモードでの半透明度（50–100%）"
+    },
+
+    "autoStart": {
+      "label": "タイマーを自動開始",
+      "desc": "起動時にカウントを開始します"
+    },
+
+    "launchOnBoot": {
+      "label": "起動時に開く",
+      "desc": "システムと一緒に起動します"
+    },
+
+    "debugMode": {
+      "label": "デバッグモード",
+      "desc": "20秒 / 8秒 / 2秒のフェーズ"
+    },
+
+    "language": {
+      "label": "言語",
+      "desc": "インターフェースの言語（デフォルトではシステムに従います）"
+    }
+  },
+
+  "support": {
+    "sectionTitle": "サポート",
+    "label": "SitStandGo をサポート",
+    "desc": "無料で広告なしのまま続けるためにご協力ください",
+    "button": "コーヒーをおごる",
+    "footerLink": "サポート"
+  },
+
+  "about": {
+    "sectionTitle": "SitStandGo について",
+    "version": "バージョン",
+    "updates": {
+      "label": "アップデート",
+      "desc": "新しいインストーラーを GitHub Releases で確認します"
+    },
+    "checkButton": "確認",
+    "madeFor": {
+      "label": "目的",
+      "value": "健康な立ち仕事の習慣のために"
+    },
+    "githubLink": "GitHub で見る →"
+  },
+
+  "footer": {
+    "quit": "終了"
+  },
+
+  "popup": {
+    "sit": {
+      "title": "立つ時間です",
+      "body": "8分間立ちましょう。",
+      "confirm": "立っています",
+      "snooze": "5分スヌーズ"
+    },
+    "stand": {
+      "title": "動く時間です",
+      "body": "2分間ストレッチするか歩きましょう。",
+      "confirm": "動いています",
+      "snooze": "1分スヌーズ"
+    },
+    "move": {
+      "title": "座る時間です",
+      "body": "今は座っていますよね？",
+      "confirm": "はい、座っています",
+      "snooze": "5分スヌーズ"
+    },
+    "snoozed": "スヌーズしました",
+    "confirmed": "確認しました",
+    "skip": "スキップ",
+    "dismiss": "閉じる",
+    "snoozeShort": "5分スヌーズ"
+  },
+
+  "tray": {
+    "open": "開く",
+    "play": "開始",
+    "pause": "一時停止",
+    "skipPhase": "フェーズをスキップ",
+    "resetPhase": "フェーズをリセット",
+    "quit": "終了",
+    "tooltip": "SitStandGo - {{phase}}（{{status}}）"
+  },
+
+  "updater": {
+    "available": {
+      "title": "アップデートがあります",
+      "message": "SitStandGo v{{version}} が利用可能です。",
+      "detail": "今すぐアップデートしますか？SitStandGo はアップデートをダウンロードし、インストールのために自動的に再起動します。後でを選ぶと、手動で確認するか別のバージョンがリリースされるまで、このバージョンをスキップします。",
+      "nowButton": "今すぐアップデート",
+      "laterButton": "後で"
+    },
+    "downloaded": {
+      "title": "アップデートの準備ができました",
+      "message": "SitStandGo v{{version}} がダウンロードされました。",
+      "detail": "今すぐ再起動してアップデートをインストールしますか？",
+      "nowButton": "今すぐ再起動",
+      "laterButton": "後で"
+    },
+    "installing": {
+      "title": "アップデートをインストール中",
+      "message": "SitStandGo v{{version}} の準備ができました。",
+      "detail": "アップデートのインストールを完了するため、SitStandGo は今すぐ再起動します。",
+      "button": "今すぐ再起動"
+    },
+    "failed": {
+      "titleDownload": "アップデートのダウンロードに失敗しました",
+      "messageDownload": "SitStandGo はアップデートをダウンロードできませんでした。",
+      "titleCheck": "アップデートの確認に失敗しました",
+      "messageCheck": "アップデートを確認できませんでした。",
+      "okButton": "OK"
+    },
+    "notAvailable": {
+      "title": "利用可能なアップデートはありません",
+      "message": "SitStandGo は最新です。",
+      "detail": "現在 v{{version}} を実行しています。",
+      "okButton": "OK"
+    },
+    "status": {
+      "checking": "GitHub Releases を確認中…",
+      "checkButton": "確認",
+      "checkingButton": "確認中…",
+      "checkingDev": "アップデート確認はインストール済みビルドで動作します。",
+      "alreadyChecking": "アップデート確認はすでに実行中です。",
+      "checkFailed": "アップデートを確認できませんでした。",
+      "checkComplete": "確認が完了しました。",
+      "downloaded": "v{{version}} はダウンロード済みで準備完了です。",
+      "skipped": "v{{version}} は今のところスキップされました。",
+      "installedAutoUpdates": "インストール済みビルドは自動的にアップデートできます。",
+      "unavailable": "アップデート状態を利用できません。",
+      "downloading": "アップデートをダウンロード中… {{percent}}%"
+    }
+  },
+
+  "mini": {
+    "expand": "メインウィンドウを開く",
+    "reset": "タイマーをリセット",
+    "minimize": "最小化",
+    "close": "SitStandGo を閉じる"
+  },
+
+  "language": {
+    "systemDefault": "システムに従う",
+    "names": {
+      "en": "English",
+      "zh": "中文",
+      "es": "Español",
+      "ko": "한국어",
+      "ja": "日本語",
+      "pt": "Português",
+      "ru": "Русский",
+      "tr": "Türkçe",
+      "vi": "Tiếng Việt"
+    }
+  }
+}

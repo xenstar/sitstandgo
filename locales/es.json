@@ -1,0 +1,243 @@
+{
+  "_meta": {
+    "language": "Español",
+    "code": "es",
+    "version": "1"
+  },
+
+  "app": {
+    "name": "SitStandGo",
+    "brand": "SitStandGo"
+  },
+
+  "phase": {
+    "sit": "Sentado",
+    "stand": "De pie",
+    "move": "Movimiento"
+  },
+
+  "status": {
+    "paused": "En pausa",
+    "running": "En ejecución"
+  },
+
+  "controls": {
+    "play": "Iniciar",
+    "pause": "Pausar",
+    "reset": "Restablecer",
+    "skip": "Saltar"
+  },
+
+  "cycles": {
+    "todayLabel": "Ciclos de hoy:"
+  },
+
+  "titleBar": {
+    "miniMode": "Modo mini",
+    "settings": "Configuración",
+    "hideToTray": "Ocultar en la bandeja",
+    "close": "Cerrar"
+  },
+
+  "settings": {
+    "title": "Configuración",
+
+    "theme": {
+      "label": "Tema",
+      "desc": "Apariencia oscura o clara",
+      "dark": "Oscuro",
+      "light": "Claro"
+    },
+
+    "audioChimes": {
+      "label": "Avisos sonoros",
+      "desc": "Reproducir sonido al cambiar de fase"
+    },
+
+    "sound": {
+      "label": "Sonido",
+      "desc": "Elige el aviso que se reproduce en cada cambio de fase"
+    },
+
+    "testSound": {
+      "label": "Probar sonido",
+      "desc": "Previsualiza el aviso y el pitido del sistema",
+      "button": "Probar"
+    },
+
+    "floatingPopup": {
+      "label": "Ventana emergente flotante",
+      "desc": "Muestra una ventana emergente clicable en pantalla al cambiar de fase (funciona incluso cuando SitStandGo está en la bandeja)"
+    },
+
+    "miniMode": {
+      "label": "Modo mini",
+      "desc": "Widget de escritorio compacto: anillo, tiempo e iniciar/restablecer"
+    },
+
+    "pinMini": {
+      "label": "Fijar temporizador mini encima",
+      "desc": "Mantén el temporizador mini visible sobre otras aplicaciones"
+    },
+
+    "opacity": {
+      "label": "Opacidad de la ventana",
+      "desc": "Translucidez en modo mini (50–100%)"
+    },
+
+    "autoStart": {
+      "label": "Iniciar temporizador automáticamente",
+      "desc": "Empezar a contar al abrir"
+    },
+
+    "launchOnBoot": {
+      "label": "Abrir al iniciar",
+      "desc": "Iniciar con el sistema"
+    },
+
+    "debugMode": {
+      "label": "Modo de depuración",
+      "desc": "Fases de 20 s / 8 s / 2 s"
+    },
+
+    "language": {
+      "label": "Idioma",
+      "desc": "Idioma de la interfaz (por defecto sigue el sistema)"
+    }
+  },
+
+  "support": {
+    "sectionTitle": "Soporte",
+    "label": "Apoya SitStandGo",
+    "desc": "Ayuda a mantenerlo gratis y sin anuncios",
+    "button": "Invítame un café",
+    "footerLink": "Soporte"
+  },
+
+  "about": {
+    "sectionTitle": "Acerca de SitStandGo",
+    "version": "Versión",
+    "updates": {
+      "label": "Actualizaciones",
+      "desc": "Consulta GitHub Releases para ver si hay un instalador más nuevo"
+    },
+    "checkButton": "Comprobar",
+    "madeFor": {
+      "label": "Hecho para",
+      "value": "Hábitos saludables en escritorios de pie"
+    },
+    "githubLink": "Ver en GitHub →"
+  },
+
+  "footer": {
+    "quit": "Salir"
+  },
+
+  "popup": {
+    "sit": {
+      "title": "Hora de ponerse de pie",
+      "body": "Ponte de pie durante 8 minutos.",
+      "confirm": "Estoy de pie",
+      "snooze": "Posponer 5 min"
+    },
+    "stand": {
+      "title": "Hora de moverse",
+      "body": "Estira o camina durante 2 minutos.",
+      "confirm": "Me estoy moviendo",
+      "snooze": "Posponer 1 min"
+    },
+    "move": {
+      "title": "Hora de sentarse",
+      "body": "Estoy sentado, ¿verdad?",
+      "confirm": "Sí, sentado",
+      "snooze": "Posponer 5 min"
+    },
+    "snoozed": "Pospuesto",
+    "confirmed": "Confirmado",
+    "skip": "Saltar",
+    "dismiss": "Descartar",
+    "snoozeShort": "Posponer 5 m"
+  },
+
+  "tray": {
+    "open": "Abrir",
+    "play": "Iniciar",
+    "pause": "Pausar",
+    "skipPhase": "Saltar fase",
+    "resetPhase": "Restablecer fase",
+    "quit": "Salir",
+    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+  },
+
+  "updater": {
+    "available": {
+      "title": "Actualización disponible",
+      "message": "SitStandGo v{{version}} está disponible.",
+      "detail": "¿Quieres actualizar ahora? SitStandGo descargará la actualización y se reiniciará automáticamente para instalarla. Elige Más tarde para omitir esta versión hasta que compruebes manualmente o se publique otra versión.",
+      "nowButton": "Actualizar ahora",
+      "laterButton": "Más tarde"
+    },
+    "downloaded": {
+      "title": "Actualización lista",
+      "message": "SitStandGo v{{version}} se ha descargado.",
+      "detail": "¿Reiniciar ahora para instalar la actualización?",
+      "nowButton": "Reiniciar ahora",
+      "laterButton": "Más tarde"
+    },
+    "installing": {
+      "title": "Instalando actualización",
+      "message": "SitStandGo v{{version}} está listo.",
+      "detail": "SitStandGo se reiniciará ahora para terminar de instalar la actualización.",
+      "button": "Reiniciar ahora"
+    },
+    "failed": {
+      "titleDownload": "Falló la descarga de la actualización",
+      "messageDownload": "SitStandGo no pudo descargar la actualización.",
+      "titleCheck": "Falló la comprobación de actualizaciones",
+      "messageCheck": "No se pudo comprobar si hay actualizaciones.",
+      "okButton": "OK"
+    },
+    "notAvailable": {
+      "title": "No hay actualizaciones disponibles",
+      "message": "SitStandGo está actualizado.",
+      "detail": "Estás usando v{{version}}.",
+      "okButton": "OK"
+    },
+    "status": {
+      "checking": "Comprobando GitHub Releases…",
+      "checkButton": "Comprobar",
+      "checkingButton": "Comprobando…",
+      "checkingDev": "Las comprobaciones de actualización funcionan en compilaciones instaladas.",
+      "alreadyChecking": "Ya hay una comprobación de actualización en curso.",
+      "checkFailed": "No se pudo comprobar si hay actualizaciones.",
+      "checkComplete": "Comprobación completada.",
+      "downloaded": "v{{version}} está descargada y lista.",
+      "skipped": "v{{version}} omitida por ahora.",
+      "installedAutoUpdates": "Las compilaciones instaladas pueden actualizarse automáticamente.",
+      "unavailable": "Estado de actualización no disponible.",
+      "downloading": "Descargando actualización… {{percent}}%"
+    }
+  },
+
+  "mini": {
+    "expand": "Abrir ventana principal",
+    "reset": "Restablecer temporizador",
+    "minimize": "Minimizar",
+    "close": "Cerrar SitStandGo"
+  },
+
+  "language": {
+    "systemDefault": "Seguir el sistema",
+    "names": {
+      "en": "English",
+      "zh": "中文",
+      "es": "Español",
+      "ko": "한국어",
+      "ja": "日本語",
+      "pt": "Português",
+      "ru": "Русский",
+      "tr": "Türkçe",
+      "vi": "Tiếng Việt"
+    }
+  }
+}

@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>StandFit — Mini Player v4 (130×110 compact pill)</title>
+  <style>
+    /* =========================================================
+       Page-level styling (preview only — not part of the app)
+       ========================================================= */
+    :root {
+      /* Dark page chrome (preview frame, not the widget itself) */
+      --page-bg-1: #0f1115;
+      --page-bg-2: #161a22;
+      --page-text: #e6ebf2;
+      --page-text-dim: #98a2b3;
+      --page-text-faint: #6b7384;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: linear-gradient(180deg, var(--page-bg-1), var(--page-bg-2));
+      color: var(--page-text);
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system,
+                   BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 48px 24px 80px;
+    }
+    header { text-align: center; margin-bottom: 36px; }
+    header h1 {
+      font-size: 22px; font-weight: 600; letter-spacing: 0.2px;
+      margin-bottom: 6px;
+    }
+    header p {
+      color: var(--page-text-dim); font-size: 13px;
+    }
+
+    .row {
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 48px; flex-wrap: wrap;
+      max-width: 980px; margin: 0 auto;
+    }
+    .cell {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .caption {
+      font-size: 12px; color: var(--page-text-dim);
+      text-align: center; line-height: 1.6;
+    }
+    .caption .dim { color: var(--page-text-faint); }
+
+    .geom {
+      max-width: 760px; margin: 48px auto 0;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--page-text-dim);
+      line-height: 1.7;
+    }
+    .geom b { color: var(--page-text); }
+    .geom code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11.5px; color: #d8e0ec;
+    }
+
+    /* =========================================================
+       EXACT tokens copied from index.html :root / :root[data-theme]
+       ========================================================= */
+    .window {
+      /* defaults = dark (matches :root in index.html) */
+      --text-primary: rgba(255, 255, 255, 0.94);
+      --text-secondary: rgba(255, 255, 255, 0.62);
+      --text-tertiary: rgba(255, 255, 255, 0.42);
+
+      --card-fill: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.10);
+      --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.45),
+                     0 2px 6px rgba(0, 0, 0, 0.30),
+                     inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+      --phase-sit:   #5b8def;
+      --phase-stand: #f5a524;
+      --phase-move:  #22c55e;
+    }
+    .window.opt-light {
+      --text-primary: rgba(20, 22, 40, 0.92);
+      --text-secondary: rgba(20, 22, 40, 0.62);
+      --text-tertiary: rgba(20, 22, 40, 0.42);
+
+      --card-fill: rgba(255, 255, 255, 0.55);
+      --card-border: rgba(255, 255, 255, 0.85);
+      --card-shadow: 0 20px 60px rgba(80, 70, 160, 0.18),
+                     0 2px 6px rgba(80, 70, 160, 0.10),
+                     inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      --phase-sit:   #5b8def;
+      --phase-stand: #f5a524;
+      --phase-move:  #22c55e;
+    }
+
+    /* =========================================================
+       EXACT mini-mode CSS block copied verbatim from index.html
+       (lines 820-1041 of that file). The only difference is that
+       `.is-mini-mode` selectors are rewritten as `.window .app ...`
+       so the same rules apply inside the preview.
+       ========================================================= */
+
+    /* Window size — compact horizontal pill, no inner padding.
+       Geometry: 8 (left pad) + 96 (ring) + 6 (gutter) + 14 (dot
+       column) + 6 (right pad) = 130. `margin: 0` and `overflow:
+       hidden` ensure the card fills the entire window content area. */
+    .window .app {
+      width: 130px;
+      height: 110px;
+      padding: 0;
+      margin: 0;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    /* The controls row is hidden entirely in mini mode — the ring is
+       the play/pause target and the dot column handles everything else. */
+    .window .controls { display: none !important; }
+
+    /* Card becomes the widget surface. `width: 100%; height: 100%;
+       margin: 0;` are critical — without them the card only fills
+       the content box of its flex parent, and the host OS wallpaper
+       bleeds through at the edges. Border-radius reduced to 14px to
+       match the smaller 130x110 window. */
+    .window .card {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      border-radius: 14px;
+      background: var(--card-fill);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+    }
+
+    /* Light-mode override for the card surface. The default light
+       tokens use a translucent white card that reads as washed-out
+       on a busy desktop. For the compact mini widget we want a
+       crisp, opaque white surface with a softer indigo shadow. */
+    .window.opt-light .card {
+      background: #ffffff;
+      border-color: rgba(99, 102, 241, 0.10);
+      box-shadow:
+        0 8px 32px rgba(99, 102, 241, 0.18),
+        0 1px 3px rgba(99, 102, 241, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* The ring is absolutely positioned on the left side and vertically
+       centred. The hero is a plain block. */
+    .window .hero {
+      flex: 1;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 0;
+      min-height: 0;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+    }
+
+    /* Ring geometry — 96×96, absolutely positioned at left:8 with
+       vertical centering. Stroke 5px (thinner for the compact form). */
+    .window .ring-wrap {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 96px;
+      height: 96px;
+    }
+    .window .ring-track,
+    .window .ring-progress {
+      stroke-width: 5;
+    }
+    .window .ring-track {
+      stroke: rgba(255, 255, 255, 0.18);
+    }
+    /* Light-mode ring track: 0.18 so the unfilled portion is clearly
+       visible on the white card. */
+    .window.opt-light .ring-track {
+      stroke: rgba(20, 22, 40, 0.18);
+    }
+
+    /* Inner column: phase label (small, tracked, uppercase) above the
+       time text (semibold, tabular). */
+    .window .ring-center {
+      gap: 2px;
+    }
+    .window .phase-label {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      margin-bottom: 0;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color 400ms ease-out;
+    }
+    .window .time-text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-top: 0;
+      line-height: 1;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .window .status-badge { display: none !important; }
+
+    /* Phase-tinted text — the brief asks for STAND with orange. We
+       use the more saturated #ea7c1c for the light theme so the
+       ring + label have punch on the white card. */
+    .window .phase-label { color: var(--phase-stand); }
+    .window .ring-progress { stroke: var(--phase-stand); }
+    .window.opt-light[data-phase="stand"] .phase-label { color: #ea7c1c; }
+    .window.opt-light[data-phase="stand"] .ring-progress { stroke: #ea7c1c; }
+    .window.opt-light[data-phase="sit"] .phase-label { color: #3a7ad9; }
+    .window.opt-light[data-phase="sit"] .ring-progress { stroke: #3a7ad9; }
+    .window.opt-light[data-phase="move"] .phase-label { color: #16a34a; }
+    .window.opt-light[data-phase="move"] .ring-progress { stroke: #16a34a; }
+
+    /* Mini-mode dot column (right side) — vertical, right-aligned, 14px. */
+    .window .mini-dots {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      z-index: 6;
+    }
+
+    .window .mini-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      color: var(--text-tertiary);
+      transition: background 160ms ease-out, color 160ms ease-out,
+                  transform 120ms ease-out;
+      -webkit-app-region: no-drag;
+    }
+    .window .mini-dot:hover {
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text-primary);
+    }
+    .window.opt-light .mini-dot:hover {
+      background: rgba(20, 22, 40, 0.08);
+    }
+    .window .mini-dot:active { transform: scale(0.92); }
+    .window .mini-dot svg { width: 9px; height: 9px; display: block; }
+
+    /* Close dot — stronger hover to mark it as destructive. */
+    .window .mini-dot.is-close:hover {
+      background: rgba(220, 70, 70, 0.18);
+      color: #ff8a85;
+    }
+
+    /* =========================================================
+       Preview-window framing (the OS-style drop shadow)
+       =========================================================
+       No internal padding — the card must fill the 130x110 .app
+       edge-to-edge. The drop shadow + rounded border on .window
+       sell the floating-OS-window look while the card sits flush
+       against the inside. */
+    .window {
+      position: relative;
+      border-radius: 14px;          /* matches the card's 14px radius */
+      padding: 0;
+      background: transparent;
+    }
+    /* Light-mode preview: paint the entire .window white so the
+       card and the wrapper read as one continuous white surface.
+       This matches what production will look like once the
+       .card { background: #ffffff } rule applies to a card that
+       actually fills the 130x110 window. */
+    .window.opt-light {
+      background: #ffffff;
+    }
+    /* Drop shadow under the widget — sells the "floating OS window" look. */
+    .window::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(60% 60% at 50% 100%,
+                        rgba(0, 0, 0, 0.35) 0%,
+                        transparent 70%);
+      z-index: -1;
+      filter: blur(14px);
+    }
+
+    /* Subtle debug overlay — ring bounding box and dot column bounding
+       box drawn as 1px dashed lines so the user can visually confirm
+       the 6px gap. Off by default; toggle with the checkbox. */
+    .window.show-debug::after,
+    .window .ring-wrap::before,
+    .window .mini-dots::before {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+    }
+    .window.show-debug .ring-wrap::before {
+      inset: 0;
+      border: 1px dashed rgba(91, 141, 239, 0.55);
+      border-radius: 50%;
+    }
+    .window.show-debug .mini-dots::before {
+      top: -2px; bottom: -2px; left: -2px; right: -2px;
+      border: 1px dashed rgba(34, 197, 94, 0.55);
+      border-radius: 4px;
+    }
+
+    /* Page-level debug toggle */
+    .debug-toggle {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; margin: 24px auto 0;
+      font-size: 12px; color: var(--page-text-dim);
+    }
+    .debug-toggle input { accent-color: #7c5cff; }
+
+    /* =========================================================
+       Mini-player skeleton (matches index.html DOM shape)
+       ========================================================= */
+    .app {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    .stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .card { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+    .hero { display: flex; }
+    .ring-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Mini-player v4 — 130×110 compact pill</h1>
+      <p>Tap the ring to play/pause. Four dots on the right = open main / reset / minimize / close.</p>
+    </header>
+
+    <div class="row">
+      <!-- Light theme -->
+      <div class="cell">
+        <div class="window opt-light" data-phase="stand">
+          <div class="app">
+            <div class="stage">
+              <div class="card">
+                <div class="hero">
+                  <div class="ring-wrap">
+                    <svg class="ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+                      <circle class="ring-track" cx="130" cy="130" r="125"></circle>
+                      <circle class="ring-progress" cx="130" cy="130" r="125"
+                              stroke="#f5a524"
+                              transform="rotate(-90 130 130)"
+                              stroke-dasharray="785.398"
+                              stroke-dashoffset="486.947"
+                              stroke-linecap="round"
+                              fill="none"></circle>
+                    </svg>
+                    <div class="ring-center">
+                      <div class="phase-label">Stand</div>
+                      <div class="time-text">07:39</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini dot column (right side) — exact copy from index.html -->
+              <div class="mini-dots" role="group" aria-label="Window controls">
+                <button class="mini-dot" type="button" aria-label="Open main window">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 4h6v6"></path>
+                    <path d="M20 4l-7 7"></path>
+                    <path d="M10 20H4v-6"></path>
+                    <path d="M4 20l7-7"></path>
+                  </svg>
+                </button>
+                <button class="mini-dot" type="button" aria-label="Reset timer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                    <path d="M3 4v5h5"></path>
+                  </svg>
+                </button>
+                <button class="mini-dot" type="button" aria-label="Minimize">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                  </svg>
+                </button>
+                <button class="mini-dot is-close" type="button" aria-label="Close StandFit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <b>Light theme</b> · 130×110<br>
+          <span class="dim">Crisp white card · indigo shadow · saturated phase accent</span>
+        </div>
+      </div>
+
+      <!-- Dark theme -->
+      <div class="cell">
+        <div class="window opt-dark" data-phase="stand">
+          <div class="app">
+            <div class="stage">
+              <div class="card">
+                <div class="hero">
+                  <div class="ring-wrap">
+                    <svg class="ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+                      <circle class="ring-track" cx="130" cy="130" r="125"></circle>
+                      <circle class="ring-progress" cx="130" cy="130" r="125"
+                              stroke="#f5a524"
+                              transform="rotate(-90 130 130)"
+                              stroke-dasharray="785.398"
+                              stroke-dashoffset="486.947"
+                              stroke-linecap="round"
+                              fill="none"></circle>
+                    </svg>
+                    <div class="ring-center">
+                      <div class="phase-label">Stand</div>
+                      <div class="time-text">07:39</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mini-dots" role="group" aria-label="Window controls">
+                <button class="mini-dot" type="button" aria-label="Open main window">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 4h6v6"></path>
+                    <path d="M20 4l-7 7"></path>
+                    <path d="M10 20H4v-6"></path>
+                    <path d="M4 20l7-7"></path>
+                  </svg>
+                </button>
+                <button class="mini-dot" type="button" aria-label="Reset timer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                    <path d="M3 4v5h5"></path>
+                  </svg>
+                </button>
+                <button class="mini-dot" type="button" aria-label="Minimize">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                  </svg>
+                </button>
+                <button class="mini-dot is-close" type="button" aria-label="Close StandFit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <b>Dark theme</b> · 130×110<br>
+          <span class="dim">Same geometry, phase-tinted text</span>
+        </div>
+      </div>
+    </div>
+
+    <label class="debug-toggle">
+      <input type="checkbox" id="debug-toggle">
+      Show bounding boxes (ring in blue, dot column in green)
+    </label>
+
+    <div class="geom">
+      <b>Geometry (no dead zone):</b><br>
+      <code>ring-wrap</code> · <code>left: 8px; top: 50%; transform: translateY(-50%)</code> · 96 × 96 · stroke <b>5px</b> → x <b>8 – 104</b>, y <b>7 – 103</b><br>
+      <code>mini-dots</code> · <code>right: 6px; top: 50%; transform: translateY(-50%)</code> · 4 × 14 + 3 × 3 gap → x <b>110 – 124</b>, y <b>22.5 – 87.5</b><br>
+      Horizontal gutter between ring right edge (x=104) and dot column left edge (x=110) = <b>6 px</b><br>
+      Total width: 8 (left pad) + 96 (ring) + 6 (gutter) + 14 (dot column) + 6 (right pad) = <b>130 px</b><br>
+      Time text 22px · phase label 8px · ring stroke 5px (thinner for the compact form)<br>
+      <br>
+      <b>Light-theme colors (mini only):</b><br>
+      Card background: <code>#ffffff</code> (was <code>rgba(255,255,255,0.55)</code> — washed out)<br>
+      Card shadow: <code>0 8px 32px rgba(99,102,241,0.18)</code> (was the translucent purple) — more visible<br>
+      Ring track: <code>rgba(20,22,40,0.18)</code> (was <code>0.12</code>) — clearer on white<br>
+      STAND phase: <code>#ea7c1c</code> (was <code>#f5a524</code>) — more saturated for white card<br>
+      SIT phase: <code>#3a7ad9</code> (was <code>#5b8def</code>) — slightly deeper<br>
+      MOVE phase: <code>#16a34a</code> (was <code>#22c55e</code>) — slightly deeper
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('debug-toggle').addEventListener('change', (ev) => {
+      document.querySelectorAll('.window').forEach((w) => {
+        w.classList.toggle('show-debug', ev.target.checked);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-phase-accent="sit">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>SitStandGo</title>
+  <style>
+    :root {
+      --bg-grad-1: #1a1530;
+      --bg-grad-2: #0f1d3a;
+      --bg-grad-3: #2a1245;
+
+      --text-primary: rgba(255, 255, 255, 0.94);
+      --text-secondary: rgba(255, 255, 255, 0.66);
+      --text-tertiary: rgba(255, 255, 255, 0.42);
+
+      --card-fill: rgba(20, 16, 40, 0.78);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --card-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 4px 12px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+      --pill-bg: rgba(255, 255, 255, 0.08);
+      --pill-border: rgba(255, 255, 255, 0.14);
+
+      --phase-sit: #5b8def;
+      --phase-stand: #f5a524;
+      --phase-move: #22c55e;
+
+      --popover-accent: #5a8df0;
+      --popover-accent-shadow: rgba(90, 141, 240, 0.45);
+
+      --focus-ring: 0 0 0 2px rgba(124, 92, 255, 0.55);
+
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --card-fill: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(20, 22, 40, 0.10);
+      --card-shadow:
+        0 24px 60px rgba(80, 70, 160, 0.22),
+        0 4px 12px rgba(80, 70, 160, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --text-primary: rgba(20, 22, 40, 0.92);
+      --text-secondary: rgba(20, 22, 40, 0.66);
+      --text-tertiary: rgba(20, 22, 40, 0.46);
+      --pill-bg: rgba(20, 22, 40, 0.06);
+      --pill-border: rgba(20, 22, 40, 0.10);
+      --focus-ring: 0 0 0 2px rgba(77, 139, 255, 0.55);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable",
+                   "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      background: transparent;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    button:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* =========================================================
+       Popup shell
+       ========================================================= */
+    .popup {
+      width: 340px;
+      height: 180px;
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-radius: 18px;
+      background: var(--card-fill);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      position: relative;
+      overflow: hidden;
+      /* Subtle accent halo along the top edge driven by phase accent. */
+    }
+    .popup::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--popover-accent);
+      opacity: 0.85;
+    }
+
+    /* Header row: drag handle + close */
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      -webkit-app-region: drag;
+      flex-shrink: 0;
+    }
+    .popup-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      flex-shrink: 0;
+    }
+    :root[data-theme="light"] .popup-icon-wrap {
+      background: rgba(20, 22, 40, 0.04);
+      border-color: rgba(20, 22, 40, 0.08);
+    }
+    .popup-icon-wrap svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      color: var(--popover-accent);
+    }
+    .popup-title-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 0;
+    }
+    .popup-eyebrow {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--popover-accent);
+    }
+    .popup-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .popup-close {
+      -webkit-app-region: no-drag;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: var(--text-tertiary);
+      transition: background 160ms ease-out, color 160ms ease-out, transform 160ms ease-out;
+      flex-shrink: 0;
+    }
+    .popup-close:hover {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+    }
+    .popup-close:active { transform: scale(0.92); }
+    .popup-close svg { width: 14px; height: 14px; }
+
+    /* Body text */
+    .popup-body {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    /* Action row */
+    .popup-actions {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .popup-actions-left {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pop-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      transition:
+        transform 120ms ease-out,
+        background 180ms ease-out,
+        box-shadow 180ms ease-out,
+        filter 180ms ease-out,
+        color 180ms ease-out;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pop-btn.primary {
+      background: var(--popover-accent);
+      color: #ffffff;
+      box-shadow:
+        0 6px 14px var(--popover-accent-shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .pop-btn.primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .pop-btn.primary:active {
+      transform: translateY(0);
+      filter: brightness(0.96);
+    }
+    .pop-btn.primary.is-confirmed {
+      background: rgba(120, 200, 140, 0.95);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.30);
+    }
+    .pop-btn.ghost {
+      background: var(--pill-bg);
+      border-color: var(--pill-border);
+      color: var(--text-secondary);
+    }
+    .pop-btn.ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+    :root[data-theme="light"] .pop-btn.ghost:hover {
+      background: rgba(20, 22, 40, 0.10);
+    }
+    .pop-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+      transform: none;
+    }
+
+    .pop-link {
+      background: transparent;
+      border: 0;
+      color: var(--text-tertiary);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: color 160ms ease-out, background 160ms ease-out;
+    }
+    .pop-link:hover {
+      color: var(--text-secondary);
+      background: var(--pill-bg);
+    }
+
+    /* Phase accent overrides drive the primary button fill. */
+    :root[data-phase-accent="sit"]   { --popover-accent: #5a8df0;
+                                        --popover-accent-shadow: rgba(90, 141, 240, 0.45); }
+    :root[data-phase-accent="stand"] { --popover-accent: #f0a45a;
+                                        --popover-accent-shadow: rgba(240, 164, 90, 0.45); }
+    :root[data-phase-accent="move"]  { --popover-accent: #5acf8a;
+                                        --popover-accent-shadow: rgba(90, 207, 138, 0.45); }
+  </style>
+</head>
+<body>
+  <div class="popup" id="popup">
+    <div class="popup-header">
+      <div class="popup-icon-wrap" aria-hidden="true">
+        <svg id="phase-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- default icon (will be swapped per phase) -->
+          <circle cx="12" cy="12" r="9"></circle>
+        </svg>
+      </div>
+      <div class="popup-title-wrap">
+        <span class="popup-eyebrow" id="popup-eyebrow" data-i18n="app.brand">SitStandGo</span>
+        <span class="popup-title" id="popup-title" data-i18n="popup.sit.title">Time to stand</span>
+      </div>
+      <button class="popup-close" id="popup-close" type="button" data-i18n-aria="popup.dismiss" aria-label="Dismiss">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="popup-body" id="popup-body" data-i18n="popup.sit.body">Stand up for 8 minutes.</div>
+
+    <div class="popup-actions">
+      <div class="popup-actions-left">
+        <button class="pop-btn primary" id="popup-confirm" type="button" data-i18n="popup.sit.confirm">I'm standing</button>
+        <button class="pop-btn ghost"   id="popup-snooze"  type="button" data-i18n="popup.snoozeShort">Snooze 5m</button>
+      </div>
+      <button class="pop-link" id="popup-skip" type="button" data-i18n="popup.skip">Skip</button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    (function () {
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        root:         document.documentElement,
+        icon:         $('phase-icon'),
+        eyebrow:      $('popup-eyebrow'),
+        title:        $('popup-title'),
+        body:         $('popup-body'),
+        confirm:      $('popup-confirm'),
+        snooze:       $('popup-snooze'),
+        skip:         $('popup-skip'),
+        close:        $('popup-close'),
+      };
+
+      // ---- i18n ----
+      // The popup window is short-lived and only ever shows one
+      // transition at a time. We still subscribe to locale changes so
+      // a switch from main hot-swaps the active popup immediately.
+      let i18nStrings = null;
+
+      function t(keyPath) {
+        if (!i18nStrings || typeof keyPath !== 'string') return keyPath || '';
+        const parts = keyPath.split('.');
+        let cur = i18nStrings;
+        for (const p of parts) {
+          if (cur == null || typeof cur !== 'object') return keyPath;
+          cur = cur[p];
+        }
+        return typeof cur === 'string' ? cur : keyPath;
+      }
+
+      function applyStrings() {
+        if (!i18nStrings) return;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          el.setAttribute('aria-label', t(el.dataset.i18nAria));
+        });
+        // If the transition payload arrived before locale strings finished
+        // loading, the static data-i18n defaults above can overwrite it.
+        // Re-apply the payload so STAND -> MOVE stays "I'm moving" instead
+        // of falling back to the initial "I'm standing" HTML defaults.
+        if (latestTransitionPayload) renderPayload(latestTransitionPayload);
+      }
+
+      // Inline SVG paths per phase. The icon colour is driven by CSS
+      // (currentColor -> var(--popover-accent)), so we only swap geometry.
+      const ICONS = {
+        sit:   '<path d="M5 7h14v10H5z"></path>' +
+               '<path d="M8 12h8M8 15h5"></path>' +
+               '<rect x="8" y="4" width="8" height="3" rx="1"></rect>',
+        stand: '<path d="M12 4v6"></path>' +
+               '<path d="M5 12h14"></path>' +
+               '<path d="M9 18l3 3 3-3"></path>' +
+               '<path d="M5 8l3-3M19 8l-3-3"></path>',
+        move:  '<path d="M13 4l4 4-4 4"></path>' +
+               '<path d="M11 20l-4-4 4-4"></path>' +
+               '<path d="M17 4l-10 16"></path>',
+      };
+
+      let popupTransitionId = null;
+      let latestTransitionPayload = null;
+
+      function applyPhaseIcon(phase) {
+        const key = (phase && ICONS[phase]) ? phase : 'sit';
+        els.icon.innerHTML = ICONS[key];
+      }
+
+      function dismissSoon(delayMs) {
+        setTimeout(() => {
+          try { window.api.closePopup(); } catch (_) {}
+        }, delayMs);
+      }
+
+      /**
+       * Apply a transition payload to the popup UI. The popup window is
+       * created on-demand by main when a phase transition happens; we
+       * receive the payload via the `phase:transition` channel.
+       */
+      function renderPayload(p) {
+        if (!p) return;
+        latestTransitionPayload = p;
+
+        const copyKey = p.from || 'sit';
+        const targetPhase = p.to || p.from || 'stand';
+        const phaseDisplay = t('phase.' + targetPhase);
+
+        els.root.dataset.phaseAccent = targetPhase;
+        els.eyebrow.textContent = t('app.brand') + ' • ' + phaseDisplay;
+        els.title.textContent   = p.title || t('popup.' + copyKey + '.title');
+        els.body.textContent    = p.body  || t('popup.' + copyKey + '.body');
+
+        els.confirm.textContent = p.confirmLabel || t('popup.' + copyKey + '.confirm');
+        els.snooze.textContent  = p.snoozeLabel  || t('popup.' + copyKey + '.snooze');
+
+        // Reset visual state from any previous render.
+        els.confirm.classList.remove('is-confirmed');
+        els.confirm.disabled = false;
+        els.snooze.disabled  = false;
+        els.skip.disabled    = false;
+
+        applyPhaseIcon(p.to || p.from);
+
+        // Track the snooze length so the snooze button knows how much
+        // to add to the timer.
+        els.snooze.dataset.seconds = String(p.snoozeSeconds || 300);
+        popupTransitionId = p.id;
+      }
+
+      // ---- Buttons ----
+      els.confirm.addEventListener('click', async () => {
+        const btn = els.confirm;
+        btn.classList.add('is-confirmed');
+        btn.textContent = t('popup.confirmed');
+        btn.disabled = true;
+        try {
+          const result = await window.api.confirm(popupTransitionId);
+          if (!result || result.ok === false) {
+            // Stale transition — the user is acknowledging a transition
+            // that has since resolved. Force a fresh broadcast so the
+            // main window reflects the actual current state.
+            console.warn('popup confirm returned ok=false (stale)');
+          }
+        } catch (e) { console.error('popup confirm failed', e); }
+        dismissSoon(700);
+      });
+
+      els.snooze.addEventListener('click', async () => {
+        els.snooze.disabled = true;
+        els.snooze.textContent = t('popup.snoozed');
+        const seconds = Math.max(1, Math.min(900, Number(els.snooze.dataset.seconds) || 300));
+        try {
+          const result = await window.api.snooze(seconds, popupTransitionId);
+          if (!result || result.ok === false) {
+            console.warn('popup snooze returned ok=false (stale)');
+          }
+        } catch (e) { console.error('popup snooze failed', e); }
+        dismissSoon(500);
+      });
+
+      els.skip.addEventListener('click', async () => {
+        els.skip.disabled = true;
+        try {
+          await window.api.skip(popupTransitionId);
+        } catch (e) { console.error('popup skip failed', e); }
+        dismissSoon(200);
+      });
+
+      els.close.addEventListener('click', () => {
+        try { window.api.closePopup(); } catch (_) {}
+      });
+
+      // ESC dismisses (timer keeps running).
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          try { window.api.closePopup(); } catch (_) {}
+        }
+      });
+
+      // ---- Theme sync with main ----
+      function applyTheme(theme) {
+        els.root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+      }
+
+      // ---- Init ----
+      async function init() {
+        // Register the transition payload handler immediately, before any
+        // async IPC calls. The popup is created on-demand and main sends the
+        // payload during ready-to-show; registering late can drop the message
+        // and leave the static "I'm standing" HTML defaults on screen.
+        window.api.onTransition((payload) => {
+          if (payload) renderPayload(payload);
+        });
+
+        try {
+          // Load active locale strings first so the static HTML defaults render
+          // in the user's language if no transition payload has arrived yet.
+          if (window.api.getI18n) {
+            try {
+              const i18n = await window.api.getI18n();
+              i18nStrings = i18n.strings;
+              try {
+                document.documentElement.lang = (i18n.code === 'zh') ? 'zh-CN'
+                  : i18n.code || 'en';
+              } catch (_) { /* not critical */ }
+              applyStrings();
+            } catch (e) {
+              console.error('getI18n failed', e);
+            }
+          }
+          // Subscribe to hot-swap. If a popup is currently showing when
+          // the user changes language, the next payload re-renders it.
+          if (window.api.onLocaleChanged) {
+            window.api.onLocaleChanged((payload) => {
+              if (!payload) return;
+              i18nStrings = payload.strings;
+              applyStrings();
+            });
+          }
+
+          window.api.getAllSettings()
+            .then((settings) => { if (settings) applyTheme(settings.theme); })
+            .catch(() => {});
+        } catch (e) {
+          // non-fatal
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

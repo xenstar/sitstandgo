@@ -1,0 +1,244 @@
+{
+  "_meta": {
+    "language": "English",
+    "code": "en",
+    "version": "1",
+    "notes": "Canonical baseline. All other locales mirror this structure. Add new keys here first."
+  },
+
+  "app": {
+    "name": "SitStandGo",
+    "brand": "SitStandGo"
+  },
+
+  "phase": {
+    "sit": "Sit",
+    "stand": "Stand",
+    "move": "Move"
+  },
+
+  "status": {
+    "paused": "Paused",
+    "running": "Running"
+  },
+
+  "controls": {
+    "play": "Play",
+    "pause": "Pause",
+    "reset": "Reset",
+    "skip": "Skip"
+  },
+
+  "cycles": {
+    "todayLabel": "Cycles today:"
+  },
+
+  "titleBar": {
+    "miniMode": "Mini mode",
+    "settings": "Settings",
+    "hideToTray": "Hide to tray",
+    "close": "Close"
+  },
+
+  "settings": {
+    "title": "Settings",
+
+    "theme": {
+      "label": "Theme",
+      "desc": "Dark or light appearance",
+      "dark": "Dark",
+      "light": "Light"
+    },
+
+    "audioChimes": {
+      "label": "Audio chimes",
+      "desc": "Play sound on phase change"
+    },
+
+    "sound": {
+      "label": "Sound",
+      "desc": "Pick the chime played on each phase transition"
+    },
+
+    "testSound": {
+      "label": "Test sound",
+      "desc": "Preview the chime and system beep",
+      "button": "Test"
+    },
+
+    "floatingPopup": {
+      "label": "Floating popup window",
+      "desc": "Show a clickable popup on screen at phase changes (works even when SitStandGo is in tray)"
+    },
+
+    "miniMode": {
+      "label": "Mini mode",
+      "desc": "Compact desktop widget — ring, time, and play/reset"
+    },
+
+    "pinMini": {
+      "label": "Pin mini timer on top",
+      "desc": "Keep the mini timer visible above other apps"
+    },
+
+    "opacity": {
+      "label": "Window opacity",
+      "desc": "Translucency in mini mode (50–100%)"
+    },
+
+    "autoStart": {
+      "label": "Auto-start timer",
+      "desc": "Begin counting on launch"
+    },
+
+    "launchOnBoot": {
+      "label": "Launch on boot",
+      "desc": "Start with the system"
+    },
+
+    "debugMode": {
+      "label": "Debug mode",
+      "desc": "20s / 8s / 2s phases"
+    },
+
+    "language": {
+      "label": "Language",
+      "desc": "Interface language (default follows your system)"
+    }
+  },
+
+  "support": {
+    "sectionTitle": "Support",
+    "label": "Support SitStandGo",
+    "desc": "Help keep this free and ad-free",
+    "button": "Buy me a coffee",
+    "footerLink": "Support"
+  },
+
+  "about": {
+    "sectionTitle": "About SitStandGo",
+    "version": "Version",
+    "updates": {
+      "label": "Updates",
+      "desc": "Check GitHub Releases for a newer installer"
+    },
+    "checkButton": "Check",
+    "madeFor": {
+      "label": "Made for",
+      "value": "Healthy standing-desk habits"
+    },
+    "githubLink": "View on GitHub →"
+  },
+
+  "footer": {
+    "quit": "Quit"
+  },
+
+  "popup": {
+    "sit": {
+      "title": "Time to stand",
+      "body": "Stand up for 8 minutes.",
+      "confirm": "I'm standing",
+      "snooze": "Snooze 5 min"
+    },
+    "stand": {
+      "title": "Time to move",
+      "body": "Stretch or walk for 2 minutes.",
+      "confirm": "I'm moving",
+      "snooze": "Snooze 1 min"
+    },
+    "move": {
+      "title": "Time to sit",
+      "body": "I am sitting right?",
+      "confirm": "Yes, sitting",
+      "snooze": "Snooze 5 min"
+    },
+    "snoozed": "Snoozed",
+    "confirmed": "Confirmed",
+    "skip": "Skip",
+    "dismiss": "Dismiss",
+    "snoozeShort": "Snooze 5m"
+  },
+
+  "tray": {
+    "open": "Open",
+    "play": "Play",
+    "pause": "Pause",
+    "skipPhase": "Skip Phase",
+    "resetPhase": "Reset Phase",
+    "quit": "Quit",
+    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+  },
+
+  "updater": {
+    "available": {
+      "title": "Update available",
+      "message": "SitStandGo v{{version}} is available.",
+      "detail": "Do you want to update now? SitStandGo will download the update and restart automatically to install it. Choose Later to skip this version until you check manually or another version is released.",
+      "nowButton": "Update Now",
+      "laterButton": "Later"
+    },
+    "downloaded": {
+      "title": "Update ready",
+      "message": "SitStandGo v{{version}} has been downloaded.",
+      "detail": "Restart now to install the update?",
+      "nowButton": "Restart Now",
+      "laterButton": "Later"
+    },
+    "installing": {
+      "title": "Installing update",
+      "message": "SitStandGo v{{version}} is ready.",
+      "detail": "SitStandGo will restart now to finish installing the update.",
+      "button": "Restart Now"
+    },
+    "failed": {
+      "titleDownload": "Update download failed",
+      "messageDownload": "SitStandGo could not download the update.",
+      "titleCheck": "Update check failed",
+      "messageCheck": "Could not check for updates.",
+      "okButton": "OK"
+    },
+    "notAvailable": {
+      "title": "No update available",
+      "message": "SitStandGo is up to date.",
+      "detail": "You are running v{{version}}.",
+      "okButton": "OK"
+    },
+    "status": {
+      "checking": "Checking GitHub Releases…",
+      "checkButton": "Check",
+      "checkingButton": "Checking…",
+      "checkingDev": "Update checks work in installed builds.",
+      "alreadyChecking": "An update check is already running.",
+      "checkFailed": "Could not check for updates.",
+      "checkComplete": "Check complete.",
+      "downloaded": "v{{version}} is downloaded and ready.",
+      "skipped": "v{{version}} skipped for now.",
+      "installedAutoUpdates": "Installed builds can update automatically.",
+      "unavailable": "Update status unavailable.",
+      "downloading": "Downloading update… {{percent}}%"
+    }
+  },
+
+  "mini": {
+    "expand": "Open main window",
+    "reset": "Reset timer",
+    "minimize": "Minimize",
+    "close": "Close SitStandGo"
+  },
+
+  "language": {
+    "systemDefault": "Follow system",
+    "names": {
+      "en": "English",
+      "zh": "中文 (Chinese)",
+      "es": "Español (Spanish)",
+      "ko": "한국어 (Korean)",
+      "ja": "日本語 (Japanese)",
+      "pt": "Português (Portuguese)",
+      "ru": "Русский (Russian)",
+      "tr": "Türkçe (Turkish)",
+      "vi": "Tiếng Việt (Vietnamese)"
+    }
+  }
+}

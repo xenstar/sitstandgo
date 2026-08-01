@@ -1,0 +1,3167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://git.s99corp.com; connect-src 'self' https://git.s99corp.com; img-src 'self' data:;" />
+  <title>SitStandGo</title>
+  <style>
+    /* =========================================================
+       Design tokens
+       ========================================================= */
+    :root {
+      /* Dark (default) */
+      --bg-grad-1: #1a1530;
+      --bg-grad-2: #0f1d3a;
+      --bg-grad-3: #2a1245;
+
+      --text-primary: rgba(255, 255, 255, 0.94);
+      --text-secondary: rgba(255, 255, 255, 0.62);
+      --text-tertiary: rgba(255, 255, 255, 0.42);
+
+      --card-fill: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.10);
+      --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.45),
+                     0 2px 6px rgba(0, 0, 0, 0.30),
+                     inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+      --ring-track: rgba(255, 255, 255, 0.07);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --pill-bg-hover: rgba(255, 255, 255, 0.10);
+      --pill-border: rgba(255, 255, 255, 0.10);
+      --pill-active-bg: rgba(255, 255, 255, 0.14);
+
+      --toggle-off: rgba(255, 255, 255, 0.14);
+      --toggle-on: linear-gradient(135deg, #7c5cff 0%, #4d8bff 100%);
+
+      --segment-bg: rgba(255, 255, 255, 0.05);
+      --segment-active-bg: rgba(255, 255, 255, 0.12);
+
+      --badge-bg: rgba(245, 165, 36, 0.16);
+      --badge-fg: #f5a524;
+      --badge-border: rgba(245, 165, 36, 0.28);
+
+      /* Semantic phase colors (kept identical across themes) */
+      --phase-sit: #5b8def;
+      --phase-stand: #f5a524;
+      --phase-move: #22c55e;
+
+      --focus-ring: 0 0 0 2px rgba(124, 92, 255, 0.55);
+
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      --bg-grad-1: #f5f3ff;
+      --bg-grad-2: #eef4ff;
+      --bg-grad-3: #fdf4ff;
+
+      --text-primary: rgba(20, 22, 40, 0.92);
+      --text-secondary: rgba(20, 22, 40, 0.62);
+      --text-tertiary: rgba(20, 22, 40, 0.42);
+
+      --card-fill: rgba(255, 255, 255, 0.55);
+      --card-border: rgba(255, 255, 255, 0.85);
+      --card-shadow: 0 20px 60px rgba(80, 70, 160, 0.18),
+                     0 2px 6px rgba(80, 70, 160, 0.10),
+                     inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      --ring-track: rgba(20, 22, 40, 0.08);
+      --pill-bg: rgba(255, 255, 255, 0.65);
+      --pill-bg-hover: rgba(255, 255, 255, 0.85);
+      --pill-border: rgba(20, 22, 40, 0.10);
+      --pill-active-bg: rgba(20, 22, 40, 0.06);
+
+      --toggle-off: rgba(20, 22, 40, 0.18);
+      --toggle-on: linear-gradient(135deg, #7c5cff 0%, #4d8bff 100%);
+
+      --segment-bg: rgba(20, 22, 40, 0.05);
+      --segment-active-bg: rgba(255, 255, 255, 0.95);
+
+      --badge-bg: rgba(245, 165, 36, 0.18);
+      --badge-fg: #b8730a;
+      --badge-border: rgba(245, 165, 36, 0.40);
+
+      color-scheme: light;
+    }
+
+    /* =========================================================
+       Base
+       ========================================================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable",
+                   "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      background: transparent;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    button:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* =========================================================
+       Layout
+       ========================================================= */
+    .app {
+      width: 380px;
+      height: 540px;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      background:
+        radial-gradient(120% 80% at 20% 0%, var(--bg-grad-1) 0%, transparent 60%),
+        radial-gradient(120% 80% at 80% 100%, var(--bg-grad-3) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-grad-2) 0%, var(--bg-grad-1) 100%);
+      border-radius: 20px;
+      overflow: hidden;
+      -webkit-app-region: drag;
+    }
+    .app button, .app input, .app select, .app textarea, .app a {
+      -webkit-app-region: no-drag;
+    }
+    .app .ring-wrap, .app .controls, .app .settings, .app .settings-list, .app .footer {
+      -webkit-app-region: no-drag;
+    }
+
+    /* =========================================================
+       Custom in-window title bar
+       =========================================================
+       Replaces the OS title bar (frame: false on the BrowserWindow).
+       The whole bar is a drag region so the user can move the window
+       by clicking + dragging anywhere on it; the buttons inside
+       opt out via `-webkit-app-region: no-drag` so clicks register.
+
+       The bar lives inside `.app` at the very top. In mini mode it
+       is hidden via `display: none` (the mini player is pure content).
+       In full mode it reserves 36px of vertical space below it for
+       the existing content (ring, controls, settings, etc.). */
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      padding: 0 6px 0 10px;
+      flex-shrink: 0;
+      -webkit-app-region: drag;
+      border-radius: 18px 18px 0 0; /* matches the card's top corners */
+      /* Subtle gradient on the bar — translucent on dark, soft white on light. */
+      background: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      z-index: 2;
+    }
+    /* A thin separator line under the bar so the brand area reads
+       distinctly from the card body below. Very subtle. */
+    .topbar::after {
+      content: '';
+      position: absolute;
+      left: 10px; right: 10px; bottom: 0;
+      height: 1px;
+      background: transparent;
+      pointer-events: none;
+    }
+    :root[data-theme="light"] .topbar::after {
+      background: rgba(20, 22, 40, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      color: var(--text-secondary);
+      -webkit-app-region: no-drag; /* brand is a label, not interactive */
+      pointer-events: none;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--phase-sit), var(--phase-move));
+      box-shadow: 0 0 8px rgba(124, 92, 255, 0.55);
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 2px;
+      -webkit-app-region: no-drag; /* buttons take precedence over drag */
+    }
+    /* Small monospace version chip between the brand and the action icons.
+       Uses the tertiary text color so it reads as ambient metadata, not UI. */
+    .version-chip {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: var(--text-tertiary);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      line-height: 1.2;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: color 200ms ease-out, background 200ms ease-out;
+    }
+    .version-chip:hover {
+      color: var(--text-secondary);
+      background: var(--pill-bg-hover);
+    }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      transition: background 200ms ease-out, color 200ms ease-out, transform 200ms ease-out;
+      -webkit-app-region: no-drag; /* never drag instead of clicking */
+    }
+    .icon-btn:hover {
+      background: var(--pill-bg-hover);
+      color: var(--text-primary);
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 16px; height: 16px; display: block; }
+
+    /* Title-bar close button — slightly stronger red hover so it reads
+       as a distinct "destructive" action, matching the convention from
+       the mini-dot close. Icon-only, no label. */
+    .titlebar-btn-close:hover {
+      background: rgba(220, 70, 70, 0.18);
+      color: #ff8a85;
+    }
+
+    /* Card (glass) */
+    .card {
+      background: var(--card-fill);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: visible;
+      position: relative;
+    }
+    .card.is-popover-open {
+      padding: 16px;
+      gap: 10px;
+    }
+    .card.is-popover-open .ring-wrap {
+      width: 208px;
+      height: 208px;
+    }
+    .card.is-popover-open .time-text {
+      font-size: 46px;
+    }
+    .card::-webkit-scrollbar { width: 0; }
+
+    /* =========================================================
+       Hero / ring
+       ========================================================= */
+    .hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 216px;
+      height: 216px;
+    }
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform: rotate(-90deg);
+      display: block;
+    }
+    .ring-track {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 10;
+    }
+    .ring-progress {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: var(--circumference);
+      /* Figma-style "fills up as time passes" — short, smooth
+         transition between per-second ticks makes the colored arc
+         grow visibly rather than jump. 850ms is just under the 1s
+         tick interval, so the offset interpolates nearly all the way
+         before the next value lands. */
+      transition: stroke-dashoffset 850ms cubic-bezier(0.22, 0.61, 0.36, 1),
+                  stroke 400ms ease-out,
+                  filter 600ms ease-out;
+    }
+    /* The leading edge of the colored arc carries a soft glow that
+       brightens when the timer is running — the "head" of the fill
+       is what the user perceives as the animation. The drop-shadow
+       color follows the phase color via the inherited `color` prop
+       (set on .ring-progress for each phase below). */
+    .ring-progress::part { display: none; } /* placeholder for clarity */
+    .ring-progress-glow {
+      fill: none;
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: var(--circumference);
+      opacity: 0.55;
+      filter: blur(6px);
+      transition: stroke-dashoffset 850ms cubic-bezier(0.22, 0.61, 0.36, 1),
+                  stroke 400ms ease-out;
+      pointer-events: none;
+    }
+    /* Phase-tinted ring color via data attribute on root. */
+    :root[data-phase="sit"]   .ring-progress { stroke: var(--phase-sit); }
+    :root[data-phase="stand"] .ring-progress { stroke: var(--phase-stand); }
+    :root[data-phase="move"]  .ring-progress { stroke: var(--phase-move); }
+    /* The glow ring sits *behind* the progress stroke and carries
+       the same phase color, but with a wider stroke + blur for a
+       soft outer halo effect. */
+    :root[data-phase="sit"]   .ring-progress-glow { stroke: var(--phase-sit); }
+    :root[data-phase="stand"] .ring-progress-glow { stroke: var(--phase-stand); }
+    :root[data-phase="move"]  .ring-progress-glow { stroke: var(--phase-move); }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .phase-label {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color 400ms ease-out;
+    }
+    :root[data-phase="sit"]   .phase-label { color: var(--phase-sit); }
+    :root[data-phase="stand"] .phase-label { color: var(--phase-stand); }
+    :root[data-phase="move"]  .phase-label { color: var(--phase-move); }
+
+    .time-text {
+      font-size: 46px;
+      font-weight: 300;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: var(--text-primary);
+      margin-top: 0;
+    }
+    .status-badge {
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+      border: 1px solid var(--badge-border);
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity 200ms ease-out, transform 200ms ease-out;
+    }
+    :root[data-running="false"] .status-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Cross-fade for the phase label & time when phase changes. */
+    .phase-fade {
+      transition: opacity 200ms ease-out, transform 200ms ease-out;
+    }
+    .phase-fade.is-swapping {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* =========================================================
+       Controls
+       ========================================================= */
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 64px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      transition: transform 200ms ease-out,
+                  background 200ms ease-out,
+                  box-shadow 200ms ease-out,
+                  border-color 200ms ease-out;
+    }
+    .pill:hover {
+      background: var(--pill-bg-hover);
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+    .pill:active { transform: scale(0.98); }
+    .pill svg { width: 14px; height: 14px; }
+    .pill.primary {
+      background: linear-gradient(135deg, #7c5cff 0%, #4d8bff 100%);
+      border-color: transparent;
+      color: #fff;
+      min-width: 88px;
+      box-shadow: 0 6px 18px rgba(77, 139, 255, 0.35);
+    }
+    .pill.primary:hover {
+      box-shadow: 0 8px 22px rgba(77, 139, 255, 0.45);
+    }
+
+    .cycles {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+    .cycles strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       Health quote (full mode only)
+       =========================================================
+       Subtle, italic, low-contrast line of text that fills the
+       empty vertical space at the bottom of the .card (between
+       the cycle counter and the card's bottom edge). The quote
+       rotates on every "re-show" event — app launch, tray
+       restore, mini↔full toggle, etc. — so each time the user
+       looks at the app they see a fresh reminder. Hidden in mini
+       mode (the 130×110 widget is pure content).
+
+       The quote is kept in the normal flex flow so the `.card` gap controls
+       the distance from the cycle counter. This intentionally reduces the
+       dead vertical air that appeared when the quote was absolutely pinned
+       to the bottom edge. The fade-in animation runs whenever the `is-fading`
+       class is toggled on (see showRandomQuote). */
+    .health-quote {
+      margin-top: 4px;
+      padding-top: 8px;
+      text-align: center;
+      font-size: 12.5px;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: 0.1px;
+      color: rgba(255, 255, 255, 0.50);
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+    /* Re-trigger the fade-in animation by removing and re-adding the
+       `is-fading` class. The class itself is the animation hook. */
+    .health-quote.is-fading {
+      animation: healthQuoteFadeIn 320ms ease-out forwards;
+    }
+    @keyframes healthQuoteFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    /* Light theme: same low-contrast treatment but in the dark text
+       color so it reads on the white card. */
+    :root[data-theme="light"] .health-quote {
+      color: rgba(20, 22, 40, 0.5);
+    }
+    /* Hidden in mini mode — the mini player is pure content, no chrome. */
+    html.is-mini-mode .health-quote { display: none !important; }
+
+    /* =========================================================
+       Running-state animation
+       =========================================================
+       The existing ring animation is just the `stroke-dashoffset`
+       CSS transition (0.95s linear) — barely visible over a
+       20-minute countdown where the ring moves only 1/1200 of
+       its circumference per second. This block adds a clear,
+       subtle "is the timer running?" signal that works in both
+       full mode and mini mode.
+
+       The animation is a gentle "breathing" pulse on the time
+       text: opacity 1 → 0.82 → 1 over 2.4s, ease-in-out,
+       infinite. The 18% opacity dip is noticeable from peripheral
+       vision but not distracting. When the timer pauses
+       (data-running flips to "false"), the animation stops and
+       the time text returns to full opacity — the contrast
+       between "breathing" and "static" reads as a clear
+       running/paused signal.
+
+       We also add a very subtle drop-shadow on the ring-progress
+       stroke that pulses in sync with the breathing. The glow
+       uses the phase color (Sit/Stand/Move) so it reads as a
+       soft halo around the ring. This gives the user a second
+       visual cue from the corner of their eye. */
+    :root[data-running="true"] .time-text {
+      animation: timeBreathing 1500ms ease-in-out infinite;
+    }
+    @keyframes timeBreathing {
+      0%   { opacity: 1; transform: scale(1); }
+      50%  { opacity: 0.7; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Subtle ring glow when running — a soft phase-colored halo
+       that pulses in sync with the time text. The glow is faint
+       enough that it doesn't compete with the ring's stroke but
+       visible enough to register as "alive". The filter-based
+       approach keeps the animation GPU-accelerated and avoids
+       any layout shift. v0.2.5: ring now fills UP as time passes
+       (Figma convention); the drop-shadow on the leading edge
+       doubles as the visible "head" of the fill. */
+    :root[data-running="true"] .ring-progress {
+      animation: ringGlow 1500ms ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes ringGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 4px currentColor);
+        transform: scale(1);
+      }
+      50% {
+        filter: drop-shadow(0 0 10px currentColor);
+        transform: scale(1.015);
+      }
+    }
+    /* The outer halo also pulses while running — it amplifies the
+       "head of the fill" effect that the static drop-shadow provides. */
+    :root[data-running="true"] .ring-progress-glow {
+      animation: ringGlowHalo 1500ms ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes ringGlowHalo {
+      0%, 100% { opacity: 0.45; }
+      50%      { opacity: 0.75; }
+    }
+
+    /* The ring-progress uses `stroke` (not `currentColor`), so we
+       can't directly use `currentColor` for the drop-shadow.
+       Instead, we set `color` on the ring-progress to match its
+       current phase stroke, so the filter's `currentColor`
+       resolves to the right hue. This is a no-op for the visual
+       stroke (which uses `stroke`), but it makes the drop-shadow
+       pick up the correct color via `currentColor`. */
+    :root[data-running="true"][data-phase="sit"]   .ring-progress { color: var(--phase-sit); }
+    :root[data-running="true"][data-phase="stand"] .ring-progress { color: var(--phase-stand); }
+    :root[data-running="true"][data-phase="move"]  .ring-progress { color: var(--phase-move); }
+
+    /* Respect users who prefer reduced motion — disable both
+       animations and let the time text + ring stay at full
+       opacity / no glow. This is a WCAG accessibility win. */
+    @media (prefers-reduced-motion: reduce) {
+      :root[data-running="true"] .time-text,
+      :root[data-running="true"] .ring-progress,
+      :root[data-running="true"] .ring-progress-glow {
+        animation: none;
+      }
+    }
+
+    /* =========================================================
+       Settings panel
+       ========================================================= */
+    .settings {
+      position: absolute;
+      inset: 16px;
+      background: var(--card-fill);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(8px) scale(0.99);
+      pointer-events: none;
+      transition: opacity 220ms ease-out, transform 220ms ease-out;
+      z-index: 10;
+      overflow: hidden;
+    }
+    .settings.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .settings-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    .settings-list::-webkit-scrollbar { width: 6px; }
+    .settings-list::-webkit-scrollbar-thumb {
+      background: var(--ring-track);
+      border-radius: 3px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .setting-label .name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .setting-label .desc {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .test-sound-btn,
+    .check-update-btn {
+      flex-shrink: 0;
+      min-width: 78px;
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+    .check-update-btn {
+      min-width: 104px;
+    }
+    .update-status {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      min-height: 16px;
+    }
+
+    /* Toggle */
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--toggle-off);
+      transition: background 200ms ease-out;
+      flex-shrink: 0;
+    }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 200ms ease-out;
+    }
+    .toggle.is-on { background: var(--toggle-on); }
+    .toggle.is-on::after { transform: translateX(18px); }
+
+    /* Segmented control (theme) */
+    .segmented {
+      display: inline-flex;
+      background: var(--segment-bg);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .segmented button {
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-radius: 7px;
+      transition: background 200ms ease-out, color 200ms ease-out;
+    }
+    .segmented button.is-active {
+      background: var(--segment-active-bg);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    /* =========================================================
+       Bottom
+       ========================================================= */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      padding: 0 4px;
+    }
+    .footer-meta {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.2px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .footer-meta .footer-version {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      letter-spacing: 0.3px;
+    }
+    .footer-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .quit-link {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: color 200ms ease-out, background 200ms ease-out;
+    }
+    .quit-link:hover {
+      color: var(--text-secondary);
+      background: var(--pill-bg);
+    }
+
+    /* =========================================================
+       Settings: dividers, info rows, Support row, About section
+       ========================================================= */
+    .settings-divider {
+      height: 1px;
+      background: var(--card-border);
+      margin: 10px -4px 4px;
+      flex-shrink: 0;
+    }
+    .settings-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      padding: 8px 4px 0;
+      flex-shrink: 0;
+    }
+    /* Info row: label on left, value on right. No toggle/pill — just a clean
+       label/value pair that mirrors .setting-row's structure. */
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .info-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .info-row .info-value {
+      font-size: 12px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .info-row .info-value.mono {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      letter-spacing: 0.3px;
+    }
+    .info-link {
+      background: transparent;
+      border: 0;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      padding: 6px 4px 2px;
+      align-self: flex-start;
+      cursor: pointer;
+      transition: color 160ms ease-out;
+    }
+    .info-link:hover { color: var(--text-secondary); }
+
+    /* Buy-me-a-coffee pill — warm coral accent to distinguish it from the
+       primary violet/blue gradient. Filled, small, fits the existing pill
+       family but with a coffee-tone gradient. */
+    .pill.coffee {
+      background: linear-gradient(135deg, #FF8A65 0%, #FF5E5B 100%);
+      border-color: transparent;
+      color: #fff;
+      min-width: 0;
+      height: 30px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 12px rgba(255, 94, 91, 0.32);
+      flex-shrink: 0;
+    }
+    .pill.coffee:hover {
+      box-shadow: 0 6px 16px rgba(255, 94, 91, 0.42);
+    }
+    .pill.coffee svg {
+      width: 13px;
+      height: 13px;
+      margin-right: 2px;
+    }
+
+    /* App stage — settings overlay. */
+    .stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    /* In full mode the stage does not stretch; the card sizes naturally
+       to its content so the footer sits directly below with minimal
+       empty space. Mini mode keeps the default flex: 1 because the
+       card uses height: 100% to fill the 130×110 widget. */
+    :root:not(.is-mini-mode) .stage {
+      flex: 0 0 auto;
+    }
+    .mini-drag-pad {
+      display: none; /* hidden in full mode */
+    }
+    html.is-mini-mode .mini-drag-pad {
+      display: block;
+      position: absolute;
+      left: 0;
+      width: 96px; /* left edge only; never overlaps the 24px icon column */
+      height: 10px; /* sits outside the 88px ring: ring y=11..99 */
+      z-index: 900;
+      -webkit-app-region: drag;
+      pointer-events: auto;
+    }
+    html.is-mini-mode .mini-drag-pad.is-top { top: 0; }
+    html.is-mini-mode .mini-drag-pad.is-bottom { bottom: 0; }
+
+    /* =========================================================
+       Phase transition popover
+       Soft glass pill anchored below the ring. Phase-color tint
+       on the primary button; ghost Snooze; text-link Skip.
+       ========================================================= */
+    .transition-popover {
+      margin-top: 0;
+      padding: 12px 14px 10px;
+      border-radius: 18px;
+      background: var(--card-fill);
+      border: 1px solid var(--card-border);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.42),
+        0 2px 6px rgba(0, 0, 0, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      position: static;
+      transform: translateY(10px);
+      opacity: 0;
+      transition:
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity   240ms ease-out;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    /* v0.2.4 fix: respect [hidden] so the popover doesn't reserve
+       flow space when closed (was leaving an empty dark rectangle
+       below "Cycles today"). */
+    .transition-popover[hidden] {
+      display: none !important;
+    }
+    .transition-popover.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .transition-popover.is-closing {
+      opacity: 0;
+      transform: translateY(6px);
+      transition:
+        transform 200ms ease-in,
+        opacity   200ms ease-in;
+      pointer-events: none;
+    }
+
+    /* Tiny chevron/handle to signal "this slides up". */
+    .popover-handle {
+      align-self: center;
+      width: 28px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin-bottom: 2px;
+    }
+    :root[data-theme="light"] .popover-handle {
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .popover-phase {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      align-self: center;
+    }
+    .popover-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      letter-spacing: 0.1px;
+    }
+    .popover-body {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .popover-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Primary pill — filled in the semantic phase color.
+       Sit = blue, Stand = orange, Move = green. */
+    .popover-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition:
+        transform 120ms ease-out,
+        background 180ms ease-out,
+        box-shadow 180ms ease-out,
+        filter 180ms ease-out;
+      user-select: none;
+    }
+    .popover-pill.primary {
+      background: var(--popover-accent, rgba(255, 255, 255, 0.18));
+      color: #ffffff;
+      box-shadow:
+        0 6px 16px var(--popover-accent-shadow, rgba(0, 0, 0, 0.35)),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .popover-pill.primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .popover-pill.primary:active {
+      transform: translateY(0);
+      filter: brightness(0.96);
+    }
+    .popover-pill.primary.is-confirmed {
+      background: rgba(120, 200, 140, 0.92);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30);
+    }
+    .popover-pill.ghost {
+      background: var(--pill-bg);
+      border-color: var(--pill-border);
+      color: var(--text-secondary);
+    }
+    .popover-pill.ghost:hover {
+      background: var(--pill-bg-hover);
+      color: var(--text-primary);
+    }
+    .popover-link {
+      background: transparent;
+      border: 0;
+      color: var(--text-tertiary);
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 160ms ease-out, background 160ms ease-out;
+    }
+    .popover-link:hover {
+      color: var(--text-secondary);
+      background: var(--pill-bg);
+    }
+
+    /* Phase accent overrides — drives the primary button fill. */
+    :root[data-phase-accent="sit"]   { --popover-accent:        #5a8df0;
+                                        --popover-accent-shadow: rgba( 90, 141, 240, 0.45); }
+    :root[data-phase-accent="stand"] { --popover-accent:        #f0a45a;
+                                        --popover-accent-shadow: rgba(240, 164,  90, 0.45); }
+    :root[data-phase-accent="move"]  { --popover-accent:        #5acf8a;
+                                        --popover-accent-shadow: rgba( 90, 207, 138, 0.45); }
+
+    /* =========================================================
+       Mini mode — 130x110 horizontal widget
+       =========================================================
+       Layout (left to right):
+         - 88px ring on the left, vertically centred, with the phase
+           label (uppercase, tracked) and time text (tabular) inside
+         - Vertical column of four 24px window-control buttons on the
+           right, also vertically centred
+         - 8px horizontal gutter between the ring and the button column
+           (ring ends at x=94, buttons start at x=102) — just enough
+           separation, no dead zone in the middle
+         - The ring itself is the tap target for play/pause. No visible
+           play button, no hint text. The icon-only buttons handle the
+           four window-level actions (open main / reset / minimize / close)
+
+       The 130x110 form factor is the tightest layout that still keeps
+       the 22px time text legible on busy desktops. The narrow width
+       (130px) collapses the dead zone that used to sit between the
+       ring and the dot column — the widget now reads as a single
+       horizontal pill with two distinct visual anchors.
+
+       No topbar, no footer, no controls row, no cycle counter, no
+       transition popover, no brand text. */
+
+    /* Window opacity is intentionally a *mini-mode-only* effect: the user
+       sets it in the settings panel and it only applies once the window
+       is shrunk into its widget form. We expose the value as a CSS custom
+       property and bind it to the root element only when the mini class
+       is present, so full mode stays at 100% opacity regardless. */
+    :root.is-mini-mode { opacity: var(--window-opacity, 1); }
+
+    /* Window size — compact horizontal pill, no inner padding. The
+       card's glass surface sits inside this shell so the rounded
+       corners + drop shadow stay visible. Geometry: 6 (left pad) + 88
+       (ring) + 8 (gutter) + 24 (button column) + 4 (right pad) = 130.
+       `margin: 0` and `overflow: hidden` ensure the card fills the
+       entire window content area — without these, the host OS wallpaper
+       bleeds through at the edges and the white light-mode card looks
+       like a small tile floating in a dark void. */
+    html.is-mini-mode .app {
+      width: 130px;
+      height: 110px;
+      padding: 0;
+      margin: 0;
+      gap: 0;
+      overflow: hidden;
+      /* No CSS drag region on the mini surface, period.
+         On Windows, every `-webkit-app-region: drag` on a parent
+         can swallow real mouse clicks on `no-drag` children no
+         matter how high their z-index or how many `pointer-events`
+         tricks are used. Instead, two dedicated `.mini-drag-pad`
+         strips (top + bottom, z-index 900) are the ONLY drag zones;
+         they are clipped to the left 96px and sit outside the ring's
+         vertical bounds, so the ring and icon column receive clicks. */
+      -webkit-app-region: no-drag;
+    }
+
+    /* Hide every full-mode-only surface. The old mini-mode full-mode
+       controls (topbar mini/expand buttons, settings gear, play/reset
+       chips) are hidden as a side-effect of their parent containers
+       being hidden — no explicit per-id rules needed. */
+    html.is-mini-mode .topbar,
+    html.is-mini-mode .footer { display: none !important; }
+    html.is-mini-mode .settings { display: none !important; }
+    html.is-mini-mode .cycles,
+    html.is-mini-mode .transition-popover { display: none !important; }
+
+    /* The controls row is hidden entirely in mini mode — the ring is
+       the play/pause target and the dot column handles everything else.
+       This also hides the play/reset/skip chips that live inside. */
+    html.is-mini-mode .controls { display: none !important; }
+
+    /* Card becomes the widget surface. The 130x110 aspect reads as a
+       horizontal pill, so the border-radius is moderate (14px) to
+       match the smaller window.
+       `width: 100%; height: 100%; margin: 0;` are critical — without
+       them the card only fills the content box of its flex parent,
+       and the host OS wallpaper bleeds through at the edges. With
+       them, the white light-mode card fills the entire 130x110
+       window edge-to-edge. */
+    html.is-mini-mode .card {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      border-radius: 14px;
+      background: var(--card-fill);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      /* Inherits no-drag from .app; drag only via dedicated strips. */
+    }
+
+    /* Light-mode override for the card surface. The default light
+       tokens use a translucent white card that reads as washed-out
+       on a busy desktop. For the compact mini widget we want a
+       crisp, opaque white surface with a softer indigo shadow —
+       the same visual language as Notion or Linear widgets. This
+       only affects the mini widget, not full mode. */
+    html.is-mini-mode[data-theme="light"] .card {
+      background: #ffffff;
+      border-color: rgba(99, 102, 241, 0.10);
+      box-shadow:
+        0 8px 32px rgba(99, 102, 241, 0.18),
+        0 1px 3px rgba(99, 102, 241, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* The ring is absolutely positioned on the left side and vertically
+       centred. The hero is a plain block — the .ring-wrap is the only
+       child we care about. The ring is the click target for play/pause. */
+    html.is-mini-mode .hero {
+      flex: 1;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 0;
+      min-height: 0;
+      cursor: pointer; /* affordance: the ring is clickable */
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+    }
+
+    /* The ring is the dominant visual element. 88px diameter, 5px
+       stroke — thin enough to look balanced at 130x110, with a 10px
+       gap from the right-side dot column. The viewBox is unchanged
+       so the circumference math (r=125) still works. */
+    html.is-mini-mode .ring-wrap {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 88px;
+      height: 88px;
+      /* The ring is the click target for play/pause, so it must NOT be a
+         drag region inside the now-draggable mini surface. */
+      -webkit-app-region: no-drag;
+      z-index: 1000; /* above drag pads so clicks always land here */
+    }
+    html.is-mini-mode .ring-track,
+    html.is-mini-mode .ring-progress {
+      stroke-width: 8;
+    }
+    /* Mini-mode uses the bolder Figma/reference treatment: dark disc,
+       thicker arc, minimal halo so progress is readable at 130x110. */
+    html.is-mini-mode .ring-progress-glow {
+      stroke-width: 10;
+      opacity: 0.22;
+      filter: blur(4px);
+    }
+    html.is-mini-mode .ring-track {
+      fill: rgba(0, 0, 0, 0.26);
+      stroke: rgba(255, 255, 255, 0.14);
+    }
+    /* Light-mode ring track: bumped from 0.12 to 0.18 so the unfilled
+       portion is clearly visible on the white card. */
+    html.is-mini-mode[data-theme="light"] .ring-track {
+      fill: rgba(20, 22, 40, 0.04);
+      stroke: rgba(20, 22, 40, 0.18);
+    }
+
+    /* Inner column: phase label (small, tracked, uppercase) above the
+       time text (semibold, tabular). Tight gap so both lines fit inside
+       the 96px ring comfortably. The paused badge is suppressed in mini
+       mode — at this size it'd be noise. */
+    html.is-mini-mode .ring-center {
+      gap: 2px;
+    }
+    html.is-mini-mode .phase-label {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      margin-bottom: 0;
+    }
+    html.is-mini-mode .time-text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-top: 0;
+      line-height: 1;
+    }
+    html.is-mini-mode .status-badge { display: none !important; }
+
+    /* Light-mode phase accent override. The default #f5a524 looks washed
+       on the crisp white card — #ea7c1c reads with more punch and stays
+       consistent with the orange family. Same treatment for the other
+       two phases so all three look correct on white. Scoped to mini
+       mode only so full mode keeps the previously approved colors. */
+    html.is-mini-mode[data-theme="light"][data-phase="stand"] .ring-progress {
+      stroke: #ea7c1c;
+    }
+    html.is-mini-mode[data-theme="light"][data-phase="stand"] .phase-label {
+      color: #ea7c1c;
+    }
+    html.is-mini-mode[data-theme="light"][data-phase="sit"] .ring-progress {
+      stroke: #3a7ad9;
+    }
+    html.is-mini-mode[data-theme="light"][data-phase="sit"] .phase-label {
+      color: #3a7ad9;
+    }
+    html.is-mini-mode[data-theme="light"][data-phase="move"] .ring-progress {
+      stroke: #16a34a;
+    }
+    html.is-mini-mode[data-theme="light"][data-phase="move"] .phase-label {
+      color: #16a34a;
+    }
+
+    /* =========================================================
+       Mini-mode dot column (right side)
+       =========================================================
+       Four 24px icon-only buttons in a vertical column, right-aligned
+       and vertically centred. They sit to the right of the ring with
+       an 8px horizontal gutter (ring ends at x=94, buttons start at
+       x=102). They sit above the ring in z-order so their own clicks
+       are captured before they bubble to the ring. */
+
+    .mini-dots {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      z-index: 1000; /* above every decorative/timer layer */
+      pointer-events: auto !important;
+      -webkit-app-region: no-drag;
+      /* Each button is a 24x24 physical hit target; the column itself
+         gets a slightly wider invisible hit-pad so pointer routing is
+         forgiving on high-DPI displays and after the window is minimized
+         → restored. */
+      padding: 2px;
+    }
+    html.is-mini-mode .mini-dots { display: inline-flex; }
+
+    .mini-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      color: var(--text-tertiary);
+      transition: background 160ms ease-out, color 160ms ease-out,
+                  transform 120ms ease-out;
+      pointer-events: auto !important;
+      -webkit-app-region: no-drag; /* never let the dot be a drag handle */
+      /* Force a composited layer above the drag region so pointer
+         routing lands on the dot, not the .app / .card drag surface. */
+      position: relative;
+      z-index: 20;
+      transform: translateZ(0);
+      touch-action: manipulation;
+    }
+    .mini-dot:hover {
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text-primary);
+    }
+    html.is-mini-mode[data-theme="light"] .mini-dot:hover {
+      background: rgba(20, 22, 40, 0.08);
+    }
+    .mini-dot:active { transform: scale(0.92); }
+    .mini-dot svg { width: 12px; height: 12px; display: block; }
+
+    /* Close dot uses a slightly stronger hover so it feels like a
+       distinct "destructive" action — but stays icon-only, no label. */
+    .mini-dot.is-close:hover {
+      background: rgba(220, 70, 70, 0.18);
+      color: #ff8a85;
+    }
+
+    /* =========================================================
+       Window opacity slider
+       ========================================================= */
+    .slider-row {
+      align-items: center;
+    }
+    .slider-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .slider-value {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 36px;
+      text-align: right;
+    }
+    /* Native input range with WebKit/moz styling. */
+    .slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 130px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      outline: none;
+      cursor: pointer;
+    }
+    .slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7c5cff 0%, #4d8bff 100%);
+    }
+    .slider::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7c5cff 0%, #4d8bff 100%);
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0;
+      margin-top: -5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30),
+                  0 0 0 1px rgba(0, 0, 0, 0.05);
+      transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+    }
+    .slider::-webkit-slider-thumb:hover {
+      transform: scale(1.10);
+      box-shadow: 0 3px 10px rgba(77, 139, 255, 0.45),
+                  0 0 0 1px rgba(0, 0, 0, 0.05);
+    }
+    .slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
+    }
+    .slider:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
+
+    /* =========================================================
+       Settings: select (sound picker)
+       =========================================================
+       Native <select> styled to match the glassmorphism look. We hide
+       the default chevron and re-draw our own so the control feels
+       intentional in both themes. */
+    .select-control {
+      position: relative;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+    .select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1px;
+      height: 30px;
+      padding: 0 28px 0 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-width: 128px;
+      max-width: 160px;
+      text-overflow: ellipsis;
+      transition: background 180ms ease-out, border-color 180ms ease-out,
+                  box-shadow 160ms ease-out;
+    }
+    .select:hover {
+      background: var(--pill-bg-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    :root[data-theme="light"] .select:hover {
+      border-color: rgba(20, 22, 40, 0.18);
+    }
+    .select:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+    .select option {
+      background: #1e1e1e;
+      color: var(--text-primary);
+    }
+    :root[data-theme="light"] .select option {
+      background: #ffffff;
+      color: rgba(20, 22, 40, 0.92);
+    }
+    /* Chevron overlay (purely decorative — sits on the right edge of
+       the .select-control wrapper). */
+    .select-control::after {
+      content: '';
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid var(--text-secondary);
+      border-bottom: 1.5px solid var(--text-secondary);
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+      transition: border-color 180ms ease-out;
+    }
+    .select-control:hover::after {
+      border-color: var(--text-primary);
+    }
+
+    /* =========================================================
+       Settings: dim-when-disabled
+       =========================================================
+       Used for the "Pin mini timer on top" row when mini mode is off.
+       The toggle stays clickable so the user can pre-configure the
+       setting, but the row reads as inactive. */
+    .setting-row.is-dim {
+      opacity: 0.45;
+    }
+    .setting-row.is-dim:hover {
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Custom in-window title bar (full mode only).
+         Replaces the OS title bar — the window is frameless. The whole
+         bar is a drag region; buttons inside opt out via
+         `-webkit-app-region: no-drag`. Hidden in mini mode by CSS. -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SitStandGo</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-mini" class="icon-btn" type="button" aria-label="Switch to mini mode" data-i18n-title="titleBar.miniMode" data-i18n-aria="titleBar.miniMode" title="Mini mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 9l-2 2 2 2"></path>
+            <path d="M19 9l2 2-2 2"></path>
+            <path d="M9 5l2-2 2 2"></path>
+            <path d="M9 19l2 2 2-2"></path>
+            <path d="M3 11h18"></path>
+          </svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" data-i18n-title="titleBar.settings" data-i18n-aria="titleBar.settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button id="btn-hide" class="icon-btn" type="button" data-i18n-title="titleBar.hideToTray" data-i18n-aria="titleBar.hideToTray" title="Hide to tray">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+        <button id="btn-titlebar-close" class="icon-btn titlebar-btn-close" type="button" data-i18n-title="titleBar.close" data-i18n-aria="titleBar.close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <!-- Mini-mode drag strips. They sit outside the 88px ring's vertical
+           bounds and outside the right-side button column, so the timer
+           remains clickable while the widget can still be moved. -->
+      <div class="mini-drag-pad is-top" aria-hidden="true"></div>
+      <div class="mini-drag-pad is-bottom" aria-hidden="true"></div>
+
+      <!-- Mini-mode dot column (visible only in mini mode, anchored
+           on the right side). Four 24px icon-only buttons in a vertical
+           column: expand (open full window), reset, minimize, close.
+           No labels. The column sits to the right of the ring with an
+           8px horizontal gap so the bounding boxes never overlap. -->
+      <div class="mini-dots" role="group" aria-label="Window controls">
+        <button id="mini-btn-expand" class="mini-dot" type="button" data-i18n-title="mini.expand" data-i18n-aria="mini.expand" title="Open main window">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 4h6v6"></path>
+            <path d="M20 4l-7 7"></path>
+            <path d="M10 20H4v-6"></path>
+            <path d="M4 20l7-7"></path>
+          </svg>
+        </button>
+        <button id="mini-btn-reset" class="mini-dot" type="button" data-i18n-title="mini.reset" data-i18n-aria="mini.reset" title="Reset timer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+            <path d="M3 4v5h5"></path>
+          </svg>
+        </button>
+        <button id="mini-btn-minimize" class="mini-dot" type="button" data-i18n-title="mini.minimize" data-i18n-aria="mini.minimize" title="Minimize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+        <button id="mini-btn-close" class="mini-dot is-close" type="button" data-i18n-title="mini.close" data-i18n-aria="mini.close" title="Close SitStandGo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Main card -->
+      <section class="card" id="main-card" aria-label="Timer">
+        <!-- Hero / ring -->
+        <div class="hero">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+              <circle class="ring-track" cx="130" cy="130" r="125"></circle>
+              <circle class="ring-progress-glow" id="ring-progress-glow" cx="130" cy="130" r="125"></circle>
+              <circle class="ring-progress" id="ring-progress" cx="130" cy="130" r="125"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="phase-label phase-fade" id="phase-label" data-i18n="phase.sit">Sit</div>
+              <div class="time-text phase-fade" id="time-text">20:00</div>
+              <div class="status-badge" id="status-badge" data-i18n="status.paused">Paused</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls" role="group" aria-label="Timer controls">
+          <button id="btn-playpause" class="pill primary" type="button" aria-label="Play">
+            <svg id="icon-playpause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span id="label-playpause" data-i18n="controls.play">Play</span>
+          </button>
+          <button id="btn-reset" class="pill" type="button" aria-label="Reset current phase" data-i18n-aria="controls.reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+              <path d="M3 4v5h5"></path>
+            </svg>
+            <span data-i18n="controls.reset">Reset</span>
+          </button>
+          <button id="btn-skip" class="pill" type="button" aria-label="Skip to next phase" data-i18n-aria="controls.skip">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 5v14l9-7-9-7zm9 0h2v14h-2z"/>
+            </svg>
+            <span data-i18n="controls.skip">Skip</span>
+          </button>
+        </div>
+
+        <!-- Cycle counter -->
+        <div class="cycles"><span data-i18n="cycles.todayLabel">Cycles today:</span> <strong id="cycle-count">0</strong></div>
+
+        <!-- Phase transition popover (below the cycle counter) -->
+        <div
+          id="transition-popover"
+          class="transition-popover"
+          role="dialog"
+          aria-live="polite"
+          aria-labelledby="transition-title"
+          aria-describedby="transition-body"
+          hidden
+        >
+          <div class="popover-handle" aria-hidden="true"></div>
+          <div class="popover-phase" id="transition-phase" data-i18n="phase.stand">Stand</div>
+          <div class="popover-title" id="transition-title" data-i18n="popup.sit.title">Time to stand</div>
+          <div class="popover-body" id="transition-body" data-i18n="popup.sit.body">Stand up for 8 minutes.</div>
+          <div class="popover-actions">
+            <button id="popover-confirm" class="popover-pill primary" type="button" data-i18n="popup.sit.confirm">I'm standing</button>
+            <button id="popover-snooze" class="popover-pill ghost" type="button" data-i18n="popup.snoozeShort">Snooze 5m</button>
+            <button id="popover-skip" class="popover-link" type="button" data-i18n="popup.skip">Skip</button>
+          </div>
+        </div>
+
+        <!-- Health quote — subtle rotating reminder in the empty area
+             at the bottom of the card. `margin-top: auto` on the
+             quote pushes it to the bottom of the card's flex
+             column. Hidden in mini mode (the .card itself is hidden
+             by .is-mini-mode .topbar, .card, etc.). -->
+        <div class="health-quote" id="health-quote" aria-live="polite">
+          <span id="health-quote-text"></span>
+        </div>
+
+        <!-- Settings overlay (inside card stage area) -->
+      </section>
+
+      <!-- Settings panel: positioned over main card via stage -->
+      <section class="settings" id="settings-panel" aria-label="Settings" aria-hidden="true">
+        <div class="settings-header">
+          <div class="settings-title" data-i18n="settings.title">Settings</div>
+          <button id="btn-close-settings" class="icon-btn" type="button" data-i18n-title="titleBar.close" data-i18n-aria="titleBar.close" title="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-list">
+          <!-- 2. Theme -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.theme.label">Theme</span>
+              <span class="desc" data-i18n="settings.theme.desc">Dark or light appearance</span>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Theme">
+              <button type="button" data-theme-opt="dark" role="tab" aria-selected="true" data-i18n="settings.theme.dark">Dark</button>
+              <button type="button" data-theme-opt="light" role="tab" aria-selected="false" data-i18n="settings.theme.light">Light</button>
+            </div>
+          </div>
+
+          <!-- 3. Audio chimes -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.audioChimes.label">Audio chimes</span>
+              <span class="desc" data-i18n="settings.audioChimes.desc">Play sound on phase change</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-chimes" role="switch" aria-checked="true" data-i18n-aria="settings.audioChimes.label" aria-label="Audio chimes"></button>
+          </div>
+
+          <!-- 4. Sound picker -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.sound.label">Sound</span>
+              <span class="desc" data-i18n="settings.sound.desc">Pick the chime played on each phase transition</span>
+            </div>
+            <div class="select-control">
+              <select id="select-sound" class="select" aria-label="Chime sound">
+                <option value="africa">Africa</option>
+                <option value="beep">Beep</option>
+                <option value="blocks">Blocks</option>
+                <option value="chimes">Chimes</option>
+                <option value="crystal">Crystal</option>
+                <option value="harp">Harp</option>
+                <option value="ladder">Ladder</option>
+                <option value="lattice">Lattice</option>
+                <option value="leap">Leap</option>
+                <option value="matrix">Matrix</option>
+                <option value="music_box">Music Box</option>
+                <option value="pulse">Pulse</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 4b. Test sound (immediately below the sound picker so users
+               can preview the chime right after choosing it). -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.testSound.label">Test sound</span>
+              <span class="desc" data-i18n="settings.testSound.desc">Preview the chime and system beep</span>
+            </div>
+            <button type="button" class="pill test-sound-btn" id="btn-test-sound" data-i18n="settings.testSound.button" aria-label="Test sound">Test</button>
+          </div>
+
+          <!-- 5. Floating popup window -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.floatingPopup.label">Floating popup window</span>
+              <span class="desc" data-i18n="settings.floatingPopup.desc">Show a clickable popup on screen at phase changes (works even when SitStandGo is in tray)</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-floating-popup" role="switch" aria-checked="false" data-i18n-aria="settings.floatingPopup.label" aria-label="Floating popup window"></button>
+          </div>
+
+          <!-- 6. Mini mode -->
+          <div class="setting-row" id="row-mini-mode">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.miniMode.label">Mini mode</span>
+              <span class="desc" data-i18n="settings.miniMode.desc">Compact desktop widget — ring, time, and play/reset</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-mini" role="switch" aria-checked="false" data-i18n-aria="settings.miniMode.label" aria-label="Mini mode"></button>
+          </div>
+
+          <!-- 7. Pin mini timer on top (dimmed when mini mode off) -->
+          <div class="setting-row" id="row-pin-mini">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.pinMini.label">Pin mini timer on top</span>
+              <span class="desc" data-i18n="settings.pinMini.desc">Keep the mini timer visible above other apps</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-pin-mini" role="switch" aria-checked="true" data-i18n-aria="settings.pinMini.label" aria-label="Pin mini timer on top"></button>
+          </div>
+
+          <!-- 8. Window opacity (mini-mode only effective) -->
+          <div class="setting-row slider-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.opacity.label">Window opacity</span>
+              <span class="desc" data-i18n="settings.opacity.desc">Translucency in mini mode (50–100%)</span>
+            </div>
+            <div class="slider-control">
+              <input id="slider-opacity" class="slider" type="range" min="50" max="100" step="1" value="100" data-i18n-aria="settings.opacity.label" aria-label="Window opacity" />
+              <span id="opacity-value" class="slider-value">100%</span>
+            </div>
+          </div>
+
+          <!-- 9. Auto-start timer -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.autoStart.label">Auto-start timer</span>
+              <span class="desc" data-i18n="settings.autoStart.desc">Begin counting on launch</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-autostart" role="switch" aria-checked="false" data-i18n-aria="settings.autoStart.label" aria-label="Auto-start timer"></button>
+          </div>
+
+          <!-- 10. Launch on boot -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.launchOnBoot.label">Launch on boot</span>
+              <span class="desc" data-i18n="settings.launchOnBoot.desc">Start with the system</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-launch" role="switch" aria-checked="false" data-i18n-aria="settings.launchOnBoot.label" aria-label="Launch on boot"></button>
+          </div>
+
+          <!-- 11. Debug mode -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.debugMode.label">Debug mode</span>
+              <span class="desc" data-i18n="settings.debugMode.desc">20s / 8s / 2s phases</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-debug" role="switch" aria-checked="false" data-i18n-aria="settings.debugMode.label" aria-label="Debug timer mode"></button>
+          </div>
+
+          <!-- 12. Language picker. Populated by JS on init; the user picks a
+               locale and main.js persists it, rebuilds the tray menu, and
+               broadcasts i18n:changed so every visible string hot-swaps. -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.language.label">Language</span>
+              <span class="desc" data-i18n="settings.language.desc">Interface language (default follows your system)</span>
+            </div>
+            <div class="select-control">
+              <select id="select-language" class="select" data-i18n-aria="settings.language.label" aria-label="Language">
+                <!-- Options are added by applyLanguagePicker(). The empty-string
+                     value (Follow system) is the default; non-empty values are
+                     supported locale codes. -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Divider before the meta sections -->
+          <div class="settings-divider" role="separator" aria-hidden="true"></div>
+
+          <!-- Support section -->
+          <div class="settings-section-title" id="support-section-title" data-i18n="support.sectionTitle">Support</div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="support.label">Support SitStandGo</span>
+              <span class="desc" data-i18n="support.desc">Help keep this free and ad-free</span>
+            </div>
+            <button id="btn-support" class="pill coffee" type="button" data-i18n="support.button" data-i18n-aria="support.button" aria-label="Buy me a coffee on Ko-fi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"></path>
+                <path d="M6 2v3"></path>
+                <path d="M10 2v3"></path>
+                <path d="M14 2v3"></path>
+              </svg>
+              <span data-i18n="support.button">Buy me a coffee</span>
+            </button>
+          </div>
+
+          <!-- About section -->
+          <div class="settings-section-title" id="about-section-title" data-i18n="about.sectionTitle">About SitStandGo</div>
+          <div class="info-row">
+            <span class="info-label" data-i18n="about.version">Version</span>
+            <span id="about-version" class="info-value mono">0.0.0</span>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="about.updates.label">Updates</span>
+              <span class="desc" data-i18n="about.updates.desc">Check GitHub Releases for a newer installer</span>
+              <span id="update-status" class="update-status" aria-live="polite"></span>
+            </div>
+            <button id="btn-check-updates" class="pill check-update-btn" type="button" data-i18n="about.checkButton" data-i18n-aria="about.updates.label" aria-label="Check for updates">
+              <span data-i18n="about.checkButton">Check</span>
+            </button>
+          </div>
+          <div class="info-row">
+            <span class="info-label" data-i18n="about.madeFor.label">Made for</span>
+            <span class="info-value" data-i18n="about.madeFor.value">Healthy standing-desk habits</span>
+          </div>
+          <button id="btn-github" class="info-link" type="button" data-i18n="about.githubLink" aria-label="View SitStandGo on GitHub">
+            View on GitHub →
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Health quote was moved inside the .card (see above). The
+         standalone element here was removed in v0.2.3. -->
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-meta" aria-hidden="false">
+        <span data-i18n="app.brand">SitStandGo</span>
+        <span id="footer-version" class="footer-version">v0.0.0</span>
+      </div>
+      <div class="footer-actions">
+        <button id="btn-footer-support" class="quit-link" type="button" data-i18n="support.footerLink" aria-label="Support SitStandGo on Ko-fi">Support</button>
+        <button id="btn-quit" class="quit-link" type="button" data-i18n="footer.quit" aria-label="Quit SitStandGo">Quit</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Umami analytics — direct from the user's instance. The tracker
+       auto-fires a pageview on load (which doubles as our session start
+       + duration tracker). Custom events (app-launch, heartbeat,
+       phase-transition) are sent via window.umami.track(). -->
+  <script defer
+          src="https://git.s99corp.com/stats.js"
+          data-website-id="d9a6910f-abb6-4ed0-87a3-69c31b36766c"
+          data-tag="sitstandgo-app"
+          data-host-url="https://git.s99corp.com"></script>
+
+  <script>
+    'use strict';
+
+    (function () {
+      // ---- Geometry constants for the SVG ring ----
+      const RING_RADIUS = 125;
+      const CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+      // ---- DOM cache ----
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        mainCard:    $('main-card'),
+        phaseLabel:  $('phase-label'),
+        timeText:    $('time-text'),
+        statusBadge: $('status-badge'),
+        ring:        $('ring-progress'),
+        ringGlow:    $('ring-progress-glow'),
+        ringWrap:    document.querySelector('.ring-wrap'),
+        btnPlayPause:$('btn-playpause'),
+        labelPlayPause: $('label-playpause'),
+        iconPlayPause: $('icon-playpause'),
+        btnSkip:     $('btn-skip'),
+        btnReset:    $('btn-reset'),
+        btnHide:     $('btn-hide'),
+        btnQuit:     $('btn-quit'),
+        btnSettings: $('btn-settings'),
+        btnTitlebarClose: $('btn-titlebar-close'),
+        btnCloseSettings: $('btn-close-settings'),
+        btnTestSound: $('btn-test-sound'),
+        btnMini:     $('btn-mini'),
+        // Mini-mode corner dots (open main / reset / minimize / close)
+        miniBtnExpand:   $('mini-btn-expand'),
+        miniBtnReset:    $('mini-btn-reset'),
+        miniBtnMinimize: $('mini-btn-minimize'),
+        miniBtnClose:    $('mini-btn-close'),
+        settingsPanel: $('settings-panel'),
+        cycleCount:  $('cycle-count'),
+        toggleChimes: $('toggle-chimes'),
+        toggleAutoStart: $('toggle-autostart'),
+        toggleLaunch:  $('toggle-launch'),
+        toggleDebug:   $('toggle-debug'),
+        togglePinMini: $('toggle-pin-mini'),
+        toggleFloatingPopup: $('toggle-floating-popup'),
+        toggleMini:    $('toggle-mini'),
+        rowPinMini:    $('row-pin-mini'),
+        sliderOpacity: $('slider-opacity'),
+        opacityValue:  $('opacity-value'),
+        selectSound:   $('select-sound'),
+        themeButtons:  document.querySelectorAll('[data-theme-opt]'),
+
+        // Transition popover
+        popover:           $('transition-popover'),
+        popoverPhase:      $('transition-phase'),
+        popoverTitle:      $('transition-title'),
+        popoverBody:       $('transition-body'),
+        popoverConfirm:    $('popover-confirm'),
+        popoverSnooze:     $('popover-snooze'),
+        popoverSkip:       $('popover-skip'),
+
+        // Footer + About/Support
+        footerVersion:     $('footer-version'),
+
+        // Health quote (rotating reminder, full mode only)
+        healthQuote:       $('health-quote'),
+        healthQuoteText:   $('health-quote-text'),
+        aboutVersion:      $('about-version'),
+        btnCheckUpdates:   $('btn-check-updates'),
+        updateStatus:      $('update-status'),
+        btnSupport:        $('btn-support'),
+        btnFooterSupport:  $('btn-footer-support'),
+        btnGithub:         $('btn-github'),
+      };
+
+      // External links — kept in one place so the destination is easy to audit.
+      const EXTERNAL_LINKS = Object.freeze({
+        kofi:    'https://ko-fi.com/hishadman',
+        github:  'https://github.com/xenstar/sitstandgo',
+      });
+
+      // Set initial circumference on the ring (CSS reads it via --circumference).
+      // Both the progress stroke AND the glow halo need the same
+      // dasharray / dashoffset so they stay in lockstep as the timer
+      // counts down. The glow is a separate, wider, blurred copy of
+      // the progress stroke — it gives the colored arc a soft outer
+      // halo ("the head of the fill") that reads as the animation
+      // even on a static screenshot.
+      els.ring.style.setProperty('--circumference', String(CIRCUMFERENCE));
+      els.ring.style.strokeDasharray = String(CIRCUMFERENCE);
+      els.ring.style.strokeDashoffset = String(CIRCUMFERENCE);
+      els.ring.setAttribute('stroke-dasharray', String(CIRCUMFERENCE));
+      if (els.ringGlow) {
+        els.ringGlow.style.strokeDasharray = String(CIRCUMFERENCE);
+        els.ringGlow.style.strokeDashoffset = String(CIRCUMFERENCE);
+        els.ringGlow.setAttribute('stroke-dasharray', String(CIRCUMFERENCE));
+      }
+
+      // ---- SVG icon path strings (kept inline to avoid extra nodes) ----
+      const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+      const ICON_PAUSE = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+
+      // ---- i18n ----
+      // The active locale's string dictionary (nested object), the list
+      // of supported locale codes, and a code -> human-readable-label map
+      // (used to populate the Language picker dropdown). All three arrive
+      // from main.js via the i18n:get IPC and are refreshed on every
+      // i18n:changed broadcast.
+      let i18nStrings = null;
+      let i18nCodes = [];
+      let i18nLabels = {};
+
+      /**
+       * Resolve a dot-path against the active strings dictionary.
+       * Falls back to the key itself if the lookup fails so missing
+       * translations never render as `undefined`. Variable interpolation
+       * uses `{{name}}` tokens — unknown tokens are left as-is.
+       *
+       *   t('settings.theme.label')            -> 'Theme'
+       *   t('cycles.today', { count: 5 })      -> 'Cycles today: 5'
+       *   t('does.not.exist')                  -> 'does.not.exist'
+       */
+      function t(keyPath, vars) {
+        if (!i18nStrings || typeof keyPath !== 'string') return keyPath || '';
+        const parts = keyPath.split('.');
+        let cur = i18nStrings;
+        for (const p of parts) {
+          if (cur == null || typeof cur !== 'object') return keyPath;
+          cur = cur[p];
+        }
+        if (typeof cur !== 'string') return keyPath;
+        if (!vars) return cur;
+        return cur.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (m, name) => {
+          if (Object.prototype.hasOwnProperty.call(vars, name)) {
+            return String(vars[name]);
+          }
+          return m;
+        });
+      }
+
+      /**
+       * Walk every node with a `data-i18n` attribute and set its
+       * `textContent` to the translated string. Same for `data-i18n-title`
+       * (set on `title`) and `data-i18n-aria` (set on `aria-label`).
+       * Setting-row labels and the language picker dropdown use plain
+       * textContent, so a single walk covers all three.
+       */
+      function applyStrings() {
+        if (!i18nStrings) return;
+
+        // text content
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.dataset.i18n;
+          el.textContent = t(key);
+        });
+        // title attributes
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          const key = el.dataset.i18nTitle;
+          el.title = t(key);
+        });
+        // aria-label attributes
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const key = el.dataset.i18nAria;
+          el.setAttribute('aria-label', t(key));
+        });
+
+        // Re-apply dynamic surfaces whose state we don't own here.
+        setPlayPauseIcon(isRunning);
+
+        // Update button label is state-dependent (idle / Checking…) —
+        // re-apply it against the latest status. The button starts
+        // disabled=false at idle, so the canonical label is "Check".
+        if (els.btnCheckUpdates && !els.btnCheckUpdates.disabled) {
+          els.btnCheckUpdates.textContent = t('about.checkButton');
+        }
+
+        // Cycle counter template re-renders the latest count.
+        if (els.cycleCount) {
+          els.cycleCount.textContent = String(currentCycleCount || 0);
+        }
+      }
+
+      // Cycles label is "Cycles today: N" — the static label is handled
+      // by the data-i18n walk above; we only persist the count here so
+      // a hot-swap can rebuild the value without a tick.
+      let currentCycleCount = 0;
+
+      /**
+       * Populate the Language picker dropdown. The empty-string value
+       * is "Follow system" (no persisted override); non-empty values are
+       * supported locale codes that override the system default.
+       */
+      function applyLanguagePicker(activeCode) {
+        const sel = document.getElementById('select-language');
+        if (!sel) return;
+        sel.innerHTML = '';
+
+        const systemOpt = document.createElement('option');
+        systemOpt.value = '';
+        systemOpt.textContent = t('language.systemDefault');
+        sel.appendChild(systemOpt);
+
+        for (const code of i18nCodes) {
+          const opt = document.createElement('option');
+          opt.value = code;
+          // Prefer the in-language label (e.g. "中文" when the user's
+          // current locale is zh); fall back to the English baseline.
+          opt.textContent = i18nLabels[code] || code;
+          sel.appendChild(opt);
+        }
+
+        sel.value = activeCode || '';
+      }
+
+      // ---- Analytics (Umami browser tracker) ----
+      let appLaunchTimeMs = 0;
+      let analyticsEnabled = true;
+      let appVersion = 'unknown';
+      let i18nCode = 'en';
+
+      function safeTrack(name, data) {
+        if (!analyticsEnabled) return;
+        if (typeof window === 'undefined' || !window.umami || typeof window.umami.track !== 'function') return;
+        try { window.umami.track(name, data || {}); } catch (_) { /* never throw */ }
+      }
+
+      function analyticsLocale() {
+        return (i18nLabels && Object.keys(i18nLabels).length) ? (i18nCode || 'en') : 'en';
+      }
+
+      function startAnalyticsHeartbeat() {
+        setInterval(() => {
+          safeTrack('heartbeat', {
+            uptime_seconds: Math.round((Date.now() - appLaunchTimeMs) / 1000),
+            version: appVersion || 'unknown',
+            locale: i18nCode || 'en',
+          });
+        }, 15 * 60 * 1000);
+      }
+
+      // ---- Local UI state ----
+      let currentPhase = null; // force first snapshot to apply data-phase + label color
+      let isRunning = false;
+      let phaseMaxSeconds = 1200; // fallback only; main snapshots provide phaseDurationSeconds
+      let lastAppliedMax = null;  // legacy fallback for old snapshots without phaseDurationSeconds
+      // Short name of the currently selected bundled chime. Default must
+      // match the settings-store DEFAULTS.selectedSound value.
+      let currentSound = 'chimes';
+
+      // ---- Utilities ----
+      function formatMMSS(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      // ---- Rotating health quotes (full mode only) ----
+      // A fixed pool of 9 short reminders. Picked randomly on every
+      // "re-show" event (app launch, tray restore, mini↔full toggle,
+      // hide→show, etc.) so each time the user looks at the app
+      // they see a fresh line. Subtle, italic, low-contrast — see
+      // .health-quote CSS.
+      const HEALTH_QUOTES = Object.freeze([
+        'Health is priority number one, without it, money means nothing, success means nothing, everything else adds up to zero.',
+        'Health is the currency you spend on everything else in life.',
+        'You can chase every goal in the world, but without health, you\u2019re chasing them empty-handed.',
+        'No success is big enough to fix a body that\u2019s broken.',
+        'Take care of your body \u2014 it\u2019s the only place you truly live.',
+        'Wealth without health is just a slower kind of poverty.',
+        'The body keeps the score, even when you\u2019re too busy to notice.',
+        'Discipline in health today is freedom from regret tomorrow.',
+        'You don\u2019t find time for your health \u2014 you make it, or you eventually lose everything else.',
+      ]);
+
+      /**
+       * Pick a random quote, avoiding repeating the last one shown
+       * (when possible). Falls back to any random pick when there's
+       * only one quote in the pool.
+       * @returns {string}
+       */
+      let lastQuoteIndex = -1;
+      function pickRandomQuote() {
+        if (HEALTH_QUOTES.length === 1) return HEALTH_QUOTES[0];
+        let idx;
+        // Math.random() is fine here — this is cosmetic UX, not crypto.
+        do {
+          idx = Math.floor(Math.random() * HEALTH_QUOTES.length);
+        } while (idx === lastQuoteIndex);
+        lastQuoteIndex = idx;
+        return HEALTH_QUOTES[idx];
+      }
+
+      /**
+       * Update the quote DOM and re-trigger the fade-in animation.
+       * Removing + re-adding the `is-fading` class restarts the CSS
+       * animation (browsers don't restart an animation just by
+       * re-applying the same class).
+       */
+      function showRandomQuote() {
+        if (!els.healthQuote || !els.healthQuoteText) return;
+        const text = pickRandomQuote();
+        els.healthQuoteText.textContent = text;
+        // Force the animation to restart: strip the class, force a
+        // reflow, then re-add it.
+        els.healthQuote.classList.remove('is-fading');
+        // eslint-disable-next-line no-unused-expressions
+        els.healthQuote.offsetHeight;
+        els.healthQuote.classList.add('is-fading');
+      }
+
+      function applyTheme(theme) {
+        const t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+        els.themeButtons.forEach((b) => {
+          const active = b.dataset.themeOpt === t;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      }
+
+      function applyPhaseColor(phase) {
+        document.documentElement.dataset.phase = phase;
+      }
+
+      function applyRunningState(running) {
+        document.documentElement.dataset.running = running ? 'true' : 'false';
+      }
+
+      function setPlayPauseIcon(running) {
+        if (running) {
+          els.iconPlayPause.innerHTML = ICON_PAUSE;
+          els.labelPlayPause.textContent = t('controls.pause');
+          els.btnPlayPause.setAttribute('aria-label', t('controls.pause'));
+        } else {
+          els.iconPlayPause.innerHTML = ICON_PLAY;
+          els.labelPlayPause.textContent = t('controls.play');
+          els.btnPlayPause.setAttribute('aria-label', t('controls.play'));
+        }
+      }
+
+      function setToggle(el, on) {
+        el.classList.toggle('is-on', !!on);
+        el.setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+
+      /**
+       * Toggle the `is-mini-mode` class on the document element. The CSS
+       * hides chrome and shrinks the layout; main.js simultaneously resizes
+       * the BrowserWindow.
+       */
+      function applyMiniMode(on) {
+        document.documentElement.classList.toggle('is-mini-mode', !!on);
+      }
+
+      /**
+       * Apply a window opacity (0..100) as a CSS custom property on :root.
+       * The CSS rule `:root.is-mini-mode { opacity: var(--window-opacity, 1); }`
+       * is the only consumer — full mode stays at 100% opacity regardless
+       * of the slider's value. Live preview only; persistence happens via
+       * setSetting('windowOpacity', n).
+       */
+      function applyOpacity(percent) {
+        const v = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+        document.documentElement.style.setProperty('--window-opacity', String(v / 100));
+      }
+
+      // ---- Phase label cross-fade ----
+      let fadeTimer = null;
+      function swapPhaseLabel(newPhase) {
+        if (newPhase === currentPhase) return;
+        const labelEl = els.phaseLabel;
+        const timeEl = els.timeText;
+        // Look up the translated phase name from the active locale. For
+        // Latin scripts the result is the English word with a capital
+        // first letter (e.g. "Sit"); for non-Latin scripts (zh, ko, ja,
+        // ru, ...) it's the in-language word as-is since those scripts
+        // don't have a case concept.
+        const display = t('phase.' + newPhase);
+        labelEl.classList.add('is-swapping');
+        timeEl.classList.add('is-swapping');
+        if (fadeTimer) clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(() => {
+          labelEl.textContent = display;
+          // Time text is updated separately by the tick handler — just clear fade.
+          labelEl.classList.remove('is-swapping');
+          timeEl.classList.remove('is-swapping');
+        }, 200);
+      }
+
+      // ---- Core timer render ----
+      // The Main process includes `phaseDurationSeconds` in every snapshot.
+      // The ring MUST use that real duration (20m / 8m / 2m, or 20s / 8s /
+      // 2s in debug mode) so the colored arc always represents elapsed
+      // time for the current phase. Do not infer the total from the largest
+      // secondsRemaining seen by the renderer — if the window opens mid-
+      // phase, that guess makes the ring look correct only near the end.
+      function updateTimerUI(state) {
+        if (!state) return;
+
+        // Phase change handling
+        if (state.activePhase !== currentPhase) {
+          swapPhaseLabel(state.activePhase);
+          applyPhaseColor(state.activePhase);
+          currentPhase = state.activePhase;
+          // Keep fallback max fresh for older snapshots, but the normal
+          // v0.2.6+ path uses state.phaseDurationSeconds below.
+          lastAppliedMax = null;
+        }
+
+        // Fallback only: older snapshots didn't include a real phase total.
+        if (lastAppliedMax === null || state.secondsRemaining > lastAppliedMax) {
+          lastAppliedMax = state.secondsRemaining;
+          phaseMaxSeconds = state.secondsRemaining;
+        }
+
+        // Time text
+        els.timeText.textContent = formatMMSS(state.secondsRemaining);
+
+        // Ring fill — Figma-style "fills up as time passes":
+        //   * At phase start (elapsed = 0): offset = circumference, ring is empty
+        //   * At phase end   (elapsed = total): offset = 0, ring is full
+        // The colored arc grows from 12 o'clock clockwise as the countdown
+        // shrinks, with a soft outer glow on the leading edge for the
+        // animated "head" look.
+        const declaredTotal = Number(state.phaseDurationSeconds);
+        const fallbackTotal = phaseMaxSeconds > 0 ? phaseMaxSeconds : 1;
+        const total = Number.isFinite(declaredTotal) && declaredTotal > 0 ? declaredTotal : fallbackTotal;
+        const secondsRemaining = Math.max(0, Math.min(total, Number(state.secondsRemaining) || 0));
+        const elapsed = Math.max(0, Math.min(total, total - secondsRemaining));
+        const elapsedRatio = elapsed / total;
+        const offset = CIRCUMFERENCE * (1 - elapsedRatio);
+        els.ring.style.strokeDashoffset = String(offset);
+        els.ring.setAttribute('stroke-dashoffset', String(offset));
+        if (els.ringGlow) {
+          els.ringGlow.style.strokeDashoffset = String(offset);
+          els.ringGlow.setAttribute('stroke-dashoffset', String(offset));
+        }
+
+        // Running state
+        if (state.isRunning !== isRunning) {
+          isRunning = state.isRunning;
+          applyRunningState(isRunning);
+          setPlayPauseIcon(isRunning);
+        }
+
+        // Cycle count
+        currentCycleCount = Number(state.totalCompletedCycles) || 0;
+        els.cycleCount.textContent = String(currentCycleCount);
+      }
+
+      // ---- Settings panel show/hide ----
+      function openSettings() {
+        els.settingsPanel.classList.add('is-open');
+        els.settingsPanel.setAttribute('aria-hidden', 'false');
+        els.btnSettings.setAttribute('aria-expanded', 'true');
+      }
+      function closeSettings() {
+        els.settingsPanel.classList.remove('is-open');
+        els.settingsPanel.setAttribute('aria-hidden', 'true');
+        els.btnSettings.setAttribute('aria-expanded', 'false');
+      }
+      function toggleSettings() {
+        if (els.settingsPanel.classList.contains('is-open')) closeSettings();
+        else openSettings();
+      }
+
+      // ---- Wire DOM events ----
+      els.btnSettings.addEventListener('click', toggleSettings);
+      els.btnCloseSettings.addEventListener('click', closeSettings);
+      els.btnTestSound.addEventListener('click', testSound);
+      document.addEventListener('pointerdown', () => {
+        unlockAudioContext().catch(() => {});
+      }, { once: true, capture: true });
+      document.addEventListener('keydown', () => {
+        unlockAudioContext().catch(() => {});
+      }, { once: true, capture: true });
+
+      async function testSound() {
+        const tasks = [playBundledSound(currentSound)];
+        if (window.api.playSystemSound) {
+          tasks.push(window.api.playSystemSound());
+        }
+        try {
+          await Promise.allSettled(tasks);
+        } catch (e) {
+          console.error('test sound failed', e);
+        }
+      }
+
+      els.btnPlayPause.addEventListener('click', async () => {
+        try {
+          const state = await window.api.playPause();
+          if (state) updateTimerUI(state);
+        } catch (e) { console.error('playPause failed', e); }
+      });
+
+      els.btnSkip.addEventListener('click', async () => {
+        try {
+          const state = await window.api.skip();
+          if (state) updateTimerUI(state);
+        } catch (e) { console.error('skip failed', e); }
+      });
+
+      els.btnReset.addEventListener('click', async () => {
+        try {
+          const state = await window.api.reset();
+          if (state) updateTimerUI(state);
+        } catch (e) { console.error('reset failed', e); }
+      });
+
+      els.btnHide.addEventListener('click', () => {
+        // Rotate the quote before hiding — even though the user
+        // won't see it this instant, this keeps `lastQuoteIndex`
+        // fresh so the next show picks something different.
+        showRandomQuote();
+        window.close();
+      });
+
+      els.btnQuit.addEventListener('click', async () => {
+        showRandomQuote();
+        try { await window.api.quit(); }
+        catch (e) { console.error('quit failed', e); }
+      });
+
+      // Custom title-bar close button (replaces the OS X). Same effect
+      // as the hide control — closes to tray while keeping the app alive.
+      if (els.btnTitlebarClose) {
+        els.btnTitlebarClose.addEventListener('click', () => {
+          showRandomQuote();
+          window.close();
+        });
+      }
+
+      // ---- Mini mode toggle ----
+      els.btnMini.addEventListener('click', async () => {
+        // Rotate the quote before switching to mini — the mini mode
+        // hides the quote entirely, but this keeps `lastQuoteIndex`
+        // fresh so the next return to full mode picks a different one.
+        showRandomQuote();
+        applyMiniMode(true);
+        try {
+          await window.api.setSetting('miniMode', true);
+          await window.api.setMiniMode(true);
+        } catch (e) {
+          // Revert on failure.
+          applyMiniMode(false);
+          console.error('setMiniMode(true) failed', e);
+        }
+      });
+
+      // ---- Mini-mode corner dot handlers ----
+      // Important: these actions are bound to POINTERDOWN, not only CLICK.
+      // In a frameless + transparent Electron window on Windows, a parent
+      // `-webkit-app-region: drag` can swallow the synthesized click even
+      // when the target button says `no-drag`. v0.2.6 removes drag from the
+      // mini surface and fires actions on pointerdown so the physical mouse
+      // press itself triggers the button. The follow-up click is suppressed
+      // to avoid double execution.
+      function bindMiniDot(el, action, label) {
+        if (!el) return;
+        let suppressNextClick = false;
+        let suppressTimer = null;
+        el.addEventListener('pointerdown', async (ev) => {
+          // Only primary/left mouse presses should trigger window actions.
+          // Touch/pen pointerdown reports button=0 in Chromium, so this
+          // keeps those paths working while ignoring right/middle clicks.
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          suppressNextClick = true;
+          if (suppressTimer !== null) clearTimeout(suppressTimer);
+          suppressTimer = setTimeout(() => {
+            suppressNextClick = false;
+            suppressTimer = null;
+          }, 500);
+          try { await action(); }
+          catch (e) { console.error(`${label} failed`, e); }
+        });
+        el.addEventListener('click', async (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            if (suppressTimer !== null) {
+              clearTimeout(suppressTimer);
+              suppressTimer = null;
+            }
+            return;
+          }
+          try { await action(); }
+          catch (e) { console.error(`${label} failed`, e); }
+        });
+      }
+
+      bindMiniDot(els.miniBtnExpand, async () => {
+        applyMiniMode(false);
+        showRandomQuote();
+        try {
+          await window.api.setSetting('miniMode', false);
+          await window.api.setMiniMode(false);
+        } catch (e) {
+          applyMiniMode(true);
+          throw e;
+        }
+      }, 'mini expand');
+
+      bindMiniDot(els.miniBtnReset, async () => {
+        const state = await window.api.reset();
+        if (state) updateTimerUI(state);
+      }, 'mini reset');
+
+      bindMiniDot(els.miniBtnMinimize, async () => {
+        await window.api.minimize();
+      }, 'mini minimize');
+
+      bindMiniDot(els.miniBtnClose, async () => {
+        window.close();
+      }, 'mini close');
+
+      // ---- Ring is the play/pause tap target in mini mode ----
+      // The full-mode play button is hidden in mini mode, so we wire the
+      // ring wrapper itself to toggle play/pause. This is the only
+      // affordance — no hint, no badge, no label.
+      if (els.ringWrap) {
+        els.ringWrap.addEventListener('click', async (ev) => {
+          // Don't intercept clicks that started on a corner dot — those
+          // have their own handlers and shouldn't bubble up as ring
+          // clicks.
+          const target = ev.target;
+          if (target && target.closest && target.closest('.mini-dot')) return;
+          try {
+            const state = await window.api.playPause();
+            if (state) updateTimerUI(state);
+          } catch (e) { console.error('ring playPause failed', e); }
+        });
+      }
+
+      // ---- Settings toggles ----
+      function bindToggle(el, key, after) {
+        el.addEventListener('click', async () => {
+          const next = !el.classList.contains('is-on');
+          setToggle(el, next);
+          try {
+            const updated = await window.api.setSetting(key, next);
+            if (after) after(next, updated);
+          } catch (e) {
+            // Revert on failure.
+            setToggle(el, !next);
+            console.error(`setSetting(${key}) failed`, e);
+          }
+        });
+        // Keyboard support (space/enter)
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === ' ' || ev.key === 'Enter') {
+            ev.preventDefault();
+            el.click();
+          }
+        });
+      }
+
+      bindToggle(els.toggleChimes, 'audioChimes');
+      bindToggle(els.toggleAutoStart, 'autoStart');
+      bindToggle(els.toggleLaunch, 'launchOnBoot');
+      bindToggle(els.toggleDebug, 'debugTimer', async (_next) => {
+        // Durations change in main process; refresh UI snapshot.
+        try {
+          const state = await window.api.getTimerState();
+          if (state) updateTimerUI(state);
+        } catch (e) { console.error('getTimerState failed', e); }
+      });
+
+      // The main process applies this setting using the actual current mode.
+      // Do not force z-order here: the persisted preference may be true while
+      // the app is currently showing its full-size window.
+      bindToggle(els.togglePinMini, 'pinMiniOnTop');
+
+      // Floating popup — no immediate effect; the next phase transition
+      // will pick up the new setting.
+      bindToggle(els.toggleFloatingPopup, 'floatingPopup');
+
+      // Mini mode — toggles the CSS class + resizes the window. Mirrors
+      // the behaviour of the #btn-mini topbar button and the
+      // #mini-btn-expand corner dot.
+      bindToggle(els.toggleMini, 'miniMode', async (next) => {
+        applyMiniMode(next);
+        try {
+          await window.api.setMiniMode(next);
+        } catch (e) {
+          // Revert on failure.
+          applyMiniMode(!next);
+          setToggle(els.toggleMini, !next);
+          console.error('setMiniMode via settings failed', e);
+        }
+        updatePinMiniDim();
+      });
+
+      /**
+       * Dim the "Pin mini timer on top" row when mini mode is off. The
+       * toggle stays clickable so the user can pre-configure the setting,
+       * but the row reads as inactive.
+       */
+      function updatePinMiniDim() {
+        if (!els.rowPinMini) return;
+        const mini = !!(els.toggleMini && els.toggleMini.classList.contains('is-on'));
+        els.rowPinMini.classList.toggle('is-dim', !mini);
+      }
+
+      // ---- Sound picker ----
+      if (els.selectSound) {
+        els.selectSound.addEventListener('change', async (ev) => {
+          const name = ev.target.value;
+          currentSound = name;
+          try {
+            await window.api.setSetting('selectedSound', name);
+          } catch (e) {
+            console.error('setSetting(selectedSound) failed', e);
+          }
+          // Preview the chime so the user hears it before committing.
+          // No await — fire-and-forget so the dropdown closes instantly.
+          playBundledSound(name);
+        });
+      }
+
+      // ---- Mini-mode settings access ----
+      // The mini widget intentionally has NO in-widget settings UI —
+      // settings live in full mode. The user can right-click the tray
+      // icon for the system menu, or click the gear in the topbar after
+      // expanding back to full mode.
+
+      // ---- Theme segmented control ----
+      els.themeButtons.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const next = btn.dataset.themeOpt;
+          applyTheme(next);
+          try {
+            await window.api.setSetting('theme', next);
+          } catch (e) {
+            console.error('setSetting(theme) failed', e);
+          }
+        });
+      });
+
+      // ---- Window opacity slider ----
+      let opacityPersistTimer = null;
+      els.sliderOpacity.addEventListener('input', (ev) => {
+        const value = Number(ev.target.value);
+        // Live preview (instant feedback while dragging).
+        applyOpacity(value);
+        els.opacityValue.textContent = `${value}%`;
+        // Debounced persistence so we don't write on every frame of the drag.
+        if (opacityPersistTimer !== null) clearTimeout(opacityPersistTimer);
+        opacityPersistTimer = setTimeout(async () => {
+          try {
+            await window.api.setSetting('windowOpacity', value);
+          } catch (e) {
+            console.error('setSetting(windowOpacity) failed', e);
+          }
+        }, 120);
+      });
+
+      // ---- ESC closes settings ----
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && els.settingsPanel.classList.contains('is-open')) {
+          closeSettings();
+        }
+      });
+
+      // =========================================================
+      // Phase-transition popover
+      // =========================================================
+      //
+      // The popover lives inside the main card and slides up from below the
+      // controls row. It's only mounted when the window is visible (main
+      // process branches between popover vs OS toast at transition time).
+
+      let popoverDismissTimer = null;
+      const POPOVER_AUTO_DISMISS_MS = 60_000;
+      let popoverSnoozeSeconds = 300; // updated on each popover open
+      let popoverTransitionId = null;
+
+      // Rich two-tone notification chime. Uses a primary E5 (660 Hz) tone
+      // followed by an A5 (880 Hz) tone with a small attack/decay/sustain/
+      // release envelope. Best-effort only: if WebAudio is unavailable or
+      // blocked by policy, the caller can still fall back to the system beep.
+      let _audioCtx = null;
+      async function unlockAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!_audioCtx) _audioCtx = new Ctx();
+        if (_audioCtx.state === 'suspended') {
+          await _audioCtx.resume();
+        }
+        return _audioCtx;
+      }
+
+      /**
+       * Best-effort sound playback for both the in-app popover and the
+       * floating popup. Resolves the bundled .mp3 path via the main
+       * process and plays it through a transient <audio> element. We
+       * intentionally do NOT cache the resolved path because the user
+       * can change `selectedSound` at any time.
+       * @param {string} soundName
+       * @returns {Promise<boolean>}
+       */
+      async function playBundledSound(soundName) {
+        try {
+          if (!window.api.resolveSound) return false;
+          const filePath = await window.api.resolveSound(soundName);
+          if (!filePath) return false;
+          // Build a file:// URL from the absolute path. We percent-encode
+          // spaces and other special characters so paths with spaces work
+          // on Windows.
+          const url = 'file:///' + String(filePath).replace(/\\/g, '/').split('/').map(
+            (seg, i) => i === 0 ? seg : encodeURIComponent(seg)
+          ).join('/');
+          const audio = new Audio(url);
+          audio.volume = 0.8;
+          await audio.play();
+          return true;
+        } catch (_) {
+          // Autoplay policy, missing file, or unsupported codec — all
+          // best-effort. Failure is silent so transitions still advance.
+          return false;
+        }
+      }
+
+      async function playPhaseTransitionSound(soundName = currentSound) {
+        if (!els.toggleChimes.classList.contains('is-on')) return;
+        const tasks = [playBundledSound(soundName || currentSound)];
+        if (window.api.playSystemSound) {
+          tasks.push(window.api.playSystemSound());
+        }
+        try {
+          await Promise.allSettled(tasks);
+        } catch (_) {
+          // Best-effort notification sound only.
+        }
+      }
+
+      function clearPopoverTimer() {
+        if (popoverDismissTimer !== null) {
+          clearTimeout(popoverDismissTimer);
+          popoverDismissTimer = null;
+        }
+      }
+
+      function closePopover(animate) {
+        if (!els.popover || els.popover.hidden) return;
+        clearPopoverTimer();
+        const cleanup = () => {
+          els.popover.hidden = true;
+          els.popover.classList.remove('is-closing');
+          els.mainCard.classList.remove('is-popover-open');
+        };
+        if (animate) {
+          els.popover.classList.remove('is-open');
+          els.popover.classList.add('is-closing');
+          let cleaned = false;
+          const onEnd = () => {
+            if (cleaned) return;
+            cleaned = true;
+            cleanup();
+          };
+          els.popover.addEventListener('transitionend', onEnd, { once: true });
+          setTimeout(onEnd, 300);
+        } else {
+          els.popover.classList.remove('is-open', 'is-closing');
+          cleanup();
+        }
+        popoverTransitionId = null;
+        document.documentElement.removeAttribute('data-phase-accent');
+        // Tell main we're done with the toast (no-op when none was active).
+        try { window.api.dismissTransition(); } catch (_) {}
+      }
+
+      /**
+       * @param {{from:string,to:string,title:string,body:string,confirmLabel:string,snoozeLabel:string,snoozeSeconds:number}} payload
+       */
+      function showTransitionPopover(payload) {
+        if (!els.popover) return;
+
+        // Phase label uses the active locale. Phase payload.to is the
+        // canonical key (sit/stand/move) — translate via t().
+        els.popoverPhase.textContent   = t('phase.' + payload.to);
+        const fallbackPhase = payload.from || 'sit';
+        els.popoverTitle.textContent   = payload.title || t('popup.' + fallbackPhase + '.title');
+        els.popoverBody.textContent    = payload.body  || t('popup.' + fallbackPhase + '.body');
+        els.popoverConfirm.textContent = payload.confirmLabel || t('popup.' + fallbackPhase + '.confirm');
+        els.popoverSnooze.textContent  = payload.snoozeLabel  || t('popup.' + fallbackPhase + '.snooze');
+        popoverSnoozeSeconds           = payload.snoozeSeconds || 300;
+        popoverTransitionId            = payload.id;
+
+        safeTrack('phase-transition', {
+          from: payload.from,
+          to: payload.to,
+          version: appVersion || 'unknown',
+        });
+
+        // Reset visual state from any previous render
+        els.popoverConfirm.classList.remove('is-confirmed');
+        els.popoverConfirm.disabled = false;
+        els.popoverSnooze.disabled  = false;
+        els.popoverSkip.disabled    = false;
+
+        // Phase accent drives the primary pill color.
+        document.documentElement.dataset.phaseAccent = payload.to;
+
+        // Mount + animate in
+        els.mainCard.classList.add('is-popover-open');
+        els.popover.hidden = false;
+        // Force a reflow so the transition fires from the hidden→shown state.
+        // eslint-disable-next-line no-unused-expressions
+        els.popover.offsetHeight;
+        els.popover.classList.remove('is-closing');
+        els.popover.classList.add('is-open');
+
+        // Play the WebAudio chime plus a main-process system beep fallback.
+        playPhaseTransitionSound();
+
+        // Auto-dismiss after 60 s of inactivity.
+        clearPopoverTimer();
+        popoverDismissTimer = setTimeout(() => closePopover(true), POPOVER_AUTO_DISMISS_MS);
+      }
+
+      // ---- Wire popover buttons ----
+      els.popoverConfirm.addEventListener('click', async () => {
+        // Optimistic local feedback — flip the primary button to a checkmark
+        // for ~700 ms, then let main advance and dismiss the popover.
+        const btn = els.popoverConfirm;
+        btn.classList.add('is-confirmed');
+        btn.textContent = t('popup.confirmed');
+        btn.disabled = true;
+        try {
+          const result = await window.api.confirm(popoverTransitionId);
+          if (result && result.snapshot) updateTimerUI(result.snapshot);
+        } catch (e) { console.error('confirm failed', e); }
+        // Short delay so the user sees the feedback.
+        setTimeout(() => closePopover(true), 700);
+      });
+
+      els.popoverSnooze.addEventListener('click', async () => {
+        els.popoverSnooze.disabled = true;
+        els.popoverSnooze.textContent = t('popup.snoozed');
+        try {
+          const result = await window.api.snooze(popoverSnoozeSeconds, popoverTransitionId);
+          if (result && result.snapshot) updateTimerUI(result.snapshot);
+        } catch (e) { console.error('snooze failed', e); }
+        setTimeout(() => closePopover(true), 500);
+      });
+
+      els.popoverSkip.addEventListener('click', async () => {
+        els.popoverSkip.disabled = true;
+        try {
+          const state = await window.api.skip(popoverTransitionId);
+          if (state) updateTimerUI(state);
+        } catch (e) { console.error('skip failed', e); }
+        closePopover(true);
+      });
+
+      // ESC also closes the popover (without performing any action).
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && els.popover && els.popover.classList.contains('is-open')) {
+          closePopover(true);
+        }
+      });
+
+      // =========================================================
+      // Version chip + About/Support (populated from main process)
+      // =========================================================
+      //
+      // The version string lives in package.json; we read it via
+      // window.api.getAppVersion() on init and surface it in three places:
+      // the top bar chip, the footer's left meta block, and the About row.
+
+      async function openExternal(url) {
+        try {
+          const result = await window.api.openExternal(url);
+          if (!result || !result.ok) {
+            console.warn('openExternal rejected:', url, result && result.error);
+          }
+        } catch (e) {
+          console.error('openExternal failed', e);
+        }
+      }
+
+      if (els.btnSupport) {
+        els.btnSupport.addEventListener('click', () => openExternal(EXTERNAL_LINKS.kofi));
+      }
+      if (els.btnFooterSupport) {
+        els.btnFooterSupport.addEventListener('click', () => {
+          // Rotate the quote before opening the external link — the
+          // browser steals focus, so the quote only matters when the
+          // user comes back to the app, but this keeps the rotation
+          // logic uniform.
+          showRandomQuote();
+          openExternal(EXTERNAL_LINKS.kofi);
+        });
+      }
+      if (els.btnGithub) {
+        els.btnGithub.addEventListener('click', () => {
+          showRandomQuote();
+          openExternal(EXTERNAL_LINKS.github);
+        });
+      }
+
+      function setUpdateStatus(text) {
+        if (els.updateStatus) els.updateStatus.textContent = text || '';
+      }
+
+      async function refreshUpdateStatus() {
+        if (!window.api.getUpdateStatus) return;
+        try {
+          const status = await window.api.getUpdateStatus();
+          if (!status || !status.packaged) {
+            setUpdateStatus(t('updater.status.checkingDev'));
+          } else if (status.downloadedVersion) {
+            setUpdateStatus(t('updater.status.downloaded', { version: status.downloadedVersion }));
+          } else if (status.skippedVersion) {
+            setUpdateStatus(t('updater.status.skipped', { version: status.skippedVersion }));
+          } else {
+            setUpdateStatus(t('updater.status.installedAutoUpdates'));
+          }
+        } catch (_) {
+          setUpdateStatus(t('updater.status.unavailable'));
+        }
+      }
+
+      if (els.btnCheckUpdates) {
+        els.btnCheckUpdates.addEventListener('click', async () => {
+          if (!window.api.checkForUpdates) return;
+          els.btnCheckUpdates.disabled = true;
+          els.btnCheckUpdates.textContent = t('updater.status.checkingButton');
+          setUpdateStatus(t('updater.status.checking'));
+          try {
+            const result = await window.api.checkForUpdates();
+            if (result && result.skipped === 'development') {
+              setUpdateStatus(t('updater.status.checkingDev'));
+            } else if (result && result.skipped === 'already-checking') {
+              setUpdateStatus(t('updater.status.alreadyChecking'));
+            } else if (result && result.error) {
+              setUpdateStatus(t('updater.status.checkFailed'));
+            } else {
+              setUpdateStatus(t('updater.status.checkComplete'));
+            }
+            setTimeout(refreshUpdateStatus, 1200);
+          } catch (e) {
+            console.error('checkForUpdates failed', e);
+            setUpdateStatus(t('updater.status.checkFailed'));
+          } finally {
+            els.btnCheckUpdates.disabled = false;
+            els.btnCheckUpdates.textContent = t('about.checkButton');
+          }
+        });
+      }
+
+      // ---- Tray show/hide detection ----
+      // The main process hides the window when the user clicks the
+      // tray icon or #btn-hide; it shows it again on the next tray
+      // click. The renderer doesn't get a dedicated IPC for this, so
+      // we listen for `visibilitychange` on the document. When the
+      // window goes from hidden → visible, we rotate the quote.
+      // We guard against the very first paint (which also fires
+      // `visible` once on launch) by tracking the previous state.
+      let prevVisible = !document.hidden;
+      document.addEventListener('visibilitychange', () => {
+        const isVisible = !document.hidden;
+        if (isVisible && !prevVisible) {
+          showRandomQuote();
+        }
+        prevVisible = isVisible;
+      });
+
+      function applyVersion(version) {
+        // Version comes from package.json as something like "0.1.0".
+        // Fall back to "0.0.0" only if main ever returns something falsy.
+        // The string is surfaced in two places: the footer's left meta block
+        // and the About row. (The topbar chip was removed previously to
+        // declutter the chrome.)
+        const v = (typeof version === 'string' && version) ? version : '0.0.0';
+        const display = v.startsWith('v') ? v : `v${v}`;
+        if (els.footerVersion) els.footerVersion.textContent = display;
+        if (els.aboutVersion)  els.aboutVersion.textContent  = v; // raw form for About row
+      }
+
+      // ---- Init ----
+      async function init() {
+        try {
+          // 0. Fetch the active locale + strings BEFORE anything else so
+          //    every visible string is in the user's language on first
+          //    paint (and the language picker is pre-selected correctly).
+          if (window.api.getI18n) {
+            try {
+              const i18n = await window.api.getI18n();
+              i18nStrings = i18n.strings;
+              i18nCodes = i18n.codes || [];
+              i18nLabels = i18n.labels || {};
+              i18nCode = i18n.code || 'en';
+              applyStrings();
+              applyLanguagePicker(i18n.code);
+              // Set <html lang> so screen readers + browser tooling
+              // know which language the page is in.
+              try {
+                document.documentElement.lang = (i18n.code === 'zh') ? 'zh-CN'
+                  : i18n.code || 'en';
+              } catch (_) { /* not critical */ }
+            } catch (e) {
+              console.error('getI18n failed', e);
+            }
+          }
+
+          // 0b. Subscribe to locale-change broadcasts from main. The
+          //     payload shape matches getI18n()'s return value, so the
+          //     same hydration path applies.
+          if (window.api.onLocaleChanged) {
+            window.api.onLocaleChanged((payload) => {
+              if (!payload) return;
+              i18nStrings = payload.strings;
+              i18nCodes = payload.codes || i18nCodes;
+              i18nLabels = payload.labels || i18nLabels;
+              i18nCode = payload.code || i18nCode || 'en';
+              applyStrings();
+              applyLanguagePicker(payload.code);
+              try {
+                document.documentElement.lang = (payload.code === 'zh') ? 'zh-CN'
+                  : payload.code || 'en';
+              } catch (_) { /* not critical */ }
+            });
+          }
+
+          // 0c. Wire the language picker to call setLocale on change. The
+          //     main process persists the choice and broadcasts back so
+          //     the dropdown value stays in sync.
+          const langSelect = document.getElementById('select-language');
+          if (langSelect) {
+            langSelect.addEventListener('change', async (ev) => {
+              const code = ev.target.value || '';
+              try {
+                await window.api.setLocale(code);
+                // The i18n:changed broadcast will refresh the UI; no
+                // explicit applyStrings call needed here.
+              } catch (e) {
+                console.error('setLocale failed', e);
+              }
+            });
+          }
+
+          // 1. Fetch app version before anything else so the footer + About
+          //    row show the correct value on first paint.
+          try {
+            const v = await window.api.getAppVersion();
+            appVersion = (typeof v === 'string' && v) ? v : 'unknown';
+            applyVersion(v);
+          } catch (e) {
+            console.error('getAppVersion failed', e);
+            appVersion = 'unknown';
+            applyVersion('0.0.0');
+          }
+
+          // 1. Load settings & apply theme.
+          const settings = await window.api.getAllSettings();
+          analyticsEnabled = settings.analyticsEnabled !== false;
+          appLaunchTimeMs = Date.now();
+          safeTrack('app-launch', {
+            version: appVersion || 'unknown',
+            locale: analyticsLocale(),
+            os: (typeof navigator !== 'undefined' && navigator.platform) ? navigator.platform : 'unknown',
+          });
+          startAnalyticsHeartbeat();
+          applyTheme(settings.theme);
+          setToggle(els.toggleChimes, !!settings.audioChimes);
+          setToggle(els.toggleAutoStart, !!settings.autoStart);
+          setToggle(els.toggleLaunch, !!settings.launchOnBoot);
+          setToggle(els.toggleDebug, !!settings.debugTimer);
+          setToggle(els.togglePinMini, settings.pinMiniOnTop !== false);
+          setToggle(els.toggleFloatingPopup, !!settings.floatingPopup);
+          // The window always launches full-size now, even when the saved
+          // setting says mini mode. Reflect the current in-session window
+          // mode in the settings toggle; the saved preference itself is not
+          // rewritten until the user explicitly toggles mini mode.
+          setToggle(els.toggleMini, false);
+
+          // 1a. Apply persisted sound selection. The dropdown is the source
+          // of truth on next launch — we mirror the persisted value into
+          // both the <select> and the local `currentSound` cache.
+          const persistedSound = (typeof settings.selectedSound === 'string' && settings.selectedSound)
+            ? settings.selectedSound
+            : 'chimes';
+          currentSound = persistedSound;
+          if (els.selectSound) {
+            // Only set the value if it's a known option — defends against
+            // a stale settings.json pointing at a removed file.
+            const hasOption = Array.from(els.selectSound.options).some((o) => o.value === persistedSound);
+            if (hasOption) {
+              els.selectSound.value = persistedSound;
+            } else {
+              els.selectSound.value = 'chimes';
+              currentSound = 'chimes';
+            }
+          }
+
+          // 1b. Apply pin-mini-on-top dim state based on persisted miniMode.
+          updatePinMiniDim();
+
+          // 1b. Apply persisted window opacity (live preview only at launch;
+          // further changes go through the slider's input handler).
+          const opacity = Number(settings.windowOpacity);
+          const safeOpacity = Number.isFinite(opacity) ? Math.max(50, Math.min(100, Math.round(opacity))) : 100;
+          els.sliderOpacity.value = String(safeOpacity);
+          els.opacityValue.textContent = `${safeOpacity}%`;
+          applyOpacity(safeOpacity);
+
+          // 1c. Force full-mode layout at launch. The persisted miniMode
+          // preference is preserved for in-session toggles, but startup must
+          // always render the full 380x540 UI to match the BrowserWindow size.
+          applyMiniMode(false);
+
+          // 2. Fetch initial timer state.
+          const initState = await window.api.getTimerState();
+          if (initState) updateTimerUI(initState);
+
+          // 3. Subscribe to live ticks.
+          window.api.onTimerTick((state) => {
+            updateTimerUI(state);
+          });
+
+          // 4. Subscribe to phase-transition events (in-app popover branch).
+          window.api.onTransition((payload) => {
+            if (payload) showTransitionPopover(payload);
+          });
+
+          // 5. Subscribe to update download progress for the Settings row.
+          if (window.api.onUpdateProgress) {
+            window.api.onUpdateProgress((progress) => {
+              const percent = progress && Number.isFinite(Number(progress.percent))
+                ? Math.max(0, Math.min(100, Math.round(Number(progress.percent))))
+                : 0;
+              setUpdateStatus(`Downloading update… ${percent}%`);
+            });
+          }
+          await refreshUpdateStatus();
+
+          // 6. Subscribe to main-process sound requests. This is fired at
+          //    transition start before main chooses popup/toast/popover.
+          if (window.api.onPlaySound) {
+            window.api.onPlaySound((payload) => {
+              const soundName = payload && payload.soundName ? payload.soundName : currentSound;
+              if (els.toggleChimes.classList.contains('is-on')) {
+                playBundledSound(soundName || currentSound);
+              }
+            });
+          }
+
+          // 7. Pick the first health quote for this session. The
+          //    `visibilitychange` listener above also picks one on
+          //    every tray restore, so this only fires on initial
+          //    launch.
+          showRandomQuote();
+        } catch (err) {
+          console.error('Init failed', err);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

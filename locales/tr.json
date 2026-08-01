@@ -1,0 +1,243 @@
+{
+  "_meta": {
+    "language": "Türkçe",
+    "code": "tr",
+    "version": "1"
+  },
+
+  "app": {
+    "name": "SitStandGo",
+    "brand": "SitStandGo"
+  },
+
+  "phase": {
+    "sit": "Oturma",
+    "stand": "Ayakta",
+    "move": "Hareket"
+  },
+
+  "status": {
+    "paused": "Duraklatıldı",
+    "running": "Çalışıyor"
+  },
+
+  "controls": {
+    "play": "Başlat",
+    "pause": "Duraklat",
+    "reset": "Sıfırla",
+    "skip": "Atla"
+  },
+
+  "cycles": {
+    "todayLabel": "Bugünkü döngüler:"
+  },
+
+  "titleBar": {
+    "miniMode": "Mini mod",
+    "settings": "Ayarlar",
+    "hideToTray": "Tepsiye gizle",
+    "close": "Kapat"
+  },
+
+  "settings": {
+    "title": "Ayarlar",
+
+    "theme": {
+      "label": "Tema",
+      "desc": "Koyu veya açık görünüm",
+      "dark": "Koyu",
+      "light": "Açık"
+    },
+
+    "audioChimes": {
+      "label": "Sesli uyarılar",
+      "desc": "Faz değişiminde ses çal"
+    },
+
+    "sound": {
+      "label": "Ses",
+      "desc": "Her faz geçişinde çalınacak uyarı sesini seç"
+    },
+
+    "testSound": {
+      "label": "Sesi test et",
+      "desc": "Uyarı sesini ve sistem bip sesini önizle",
+      "button": "Test et"
+    },
+
+    "floatingPopup": {
+      "label": "Kayan açılır pencere",
+      "desc": "Faz değişimlerinde ekranda tıklanabilir bir açılır pencere göster (SitStandGo tepsideyken bile çalışır)"
+    },
+
+    "miniMode": {
+      "label": "Mini mod",
+      "desc": "Kompakt masaüstü aracı — halka, zaman ve başlat/sıfırla"
+    },
+
+    "pinMini": {
+      "label": "Mini zamanlayıcıyı üstte sabitle",
+      "desc": "Mini zamanlayıcıyı diğer uygulamaların üzerinde görünür tut"
+    },
+
+    "opacity": {
+      "label": "Pencere opaklığı",
+      "desc": "Mini modda yarı saydamlık (%50–100)"
+    },
+
+    "autoStart": {
+      "label": "Zamanlayıcıyı otomatik başlat",
+      "desc": "Açılışta saymaya başla"
+    },
+
+    "launchOnBoot": {
+      "label": "Açılışta başlat",
+      "desc": "Sistemle birlikte başlat"
+    },
+
+    "debugMode": {
+      "label": "Hata ayıklama modu",
+      "desc": "20 sn / 8 sn / 2 sn fazlar"
+    },
+
+    "language": {
+      "label": "Dil",
+      "desc": "Arayüz dili (varsayılan olarak sistemi izler)"
+    }
+  },
+
+  "support": {
+    "sectionTitle": "Destek",
+    "label": "SitStandGo'yu destekle",
+    "desc": "Ücretsiz ve reklamsız kalmasına yardımcı ol",
+    "button": "Bana bir kahve al",
+    "footerLink": "Destek"
+  },
+
+  "about": {
+    "sectionTitle": "SitStandGo hakkında",
+    "version": "Sürüm",
+    "updates": {
+      "label": "Güncellemeler",
+      "desc": "Daha yeni bir yükleyici için GitHub Releases'ı kontrol et"
+    },
+    "checkButton": "Kontrol et",
+    "madeFor": {
+      "label": "Şunun için yapıldı",
+      "value": "Sağlıklı ayakta çalışma masası alışkanlıkları"
+    },
+    "githubLink": "GitHub'da görüntüle →"
+  },
+
+  "footer": {
+    "quit": "Çık"
+  },
+
+  "popup": {
+    "sit": {
+      "title": "Ayağa kalkma zamanı",
+      "body": "8 dakika ayakta dur.",
+      "confirm": "Ayaktayım",
+      "snooze": "5 dk ertele"
+    },
+    "stand": {
+      "title": "Hareket etme zamanı",
+      "body": "2 dakika gerin veya yürüyüş yap.",
+      "confirm": "Hareket ediyorum",
+      "snooze": "1 dk ertele"
+    },
+    "move": {
+      "title": "Oturma zamanı",
+      "body": "Şu an oturuyorum, değil mi?",
+      "confirm": "Evet, oturuyorum",
+      "snooze": "5 dk ertele"
+    },
+    "snoozed": "Ertelendi",
+    "confirmed": "Onaylandı",
+    "skip": "Atla",
+    "dismiss": "Kapat",
+    "snoozeShort": "5 dk ertele"
+  },
+
+  "tray": {
+    "open": "Aç",
+    "play": "Başlat",
+    "pause": "Duraklat",
+    "skipPhase": "Fazı atla",
+    "resetPhase": "Fazı sıfırla",
+    "quit": "Çık",
+    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+  },
+
+  "updater": {
+    "available": {
+      "title": "Güncelleme mevcut",
+      "message": "SitStandGo v{{version}} mevcut.",
+      "detail": "Şimdi güncellemek istiyor musun? SitStandGo güncellemeyi indirecek ve yüklemek için otomatik olarak yeniden başlatılacak. Bu sürümü manuel olarak kontrol edene veya başka bir sürüm yayınlanana kadar atlamak için Daha sonra'yı seç.",
+      "nowButton": "Şimdi güncelle",
+      "laterButton": "Daha sonra"
+    },
+    "downloaded": {
+      "title": "Güncelleme hazır",
+      "message": "SitStandGo v{{version}} indirildi.",
+      "detail": "Güncellemeyi yüklemek için şimdi yeniden başlatılsın mı?",
+      "nowButton": "Şimdi yeniden başlat",
+      "laterButton": "Daha sonra"
+    },
+    "installing": {
+      "title": "Güncelleme yükleniyor",
+      "message": "SitStandGo v{{version}} hazır.",
+      "detail": "SitStandGo güncellemeyi yüklemeyi tamamlamak için şimdi yeniden başlatılacak.",
+      "button": "Şimdi yeniden başlat"
+    },
+    "failed": {
+      "titleDownload": "Güncelleme indirilemedi",
+      "messageDownload": "SitStandGo güncellemeyi indiremedi.",
+      "titleCheck": "Güncelleme kontrolü başarısız",
+      "messageCheck": "Güncellemeler kontrol edilemedi.",
+      "okButton": "Tamam"
+    },
+    "notAvailable": {
+      "title": "Güncelleme yok",
+      "message": "SitStandGo güncel.",
+      "detail": "v{{version}} çalıştırıyorsun.",
+      "okButton": "Tamam"
+    },
+    "status": {
+      "checking": "GitHub Releases kontrol ediliyor…",
+      "checkButton": "Kontrol et",
+      "checkingButton": "Kontrol ediliyor…",
+      "checkingDev": "Güncelleme kontrolleri yüklü yapılarda çalışır.",
+      "alreadyChecking": "Bir güncelleme kontrolü zaten çalışıyor.",
+      "checkFailed": "Güncellemeler kontrol edilemedi.",
+      "checkComplete": "Kontrol tamamlandı.",
+      "downloaded": "v{{version}} indirildi ve hazır.",
+      "skipped": "v{{version}} şimdilik atlandı.",
+      "installedAutoUpdates": "Yüklü yapılar otomatik olarak güncellenebilir.",
+      "unavailable": "Güncelleme durumu kullanılamıyor.",
+      "downloading": "Güncelleme indiriliyor… %{{percent}}"
+    }
+  },
+
+  "mini": {
+    "expand": "Ana pencereyi aç",
+    "reset": "Zamanlayıcıyı sıfırla",
+    "minimize": "Simge durumuna küçült",
+    "close": "SitStandGo'yu kapat"
+  },
+
+  "language": {
+    "systemDefault": "Sistemi izle",
+    "names": {
+      "en": "English",
+      "zh": "中文",
+      "es": "Español",
+      "ko": "한국어",
+      "ja": "日本語",
+      "pt": "Português",
+      "ru": "Русский",
+      "tr": "Türkçe",
+      "vi": "Tiếng Việt"
+    }
+  }
+}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SitStandGo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    img, svg { display: block; max-width: 100%; }
+
+    :root {
+      --sit:   #5b8def;
+      --stand: #f5a524;
+      --move:  #22c55e;
+      --ink:   #0e1116;
+      --muted: #8a8f9a;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0e1116;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI",
+                   ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .poster {
+      width: 1080px;
+      height: 1350px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(91, 141, 239, 0.10), transparent 40%),
+        radial-gradient(circle at 86% 88%, rgba(34, 197, 94, 0.10),  transparent 42%),
+        linear-gradient(170deg, #faf7f1 0%, #f4ecdb 100%);
+      padding: 96px 96px 80px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster::after {
+      content: "";
+      position: absolute;
+      inset: 40px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 64px;
+      pointer-events: none;
+    }
+
+    .stack {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    /* ─── Top: brand line ─── */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-name {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background:
+        conic-gradient(from 210deg, var(--sit) 0 33%, var(--stand) 33% 66%, var(--move) 66% 100%);
+    }
+    .os {
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* ─── Middle: 20 / 8 / 2 hero ─── */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    .trio {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .step .n {
+      font-size: 220px;
+      line-height: 0.85;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+    }
+    .step.sit   .n { color: var(--sit); }
+    .step.stand .n { color: var(--stand); }
+    .step.move  .n { color: var(--move); }
+    .step .l {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: var(--ink);
+    }
+
+    /* Quiet Chinese labels under each number */
+    .step .zh {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+    }
+
+    .plus, .plus2 {
+      font-size: 80px;
+      font-weight: 300;
+      color: rgba(15, 23, 42, 0.22);
+      line-height: 1;
+      margin-top: -40px;
+    }
+
+    /* Tagline */
+    .tag {
+      margin-top: 56px;
+      font-size: 28px;
+      letter-spacing: 0;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .tag em {
+      font-style: normal;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ─── Bottom ─── */
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 28px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .foot-left {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .foot-right {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 1100px) {
+      html, body { overflow: hidden; }
+      body { align-items: flex-start; }
+      .poster {
+        transform: scale(calc((100vw - 24px) / 1080));
+        transform-origin: top center;
+      }
+    }
+    @media (max-height: 1370px) and (min-width: 1100px) {
+      html, body { overflow: hidden; }
+      body { align-items: flex-start; }
+      .poster {
+        transform: scale(calc((100vh - 24px) / 1350));
+        transform-origin: top center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="poster">
+
+    <div class="stack">
+
+      <header class="brand">
+        <div class="brand-name">
+          <span class="mark" aria-hidden="true"></span>
+          <span>SitStandGo</span>
+        </div>
+        <div class="os">Windows 桌面</div>
+      </header>
+
+      <section class="hero">
+        <div class="trio" aria-label="20 坐 8 站 2 走">
+          <div class="step sit">
+            <div class="n">20</div>
+            <div class="l">坐</div>
+          </div>
+          <div class="plus" aria-hidden="true">+</div>
+          <div class="step stand">
+            <div class="n">8</div>
+            <div class="l">站</div>
+          </div>
+          <div class="plus2" aria-hidden="true">+</div>
+          <div class="step move">
+            <div class="n">2</div>
+            <div class="l">走</div>
+          </div>
+        </div>
+
+        <p class="tag">
+          一只桌面小计时器，每 30 分钟提醒你换一次姿势。
+          <em>为更健康的久坐工作。</em>
+        </p>
+      </section>
+
+      <footer class="foot">
+        <div class="foot-left">SitStandGo</div>
+        <div class="foot-right">github.com/xenstar/sitstandgo</div>
+      </footer>
+
+    </div>
+
+  </main>
+</body>
+</html>

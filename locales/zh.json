@@ -1,0 +1,243 @@
+{
+  "_meta": {
+    "language": "简体中文",
+    "code": "zh",
+    "version": "1"
+  },
+
+  "app": {
+    "name": "SitStandGo",
+    "brand": "SitStandGo"
+  },
+
+  "phase": {
+    "sit": "久坐",
+    "stand": "站立",
+    "move": "活动"
+  },
+
+  "status": {
+    "paused": "已暂停",
+    "running": "运行中"
+  },
+
+  "controls": {
+    "play": "开始",
+    "pause": "暂停",
+    "reset": "重置",
+    "skip": "跳过"
+  },
+
+  "cycles": {
+    "todayLabel": "今日循环："
+  },
+
+  "titleBar": {
+    "miniMode": "迷你模式",
+    "settings": "设置",
+    "hideToTray": "隐藏到托盘",
+    "close": "关闭"
+  },
+
+  "settings": {
+    "title": "设置",
+
+    "theme": {
+      "label": "主题",
+      "desc": "深色或浅色外观",
+      "dark": "深色",
+      "light": "浅色"
+    },
+
+    "audioChimes": {
+      "label": "提示音",
+      "desc": "阶段切换时播放声音"
+    },
+
+    "sound": {
+      "label": "声音",
+      "desc": "选择每次阶段切换时播放的提示音"
+    },
+
+    "testSound": {
+      "label": "测试声音",
+      "desc": "预览提示音和系统提示声",
+      "button": "测试"
+    },
+
+    "floatingPopup": {
+      "label": "悬浮弹窗",
+      "desc": "阶段切换时在屏幕上显示可点击弹窗（即使 SitStandGo 在托盘中也可用）"
+    },
+
+    "miniMode": {
+      "label": "迷你模式",
+      "desc": "紧凑桌面小组件 — 圆环、时间和开始/重置"
+    },
+
+    "pinMini": {
+      "label": "置顶迷你计时器",
+      "desc": "让迷你计时器显示在其他应用上方"
+    },
+
+    "opacity": {
+      "label": "窗口透明度",
+      "desc": "迷你模式下的半透明度（50–100%）"
+    },
+
+    "autoStart": {
+      "label": "自动开始计时",
+      "desc": "启动时开始计时"
+    },
+
+    "launchOnBoot": {
+      "label": "开机启动",
+      "desc": "随系统启动"
+    },
+
+    "debugMode": {
+      "label": "调试模式",
+      "desc": "20 秒 / 8 秒 / 2 秒阶段"
+    },
+
+    "language": {
+      "label": "语言",
+      "desc": "界面语言（默认跟随系统）"
+    }
+  },
+
+  "support": {
+    "sectionTitle": "支持",
+    "label": "支持 SitStandGo",
+    "desc": "帮助它保持免费且无广告",
+    "button": "请我喝杯咖啡",
+    "footerLink": "支持"
+  },
+
+  "about": {
+    "sectionTitle": "关于 SitStandGo",
+    "version": "版本",
+    "updates": {
+      "label": "更新",
+      "desc": "检查 GitHub Releases 获取新版安装程序"
+    },
+    "checkButton": "检查",
+    "madeFor": {
+      "label": "为了",
+      "value": "健康的站立办公习惯"
+    },
+    "githubLink": "在 GitHub 上查看 →"
+  },
+
+  "footer": {
+    "quit": "退出"
+  },
+
+  "popup": {
+    "sit": {
+      "title": "该站起来了",
+      "body": "站立 8 分钟。",
+      "confirm": "我已站立",
+      "snooze": "推迟 5 分钟"
+    },
+    "stand": {
+      "title": "该活动了",
+      "body": "拉伸或走动 2 分钟。",
+      "confirm": "我在活动",
+      "snooze": "推迟 1 分钟"
+    },
+    "move": {
+      "title": "该坐下了",
+      "body": "我现在是坐着的，对吗？",
+      "confirm": "是的，坐着",
+      "snooze": "推迟 5 分钟"
+    },
+    "snoozed": "已推迟",
+    "confirmed": "已确认",
+    "skip": "跳过",
+    "dismiss": "关闭",
+    "snoozeShort": "推迟 5 分"
+  },
+
+  "tray": {
+    "open": "打开",
+    "play": "开始",
+    "pause": "暂停",
+    "skipPhase": "跳过阶段",
+    "resetPhase": "重置阶段",
+    "quit": "退出",
+    "tooltip": "SitStandGo - {{phase}}（{{status}}）"
+  },
+
+  "updater": {
+    "available": {
+      "title": "有可用更新",
+      "message": "SitStandGo v{{version}} 已可用。",
+      "detail": "你要现在更新吗？SitStandGo 将下载更新，并自动重启以安装。选择“稍后”可跳过此版本，直到你手动检查或发布其他版本。",
+      "nowButton": "立即更新",
+      "laterButton": "稍后"
+    },
+    "downloaded": {
+      "title": "更新已就绪",
+      "message": "SitStandGo v{{version}} 已下载。",
+      "detail": "现在重启以安装更新吗？",
+      "nowButton": "立即重启",
+      "laterButton": "稍后"
+    },
+    "installing": {
+      "title": "正在安装更新",
+      "message": "SitStandGo v{{version}} 已就绪。",
+      "detail": "SitStandGo 现在将重启以完成更新安装。",
+      "button": "立即重启"
+    },
+    "failed": {
+      "titleDownload": "更新下载失败",
+      "messageDownload": "SitStandGo 无法下载更新。",
+      "titleCheck": "更新检查失败",
+      "messageCheck": "无法检查更新。",
+      "okButton": "确定"
+    },
+    "notAvailable": {
+      "title": "没有可用更新",
+      "message": "SitStandGo 已是最新版本。",
+      "detail": "你正在运行 v{{version}}。",
+      "okButton": "确定"
+    },
+    "status": {
+      "checking": "正在检查 GitHub Releases…",
+      "checkButton": "检查",
+      "checkingButton": "正在检查…",
+      "checkingDev": "更新检查可在已安装版本中使用。",
+      "alreadyChecking": "更新检查已在运行。",
+      "checkFailed": "无法检查更新。",
+      "checkComplete": "检查完成。",
+      "downloaded": "v{{version}} 已下载并就绪。",
+      "skipped": "暂时跳过 v{{version}}。",
+      "installedAutoUpdates": "已安装版本可自动更新。",
+      "unavailable": "更新状态不可用。",
+      "downloading": "正在下载更新… {{percent}}%"
+    }
+  },
+
+  "mini": {
+    "expand": "打开主窗口",
+    "reset": "重置计时器",
+    "minimize": "最小化",
+    "close": "关闭 SitStandGo"
+  },
+
+  "language": {
+    "systemDefault": "跟随系统",
+    "names": {
+      "en": "English",
+      "zh": "中文",
+      "es": "Español",
+      "ko": "한국어",
+      "ja": "日本語",
+      "pt": "Português",
+      "ru": "Русский",
+      "tr": "Türkçe",
+      "vi": "Tiếng Việt"
+    }
+  }
+}

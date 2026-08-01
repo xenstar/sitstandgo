@@ -1,0 +1,243 @@
+{
+  "_meta": {
+    "language": "Tiếng Việt",
+    "code": "vi",
+    "version": "1"
+  },
+
+  "app": {
+    "name": "SitStandGo",
+    "brand": "SitStandGo"
+  },
+
+  "phase": {
+    "sit": "Ngồi",
+    "stand": "Đứng",
+    "move": "Vận động"
+  },
+
+  "status": {
+    "paused": "Đã tạm dừng",
+    "running": "Đang chạy"
+  },
+
+  "controls": {
+    "play": "Bắt đầu",
+    "pause": "Tạm dừng",
+    "reset": "Đặt lại",
+    "skip": "Bỏ qua"
+  },
+
+  "cycles": {
+    "todayLabel": "Chu kỳ hôm nay:"
+  },
+
+  "titleBar": {
+    "miniMode": "Chế độ mini",
+    "settings": "Cài đặt",
+    "hideToTray": "Ẩn vào khay",
+    "close": "Đóng"
+  },
+
+  "settings": {
+    "title": "Cài đặt",
+
+    "theme": {
+      "label": "Giao diện",
+      "desc": "Giao diện tối hoặc sáng",
+      "dark": "Tối",
+      "light": "Sáng"
+    },
+
+    "audioChimes": {
+      "label": "Âm báo",
+      "desc": "Phát âm thanh khi đổi giai đoạn"
+    },
+
+    "sound": {
+      "label": "Âm thanh",
+      "desc": "Chọn âm báo phát ở mỗi lần chuyển giai đoạn"
+    },
+
+    "testSound": {
+      "label": "Thử âm thanh",
+      "desc": "Nghe thử âm báo và tiếng bíp hệ thống",
+      "button": "Thử"
+    },
+
+    "floatingPopup": {
+      "label": "Cửa sổ bật lên nổi",
+      "desc": "Hiển thị cửa sổ bật lên có thể nhấp trên màn hình khi đổi giai đoạn (vẫn hoạt động khi SitStandGo nằm trong khay)"
+    },
+
+    "miniMode": {
+      "label": "Chế độ mini",
+      "desc": "Tiện ích desktop gọn nhẹ — vòng, thời gian và bắt đầu/đặt lại"
+    },
+
+    "pinMini": {
+      "label": "Ghim bộ hẹn giờ mini lên trên",
+      "desc": "Giữ bộ hẹn giờ mini hiển thị phía trên các ứng dụng khác"
+    },
+
+    "opacity": {
+      "label": "Độ mờ cửa sổ",
+      "desc": "Độ trong mờ ở chế độ mini (50–100%)"
+    },
+
+    "autoStart": {
+      "label": "Tự động bắt đầu hẹn giờ",
+      "desc": "Bắt đầu đếm khi mở ứng dụng"
+    },
+
+    "launchOnBoot": {
+      "label": "Mở khi khởi động",
+      "desc": "Khởi động cùng hệ thống"
+    },
+
+    "debugMode": {
+      "label": "Chế độ gỡ lỗi",
+      "desc": "Các giai đoạn 20 giây / 8 giây / 2 giây"
+    },
+
+    "language": {
+      "label": "Ngôn ngữ",
+      "desc": "Ngôn ngữ giao diện (mặc định theo hệ thống)"
+    }
+  },
+
+  "support": {
+    "sectionTitle": "Hỗ trợ",
+    "label": "Ủng hộ SitStandGo",
+    "desc": "Giúp ứng dụng luôn miễn phí và không có quảng cáo",
+    "button": "Mời tôi một ly cà phê",
+    "footerLink": "Hỗ trợ"
+  },
+
+  "about": {
+    "sectionTitle": "Giới thiệu SitStandGo",
+    "version": "Phiên bản",
+    "updates": {
+      "label": "Cập nhật",
+      "desc": "Kiểm tra GitHub Releases để tìm bộ cài mới hơn"
+    },
+    "checkButton": "Kiểm tra",
+    "madeFor": {
+      "label": "Dành cho",
+      "value": "Thói quen lành mạnh với bàn đứng"
+    },
+    "githubLink": "Xem trên GitHub →"
+  },
+
+  "footer": {
+    "quit": "Thoát"
+  },
+
+  "popup": {
+    "sit": {
+      "title": "Đến lúc đứng dậy",
+      "body": "Hãy đứng trong 8 phút.",
+      "confirm": "Tôi đang đứng",
+      "snooze": "Hoãn 5 phút"
+    },
+    "stand": {
+      "title": "Đến lúc vận động",
+      "body": "Giãn cơ hoặc đi bộ trong 2 phút.",
+      "confirm": "Tôi đang vận động",
+      "snooze": "Hoãn 1 phút"
+    },
+    "move": {
+      "title": "Đến lúc ngồi",
+      "body": "Tôi đang ngồi rồi, đúng không?",
+      "confirm": "Đúng, đang ngồi",
+      "snooze": "Hoãn 5 phút"
+    },
+    "snoozed": "Đã hoãn",
+    "confirmed": "Đã xác nhận",
+    "skip": "Bỏ qua",
+    "dismiss": "Đóng",
+    "snoozeShort": "Hoãn 5 p"
+  },
+
+  "tray": {
+    "open": "Mở",
+    "play": "Bắt đầu",
+    "pause": "Tạm dừng",
+    "skipPhase": "Bỏ qua giai đoạn",
+    "resetPhase": "Đặt lại giai đoạn",
+    "quit": "Thoát",
+    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+  },
+
+  "updater": {
+    "available": {
+      "title": "Có bản cập nhật",
+      "message": "SitStandGo v{{version}} đã có sẵn.",
+      "detail": "Bạn có muốn cập nhật ngay không? SitStandGo sẽ tải bản cập nhật và tự động khởi động lại để cài đặt. Chọn Để sau để bỏ qua phiên bản này cho đến khi bạn kiểm tra thủ công hoặc có phiên bản khác được phát hành.",
+      "nowButton": "Cập nhật ngay",
+      "laterButton": "Để sau"
+    },
+    "downloaded": {
+      "title": "Bản cập nhật đã sẵn sàng",
+      "message": "SitStandGo v{{version}} đã được tải xuống.",
+      "detail": "Khởi động lại ngay để cài đặt bản cập nhật?",
+      "nowButton": "Khởi động lại ngay",
+      "laterButton": "Để sau"
+    },
+    "installing": {
+      "title": "Đang cài đặt bản cập nhật",
+      "message": "SitStandGo v{{version}} đã sẵn sàng.",
+      "detail": "SitStandGo sẽ khởi động lại ngay để hoàn tất cài đặt bản cập nhật.",
+      "button": "Khởi động lại ngay"
+    },
+    "failed": {
+      "titleDownload": "Tải bản cập nhật thất bại",
+      "messageDownload": "SitStandGo không thể tải bản cập nhật.",
+      "titleCheck": "Kiểm tra cập nhật thất bại",
+      "messageCheck": "Không thể kiểm tra bản cập nhật.",
+      "okButton": "OK"
+    },
+    "notAvailable": {
+      "title": "Không có bản cập nhật",
+      "message": "SitStandGo đã được cập nhật mới nhất.",
+      "detail": "Bạn đang chạy v{{version}}.",
+      "okButton": "OK"
+    },
+    "status": {
+      "checking": "Đang kiểm tra GitHub Releases…",
+      "checkButton": "Kiểm tra",
+      "checkingButton": "Đang kiểm tra…",
+      "checkingDev": "Kiểm tra cập nhật hoạt động trong các bản build đã cài đặt.",
+      "alreadyChecking": "Đang có một lần kiểm tra cập nhật chạy rồi.",
+      "checkFailed": "Không thể kiểm tra bản cập nhật.",
+      "checkComplete": "Kiểm tra hoàn tất.",
+      "downloaded": "v{{version}} đã được tải xuống và sẵn sàng.",
+      "skipped": "Đã tạm bỏ qua v{{version}}.",
+      "installedAutoUpdates": "Các bản build đã cài đặt có thể tự động cập nhật.",
+      "unavailable": "Không có trạng thái cập nhật.",
+      "downloading": "Đang tải bản cập nhật… {{percent}}%"
+    }
+  },
+
+  "mini": {
+    "expand": "Mở cửa sổ chính",
+    "reset": "Đặt lại bộ hẹn giờ",
+    "minimize": "Thu nhỏ",
+    "close": "Đóng SitStandGo"
+  },
+
+  "language": {
+    "systemDefault": "Theo hệ thống",
+    "names": {
+      "en": "English",
+      "zh": "中文",
+      "es": "Español",
+      "ko": "한국어",
+      "ja": "日本語",
+      "pt": "Português",
+      "ru": "Русский",
+      "tr": "Türkçe",
+      "vi": "Tiếng Việt"
+    }
+  }
+}
