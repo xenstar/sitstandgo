@@ -1,13 +1,13 @@
 ---
 id: SSG-18
 title: 'Circle mode: reveal controls on hover and make the circle draggable'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T09:22:50Z'
-updated_date: '2026-12-31T09:42:06Z'
+updated_date: '2026-12-31T15:02:17Z'
 field_updated_at:
-  status: '2026-12-31T09:42:06.383Z'
-  content: '2026-12-31T09:42:06.383Z'
+  status: '2026-12-31T15:02:17.371Z'
+  content: '2026-12-31T15:01:58.537Z'
 labels:
   - mini
   - ux
@@ -22,6 +22,9 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T15:02:17Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -55,4 +58,8 @@ Add window:dragStart/dragMove/dragEnd IPC using screen cursor deltas and current
 v0.4.6 implemented: circle 120x120, ring-wrap 112x112 centered, card transparent radius 50%, ring-track fill rgba(12,16,30,0.90) dark / rgba(255,255,255,0.94) light. Hover/focus-within reveals bottom pill with Enlarge, Reset, Minimize, Close (gear + box drag pads + quick panel hidden in circle); hidden state opacity 0 and pointer-events none. Pointerdown/move/up on ring-wrap calls window.api.startWindowDrag/moveWindowDrag/endWindowDrag; main moves window by screen cursor delta; 4px threshold, pointer capture, click suppression flag consumed by click handler and reset on next pointerdown. Unit tests cover IPC size/drag math. Installed v0.4.6.0 E2E: idle dots opacity 0/PE none -> hover opacity 1/PE auto -> leave opacity 0; Enlarge click expanded to 380x540; Reset reset timer 2594s -> 2700s; drag moved window +45px x (and y by cursor delta), dragging class toggled, timer kept running (no play/pause toggle).
 
 Second Judge gate NOT auto-accepted (DoD left unchecked): gate call 1 verified the drag claim at confidence 1.0 and the box claim at 0.97; the hover-controls claim was flagged unsupported in both calls (0.29 verified / 0.71 unsupported), despite CSS excerpt + CDP E2E log; overall action escalate/review.
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->

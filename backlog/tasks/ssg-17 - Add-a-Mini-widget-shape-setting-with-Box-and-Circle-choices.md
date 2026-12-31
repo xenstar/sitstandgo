@@ -1,13 +1,13 @@
 ---
 id: SSG-17
 title: Add a Mini widget shape setting with Box and Circle choices
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T09:22:50Z'
-updated_date: '2026-12-31T09:42:06Z'
+updated_date: '2026-12-31T15:02:17Z'
 field_updated_at:
-  status: '2026-12-31T09:42:06.207Z'
-  content: '2026-12-31T09:42:06.207Z'
+  status: '2026-12-31T15:02:17.186Z'
+  content: '2026-12-31T15:01:58.344Z'
 labels:
   - mini
   - settings
@@ -22,6 +22,9 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T15:02:17Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -55,4 +58,8 @@ Add setting default + validation; helper for mini window size and reuse in windo
 v0.4.6 implemented: settings-store DEFAULTS.miniShape='box'; settings:set rejects anything but 'box'/'circle' (unit tested); #row-mini-shape segmented control Box/Circle added to full Settings; settings.miniShape strings added to all 9 locales (locale test passes); main resizes mini window Box 130x110 / Circle 120x120 and full stays 380x540 (unit test + installed-app E2E inner sizes); renderer applyMiniShape sets html[data-mini-shape], aria-checked and is-active, called at init. Installed v0.4.6.0 E2E: clicking the Circle option in the real settings control switched the widget to 120x120 circle.
 
 Second Judge gate NOT auto-accepted (DoD left unchecked): review call 2 verified this claim at 0.94 confidence, but overall gate action stayed escalate/review (test_gap confidence below review threshold).
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->

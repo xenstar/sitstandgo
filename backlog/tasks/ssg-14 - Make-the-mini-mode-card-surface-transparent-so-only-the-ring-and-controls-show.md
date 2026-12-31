@@ -1,13 +1,13 @@
 ---
 id: SSG-14
 title: Make the mini-mode card surface transparent so only the ring and controls show
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T08:59:07Z'
-updated_date: '2026-12-31T09:16:51Z'
+updated_date: '2026-12-31T15:02:16Z'
 field_updated_at:
-  status: '2026-12-31T09:16:51.995Z'
-  content: '2026-12-31T09:16:51.995Z'
+  status: '2026-12-31T15:02:16.647Z'
+  content: '2026-12-31T15:01:57.762Z'
 labels:
   - mini
   - visual
@@ -25,6 +25,9 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T15:02:16Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -56,4 +59,8 @@ Override html.is-mini-mode .card to transparent; tune ring-track fill per theme 
 
 <!-- SECTION:NOTES:BEGIN -->
 v0.4.5 fixed and locally verified; kept In Progress because secondjudge_gate did not auto-accept. Installed-app screenshot pixel audit showed a first pass that made only .card transparent still left pixels outside the ring opaque rgb(21,25,53) because the full-mode .app gradient remained; added background: transparent and border-radius: 0 to html.is-mini-mode .app. Final installed-app CDP screenshot pixels (0,0),(1,1),(2,55),(65,1),(125,55),(65,108) all alpha 0; computed card bg rgba(0,0,0,0), border 0px none, shadow none, blur none. Ring track dark rgba(10,14,26,0.62), light rgba(255,255,255,0.74); icon column drop-shadow tuned per theme. Full-mode .card still uses --card-fill tokens. Gate escalated on patch review (claims verified); DoD #1 unchecked.
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->

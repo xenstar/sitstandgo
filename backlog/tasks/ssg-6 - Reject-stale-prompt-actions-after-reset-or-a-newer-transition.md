@@ -1,13 +1,13 @@
 ---
 id: SSG-6
 title: Reject stale prompt actions after reset or a newer transition
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T04:47:42Z'
-updated_date: '2026-12-31T05:41:40Z'
+updated_date: '2026-12-31T15:02:15Z'
 field_updated_at:
-  status: '2026-12-31T05:41:40.790Z'
-  content: '2026-12-31T05:41:40.791Z'
+  status: '2026-12-31T15:02:15.531Z'
+  content: '2026-12-31T15:01:56.606Z'
 labels:
   - state-integrity
 dependencies: []
@@ -26,6 +26,9 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T15:02:15Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -51,4 +54,8 @@ resetPhase clears pendingTransition but does not close or invalidate the existin
 
 <!-- SECTION:NOTES:BEGIN -->
 Implementation completed in the working tree; npm test passed 20/20 and v0.4.1 was built, installed, and launched locally. Final secondjudge_gate returned escalate (not auto): 0 contradictions, but insufficient confidence for auto-approval. DOD remains unchecked and the task is not marked Done pending user testing and review.
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->

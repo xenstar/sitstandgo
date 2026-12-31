@@ -1,13 +1,13 @@
 ---
 id: SSG-11
 title: Start the next phase countdown when the pending mini widget action is clicked
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T08:59:06Z'
-updated_date: '2026-12-31T09:16:51Z'
+updated_date: '2026-12-31T15:02:16Z'
 field_updated_at:
-  status: '2026-12-31T09:16:51.416Z'
-  content: '2026-12-31T09:16:51.417Z'
+  status: '2026-12-31T15:02:16.097Z'
+  content: '2026-12-31T15:01:57.204Z'
 labels:
   - mini
   - ux
@@ -27,6 +27,9 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-31T15:02:16Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -57,4 +60,8 @@ Change main-process togglePlayPause to confirm and advance when pendingTransitio
 
 <!-- SECTION:NOTES:BEGIN -->
 v0.4.5 implemented and locally verified; kept In Progress because secondjudge_gate did not auto-accept. main.js togglePlayPause confirms the pending transition and advances, starting the next phase via playTimer at its configured duration; playTimer re-present behavior unchanged. Verified: npm test 39/39; installed v0.4.5.0 app E2E: pending SIT Now -> ring click -> pending null, activePhase sit, isRunning true, dur 2700, seconds 2699, widget shows Sit 44:59; same with popups off. Gate outcome: 5/5 completion claims verified, but per-file patch review escalated (safe_to_apply 0.49, limiting rubric correctness in main.js), so DoD #1 remains unchecked and task stays In Progress pending human review.
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->

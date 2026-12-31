@@ -1,13 +1,13 @@
 ---
 id: SSG-13
 title: Add in-widget quick settings for sound and pop-ups in mini mode
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T08:59:07Z'
-updated_date: '2026-12-31T09:16:51Z'
+updated_date: '2026-12-31T15:02:16Z'
 field_updated_at:
-  status: '2026-12-31T09:16:51.794Z'
-  content: '2026-12-31T09:16:51.794Z'
+  status: '2026-12-31T15:02:16.469Z'
+  content: '2026-12-31T15:01:57.577Z'
 labels:
   - mini
   - settings
@@ -27,6 +27,9 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T15:02:16Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -58,4 +61,8 @@ Add fifth mini dot, shrink dots to 20px, overlay the quick panel over the ring a
 
 <!-- SECTION:NOTES:BEGIN -->
 v0.4.5 implemented and locally verified; kept In Progress because secondjudge_gate did not auto-accept. Fifth gear dot #mini-btn-settings; dots 20x20 with 1px gap and 2px padding; overlay #mini-quick left 4 top 4 96x102 with #mini-toggle-chimes, #mini-select-sound (12 options cloned from full picker), #mini-toggle-popup-notifications; closed on leaving mini mode, on new pending id, and on expand/reset; bindToggle mirrors both ways. Strings mini.settings/sound/popups added in 9 locales. Verified: widget static tests, npm 39/39, installed E2E all quick-panel checks passed (panel rect 4..100 x 4..106, dots column 1..109, toggle/picker persistence and mirroring). Gate escalated on patch review (claims verified); DoD #1 unchecked.
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->

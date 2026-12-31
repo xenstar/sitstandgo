@@ -1,13 +1,13 @@
 ---
 id: SSG-8
 title: Fall back when native notifications are unavailable
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T04:47:43Z'
-updated_date: '2026-12-31T05:41:41Z'
+updated_date: '2026-12-31T15:02:15Z'
 field_updated_at:
-  status: '2026-12-31T05:41:41.163Z'
-  content: '2026-12-31T05:41:41.163Z'
+  status: '2026-12-31T15:02:15.905Z'
+  content: '2026-12-31T15:01:57.002Z'
 labels:
   - reminders
   - platforms
@@ -25,6 +25,9 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-31T15:02:15Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -49,4 +52,8 @@ When floatingPopup is off, mini mode is on or the main window is hidden, fireOsT
 
 <!-- SECTION:NOTES:BEGIN -->
 Implementation completed in the working tree; npm test passed 20/20 and v0.4.1 was built, installed, and launched locally. Final secondjudge_gate returned escalate (not auto): 0 contradictions, but insufficient confidence for auto-approval. DOD remains unchecked and the task is not marked Done pending user testing and review.
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->

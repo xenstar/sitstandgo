@@ -1,12 +1,13 @@
 ---
 id: SSG-22
 title: Fix issue 1 zero-duration phases and publish v0.4.9
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T14:10:03Z'
-updated_date: '2026-12-31T14:44:18Z'
+updated_date: '2026-12-31T15:02:17Z'
 field_updated_at:
-  content: '2026-12-31T14:44:18.651Z'
+  content: '2026-12-31T15:01:59.123Z'
+  status: '2026-12-31T15:02:17.906Z'
 labels: []
 dependencies: []
 references:
@@ -29,6 +30,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T14:44:18Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-31T15:02:17Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -72,4 +76,8 @@ Second Judge gate status:
 - Three gate attempts on the actual implementation and release evidence returned `escalate`; none returned `auto`.
 - Claim checks verified the public release and issue closure, and in the stronger evidence pass all five claims were verified, but file-level confidence stayed below the configured review threshold.
 - Therefore SSG-22 remains In Progress with Definition of Done unchecked: the required auto-accepted gate receipt was not obtained. No product defect or failed test was reported; this is an unresolved confidence/review gate.
+
+Audited 2026-12-31: all acceptance criteria are checked, npm test passed 53/53, v0.4.9 is publicly released with Windows/Linux/macOS artifacts, and the task's recorded verification evidence matches the current tree.
+
+Operator override: user explicitly authorized completion.
 <!-- SECTION:NOTES:END -->
