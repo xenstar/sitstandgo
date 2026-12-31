@@ -51,4 +51,5 @@ test('release workflow keeps secrets out of if conditions and uses detailed rele
   assert.match(workflow, /--notes-file "releases\/v\$\{VERSION\}\.md"/);
   assert.doesNotMatch(workflow, /--generate-notes/);
   assert.ok((workflow.match(/actions\/checkout@v4/g) || []).length >= 2);
+  assert.equal((workflow.match(/--publish never/g) || []).length, 4);
 });
