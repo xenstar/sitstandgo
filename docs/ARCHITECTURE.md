@@ -355,4 +355,4 @@ So the renderer is essentially a stateless function of `(theme, phase, running, 
 | `build/icon.ico`, `installer-header.bmp`, `installer-sidebar.bmp` | generated | electron-builder resources |
 | `generate-assets.py` | ~190 | Procedural icon generator (no Pillow) |
 
-<!-- SitStandGo · v0.4.8 -->
+<!-- SitStandGo · v0.4.9 -->

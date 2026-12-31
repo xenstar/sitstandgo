@@ -7,6 +7,10 @@ const { spawnSync } = require('node:child_process');
 const {
   getFollowUpIntervalMs,
   normalizeFollowUpMinutes,
+  normalizeDurationMinutes,
+  normalizeDurationSchedule,
+  firstEnabledPhase,
+  nextEnabledPhase,
   localDayKey,
   restoreTimerSnapshot,
   freezeRemainingSeconds,
@@ -26,6 +30,39 @@ test('follow-up defaults and validation use per-phase minutes', () => {
   assert.equal(normalizeFollowUpMinutes(0), null);
   assert.equal(normalizeFollowUpMinutes(61), null);
   assert.equal(normalizeFollowUpMinutes(2.5), null);
+});
+
+test('duration schedules preserve zeroes, reject invalid values, and never become all-zero', () => {
+  assert.equal(normalizeDurationMinutes(0), 0);
+  assert.equal(normalizeDurationMinutes(240), 240);
+  assert.equal(normalizeDurationMinutes(-1), null);
+  assert.equal(normalizeDurationMinutes(241), null);
+  assert.equal(normalizeDurationMinutes(2.5), null);
+
+  assert.deepEqual(
+    normalizeDurationSchedule({
+      sitDurationMinutes: 0,
+      standDurationMinutes: 0,
+      moveDurationMinutes: 7,
+    }),
+    { sit: 0, stand: 0, move: 7 }
+  );
+  assert.deepEqual(
+    normalizeDurationSchedule({
+      sitDurationMinutes: 0,
+      standDurationMinutes: 0,
+      moveDurationMinutes: 0,
+    }),
+    { sit: 20, stand: 8, move: 2 }
+  );
+});
+
+test('enabled-phase navigation skips disabled phases and permits a single-phase schedule', () => {
+  const schedule = { sit: 20, stand: 0, move: 2 };
+  assert.equal(firstEnabledPhase(schedule), 'sit');
+  assert.equal(nextEnabledPhase('sit', schedule), 'move');
+  assert.equal(nextEnabledPhase('move', schedule), 'sit');
+  assert.equal(nextEnabledPhase('sit', { sit: 20, stand: 0, move: 0 }), 'sit');
 });
 
 test('local day key follows the local calendar across UTC offset boundaries', () => {
@@ -107,6 +144,37 @@ test('an overdue running timer becomes one immediate overdue transition', () => 
   assert.equal(restored.overduePhase, 'sit');
   assert.equal(restored.pendingTransition, null);
   assert.equal(restored.shouldStartRunning, false);
+});
+
+test('restore moves a disabled active or pending phase to an enabled target', () => {
+  const durations = { sit: 20 * 60, stand: 0, move: 2 * 60 };
+  const paused = restoreTimerSnapshot(
+    { activePhase: 'stand', isRunning: false, secondsRemaining: 12 },
+    durations,
+    1_000_000
+  );
+  assert.equal(paused.activePhase, 'sit');
+  assert.equal(paused.secondsRemaining, 12);
+
+  const pending = restoreTimerSnapshot(
+    {
+      activePhase: 'sit',
+      isRunning: false,
+      secondsRemaining: 0,
+      pendingTransition: {
+        id: 8,
+        from: 'sit',
+        to: 'stand',
+        startedAt: 123,
+        followUpAt: 456,
+        presentationCount: 1,
+        lastPresentedAt: 400,
+      },
+    },
+    durations,
+    1_000_000
+  );
+  assert.equal(pending.pendingTransition.to, 'move');
 });
 
 test('sleep freezes remaining time and resume anchors it to the wake clock', () => {

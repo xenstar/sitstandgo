@@ -25,7 +25,15 @@ const {
   FOLLOW_UP_SETTING_KEYS,
   MIN_FOLLOW_UP_MINUTES,
   MAX_FOLLOW_UP_MINUTES,
+  DURATION_SETTING_KEYS,
+  MIN_DURATION_MINUTES,
+  MAX_DURATION_MINUTES,
   normalizeFollowUpMinutes,
+  normalizeDurationMinutes,
+  normalizeDurationSchedule,
+  hasEnabledPhase,
+  firstEnabledPhase,
+  nextEnabledPhase,
   getFollowUpIntervalMs,
   localDayKey,
   restoreTimerSnapshot,
@@ -311,14 +319,6 @@ const DEBUG_DURATIONS = Object.freeze({
   move:   2,
 });
 
-const DURATION_SETTING_KEYS = Object.freeze({
-  sit: 'sitDurationMinutes',
-  stand: 'standDurationMinutes',
-  move: 'moveDurationMinutes',
-});
-const MIN_DURATION_MINUTES = 1;
-const MAX_DURATION_MINUTES = 240;
-
 /** @type {{ activePhase: string, secondsRemaining: number, isRunning: boolean, totalCompletedCycles: number, pendingTransition: null | { id: number, from: string, to: string, startedAt: number, followUpAt: number | null, presentationCount: number, lastPresentedAt: number | null } }} */
 let timerState = {
   activePhase: 'sit',
@@ -342,14 +342,17 @@ let midnightRolloverTimer = null;
  */
 function getDurations() {
   if (settings.get('debugTimer')) return DEBUG_DURATIONS;
+  const minutes = normalizeDurationSchedule(settings.getAll());
   return PHASES.reduce((durations, phase) => {
-    const key = DURATION_SETTING_KEYS[phase];
-    const value = Number(settings.get(key));
-    durations[phase] = Number.isInteger(value) && value >= MIN_DURATION_MINUTES && value <= MAX_DURATION_MINUTES
-      ? value * 60
-      : DEFAULT_DURATIONS[phase];
+    durations[phase] = minutes[phase] * 60;
     return durations;
   }, {});
+}
+
+function nextPhaseFor(fromPhase, durations = getDurations()) {
+  return nextEnabledPhase(fromPhase, durations)
+    || firstEnabledPhase(durations)
+    || (PHASES.includes(fromPhase) ? fromPhase : PHASES[0]);
 }
 
 /** Seconds remaining for a given phase at the current debug/prod setting. */
@@ -554,27 +557,22 @@ function schedulePinnedMiniRestore() {
 function buildTransitionCopy(fromPhase, isFollowUp = false) {
   const snoozeByPhase = { sit: 300, stand: 60, move: 300 };
   if (!PHASES.includes(fromPhase)) return null;
-  const idx = PHASES.indexOf(fromPhase);
-  const nextPhase = PHASES[(idx + 1) % PHASES.length];
-  const durationKey = DURATION_SETTING_KEYS[nextPhase];
-  const configuredMinutes = Number(settings.get(durationKey));
-  const minutes = Number.isInteger(configuredMinutes)
-    && configuredMinutes >= MIN_DURATION_MINUTES
-    && configuredMinutes <= MAX_DURATION_MINUTES
-    ? configuredMinutes
-    : Math.round(DEFAULT_DURATIONS[nextPhase] / 60);
+  const targetPhase = nextPhaseFor(fromPhase);
+  const copyPhaseByTarget = { sit: 'move', stand: 'sit', move: 'stand' };
+  const copyPhase = copyPhaseByTarget[targetPhase];
+  const minutes = normalizeDurationSchedule(settings.getAll())[targetPhase];
   const titleKey = isFollowUp
-    ? `popup.${fromPhase}.followUpTitle`
-    : `popup.${fromPhase}.title`;
+    ? `popup.${copyPhase}.followUpTitle`
+    : `popup.${copyPhase}.title`;
   const bodyKey = isFollowUp
-    ? `popup.${fromPhase}.followUpBody`
-    : `popup.${fromPhase}.body`;
+    ? `popup.${copyPhase}.followUpBody`
+    : `popup.${copyPhase}.body`;
   return {
     title:         i18n.t(titleKey),
     body:          i18n.t(bodyKey, { minutes }),
-    confirmLabel:  i18n.t(`popup.${fromPhase}.confirm`),
-    snoozeLabel:   i18n.t(`popup.${fromPhase}.snooze`),
-    snoozeSeconds: snoozeByPhase[fromPhase],
+    confirmLabel:  i18n.t(`popup.${copyPhase}.confirm`),
+    snoozeLabel:   i18n.t(`popup.${copyPhase}.snooze`),
+    snoozeSeconds: snoozeByPhase[copyPhase],
   };
 }
 
@@ -929,10 +927,9 @@ function dismissPendingReminder(transitionId) {
 }
 
 function triggerTransition(fromPhase) {
-  const idx = PHASES.indexOf(fromPhase);
-  if (idx === -1 || timerState.pendingTransition) return;
+  if (!PHASES.includes(fromPhase) || timerState.pendingTransition) return;
 
-  const nextPhase = PHASES[(idx + 1) % PHASES.length];
+  const nextPhase = nextPhaseFor(fromPhase);
   timerState.secondsRemaining = 0;
   timerState.isRunning = false;
   stopTick();
@@ -1006,7 +1003,7 @@ function advancePhase(transitionId, { trusted = false } = {}) {
   const from = pending ? pending.from : timerState.activePhase;
   const nextPhase = pending
     ? pending.to
-    : PHASES[(PHASES.indexOf(timerState.activePhase) + 1) % PHASES.length];
+    : nextPhaseFor(timerState.activePhase);
 
   if (!pending && from === 'move') {
     incrementCompletedCycles();
@@ -1103,19 +1100,19 @@ function resetPhase() {
  * losing the current phase or cycle count — just resets the countdown.
  */
 function applyDurationSetting() {
+  const durations = getDurations();
+  if (!timerState.pendingTransition && !(Number(durations[timerState.activePhase]) > 0)) {
+    timerState.activePhase = firstEnabledPhase(durations) || timerState.activePhase;
+  }
+  if (timerState.pendingTransition) {
+    timerState.pendingTransition.to = nextPhaseFor(timerState.pendingTransition.from, durations);
+  }
   timerState.secondsRemaining = phaseDuration(timerState.activePhase);
   if (timerState.isRunning) {
     targetEpochTime = Date.now() + timerState.secondsRemaining * 1000;
   }
+  persistTimerSession();
   broadcast();
-}
-
-function normalizeDurationMinutes(value) {
-  const number = Number(value);
-  if (!Number.isInteger(number) || number < MIN_DURATION_MINUTES || number > MAX_DURATION_MINUTES) {
-    return null;
-  }
-  return number;
 }
 
 // ---------------------------------------------------------------------------
@@ -1173,12 +1170,10 @@ const POPUP_MARGIN = 24;
 function popupPayloadFor(fromPhase, transitionId, presentationCount = 1) {
   const copy = buildTransitionCopy(fromPhase, presentationCount > 1);
   if (!copy) return null;
-  const idx = PHASES.indexOf(fromPhase);
-  const nextPhase = PHASES[(idx + 1) % PHASES.length];
   return {
     id:            transitionId,
     from:          fromPhase,
-    to:            nextPhase,
+    to:            nextPhaseFor(fromPhase),
     title:         copy.title,
     body:          copy.body,
     confirmLabel:  copy.confirmLabel,
@@ -1421,6 +1416,13 @@ function registerIpcHandlers() {
       const normalized = normalizeDurationMinutes(value);
       if (normalized === null) {
         throw new Error(`Invalid duration for ${key}; expected an integer from ${MIN_DURATION_MINUTES} to ${MAX_DURATION_MINUTES}`);
+      }
+      const phase = Object.keys(DURATION_SETTING_KEYS)
+        .find((candidate) => DURATION_SETTING_KEYS[candidate] === key);
+      const candidateSchedule = normalizeDurationSchedule(settings.getAll());
+      candidateSchedule[phase] = normalized;
+      if (!hasEnabledPhase(candidateSchedule)) {
+        throw new Error('At least one duration must be greater than 0');
       }
       value = normalized;
     }

@@ -2103,15 +2103,15 @@
               <div class="duration-grid">
                 <label class="duration-field">
                   <span data-i18n="settings.schedule.sit">Sit</span>
-                  <input id="duration-sit" class="duration-input" type="number" min="1" max="240" step="1" inputmode="numeric" aria-label="Sit duration" />
+                  <input id="duration-sit" class="duration-input" type="number" min="0" max="240" step="1" inputmode="numeric" aria-label="Sit duration" />
                 </label>
                 <label class="duration-field">
                   <span data-i18n="settings.schedule.stand">Stand</span>
-                  <input id="duration-stand" class="duration-input" type="number" min="1" max="240" step="1" inputmode="numeric" aria-label="Stand duration" />
+                  <input id="duration-stand" class="duration-input" type="number" min="0" max="240" step="1" inputmode="numeric" aria-label="Stand duration" />
                 </label>
                 <label class="duration-field">
                   <span data-i18n="settings.schedule.move">Move</span>
-                  <input id="duration-move" class="duration-input" type="number" min="1" max="240" step="1" inputmode="numeric" aria-label="Move duration" />
+                  <input id="duration-move" class="duration-input" type="number" min="0" max="240" step="1" inputmode="numeric" aria-label="Move duration" />
                 </label>
               </div>
               <div class="duration-actions">
@@ -3354,7 +3354,10 @@
       function setDurationInputs(values) {
         const inputs = durationInputs();
         for (const phase of Object.keys(inputs)) {
-          inputs[phase].value = String(Number(values[phase]) || DURATION_DEFAULTS[phase]);
+          const value = Number(values[phase]);
+          inputs[phase].value = String(
+            Number.isInteger(value) && value >= 0 ? value : DURATION_DEFAULTS[phase]
+          );
           inputs[phase].classList.remove('is-invalid');
         }
       }
@@ -3376,12 +3379,18 @@
           const inputs = durationInputs();
           const values = {};
           let valid = true;
+          let enabledPhases = 0;
           for (const phase of Object.keys(inputs)) {
             const value = Number(inputs[phase].value);
-            const fieldValid = Number.isInteger(value) && value >= 1 && value <= 240;
+            const fieldValid = Number.isInteger(value) && value >= 0 && value <= 240;
             inputs[phase].classList.toggle('is-invalid', !fieldValid);
             if (!fieldValid) valid = false;
+            if (fieldValid && value > 0) enabledPhases += 1;
             values[phase] = value;
+          }
+          if (valid && enabledPhases === 0) {
+            valid = false;
+            for (const phase of Object.keys(inputs)) inputs[phase].classList.add('is-invalid');
           }
           if (!valid) {
             setDurationStatus(t('settings.schedule.validation'));

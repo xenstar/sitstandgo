@@ -17,12 +17,14 @@ test('release metadata keeps the noncommercial license and tracker disclosure', 
   const pkg = require('../package.json');
   assert.equal(pkg.license, 'PolyForm-Noncommercial-1.0.0');
 
-  for (const file of ['README.md', 'SECURITY.md', 'docs/CONFIGURATION.md']) {
+  for (const file of ['SECURITY.md', 'docs/CONFIGURATION.md']) {
     const contents = read(file);
     assert.match(contents, /Umami/);
     assert.match(contents, /analyticsEnabled/);
   }
+  assert.doesNotMatch(read('README.md'), /Anonymous usage analytics|analyticsEnabled|Installed builds contact GitHub Releases/);
   assert.doesNotMatch(read('README.md'), /no-telemetry|no telemetry/i);
+  assert.doesNotMatch(read('README.md'), /What's new in v0\.4\.8/);
 });
 
 test('existing Umami tracker remains enabled and wired for release events', () => {
@@ -41,4 +43,12 @@ test('existing Umami tracker remains enabled and wired for release events', () =
   assert.match(html, /safeTrack\('app-launch'/);
   assert.match(html, /safeTrack\('heartbeat'/);
   assert.match(html, /safeTrack\('phase-transition'/);
+});
+
+test('release workflow keeps secrets out of if conditions and uses detailed release notes', () => {
+  const workflow = read('.github/workflows/release-build.yml');
+  assert.doesNotMatch(workflow, /^\s*if:.*secrets\./m);
+  assert.match(workflow, /--notes-file "releases\/v\$\{VERSION\}\.md"/);
+  assert.doesNotMatch(workflow, /--generate-notes/);
+  assert.ok((workflow.match(/actions\/checkout@v4/g) || []).length >= 2);
 });

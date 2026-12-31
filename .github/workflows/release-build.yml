@@ -32,6 +32,11 @@ jobs:
       # macOS auto-update requires a Developer ID signed app. Signing turns on
       # only when the CSC_LINK secret exists; otherwise the macOS job produces
       # an unsigned artifact that stays on manual GitHub Releases updates.
+      CSC_LINK: ${{ matrix.target == 'macos' && secrets.CSC_LINK || '' }}
+      CSC_KEY_PASSWORD: ${{ matrix.target == 'macos' && secrets.CSC_KEY_PASSWORD || '' }}
+      APPLE_ID: ${{ matrix.target == 'macos' && secrets.APPLE_ID || '' }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.target == 'macos' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+      APPLE_TEAM_ID: ${{ matrix.target == 'macos' && secrets.APPLE_TEAM_ID || '' }}
       CSC_IDENTITY_AUTO_DISCOVERY: ${{ matrix.target == 'macos' && secrets.CSC_LINK != '' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
@@ -51,22 +56,13 @@ jobs:
           node -e "const p=require('./package.json'); if (p.version !== '${{ inputs.version }}') { console.error('package.json version is ' + p.version + ', expected ${{ inputs.version }}'); process.exit(1); }"
 
       - name: Configure macOS notarization
-        if: matrix.target == 'macos' && secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != ''
+        if: matrix.target == 'macos' && env.APPLE_ID != '' && env.APPLE_APP_SPECIFIC_PASSWORD != '' && env.APPLE_TEAM_ID != ''
         shell: bash
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.build.mac.notarize={teamId:process.env.APPLE_TEAM_ID};fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
 
       - name: Build ${{ matrix.target }} artifacts
         run: ${{ matrix.build_command }}
-        env:
-          # Signing and notarization credentials are only exposed to macOS.
-          CSC_LINK: ${{ matrix.target == 'macos' && secrets.CSC_LINK || '' }}
-          CSC_KEY_PASSWORD: ${{ matrix.target == 'macos' && secrets.CSC_KEY_PASSWORD || '' }}
-          APPLE_ID: ${{ matrix.target == 'macos' && secrets.APPLE_ID || '' }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.target == 'macos' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ matrix.target == 'macos' && secrets.APPLE_TEAM_ID || '' }}
 
       - uses: actions/upload-artifact@v4
         with:
@@ -88,6 +84,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           pattern: sitstandgo-${{ inputs.version }}-*
@@ -103,6 +101,7 @@ jobs:
           done
 
           VERSION="${{ inputs.version }}"
+          test -f "releases/v${VERSION}.md" || { echo "Missing release notes: releases/v${VERSION}.md"; exit 1; }
           for file in \
             "SitStandGo-${VERSION}-portable.exe" \
             "SitStandGo-${VERSION}-x64.exe" \
@@ -135,10 +134,13 @@ jobs:
               echo "Release $TAG is already published; refusing to overwrite it."
               exit 1
             fi
+            gh release edit "$TAG" \
+              --title "SitStandGo v${VERSION}" \
+              --notes-file "releases/v${VERSION}.md"
             gh release upload "$TAG" release-assets/* --clobber
           else
             gh release create "$TAG" release-assets/* \
               --draft \
               --title "SitStandGo v${VERSION}" \
-              --generate-notes
+              --notes-file "releases/v${VERSION}.md"
           fi

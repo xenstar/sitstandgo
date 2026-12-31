@@ -152,4 +152,4 @@ This preserves every setting including the daily cycle count, current timer sess
 
 SitStandGo guarantees backwards compatibility for settings keys within the same major version. Adding new keys is safe — the loader fills in default values and re-saves on next launch. Renaming or removing keys is *not* guaranteed between majors — check the release notes before upgrading.
 
-<!-- SitStandGo · v0.4.8 -->
+<!-- SitStandGo · v0.4.9 -->

@@ -133,4 +133,4 @@ enable `nodeIntegration` or bypass the preload bridge.
 - [DEPLOYMENT.md](DEPLOYMENT.md): packaging, signing, releases, and updates
 - [CHANGELOG.md](../CHANGELOG.md): historical release notes
 
-<!-- SitStandGo | v0.4.8 -->
+<!-- SitStandGo | v0.4.9 -->

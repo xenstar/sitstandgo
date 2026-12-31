@@ -2,14 +2,14 @@
 
 # 🪑 SitStandGo
 
-### A small Windows app that reminds you when to **sit**, **stand**, and **move**.
+### A small desktop app that reminds you when to **sit**, **stand**, and **move**.
 
 **Built for the 20-8-2 standing desk rule:** 20 minutes sitting · 8 minutes standing · 2 minutes moving.
 
 <br/>
 
-[![Download](https://img.shields.io/badge/Download-Windows%20App-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/xenstar/sitstandgo/releases/latest)
-[![Version](https://img.shields.io/badge/version-0.4.8-7c3aed?style=for-the-badge)](https://github.com/xenstar/sitstandgo/releases/latest)
+[![Download](https://img.shields.io/badge/Download-Latest%20Release-2563eb?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xenstar/sitstandgo/releases/latest)
+[![Version](https://img.shields.io/badge/version-0.4.9-7c3aed?style=for-the-badge)](https://github.com/xenstar/sitstandgo/releases/latest)
 [![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-16a34a?style=for-the-badge)](#license)
 
 <br/>
@@ -90,16 +90,6 @@ You can confirm, snooze, skip, reset, or switch to the small mini timer if you d
 
 ## ✨ Features
 
-### 🆕 What's new in v0.4.8
-
-- **Reminder copy matches your schedule** — popup and follow-up messages now use your configured standing and moving durations instead of always saying 8 and 2 minutes.
-- **Translation cleanup** — corrected awkward and inconsistent wording across all nine languages, including the English “Are you sitting down?” prompt.
-- **Mini quick-panel fit** — shortened the Japanese, Russian, Turkish, and Vietnamese notification labels so the controls fit cleanly inside the compact widget.
-- **Public release preparation** — the source is now published under the PolyForm Noncommercial License 1.0.0, and GitHub Actions prepares draft Windows, Linux, and macOS releases.
-- **Still there from v0.4.7** — compact Box (120×100) and Circle (96×96) widgets with larger phase labels, countdowns, and next-action cues.
-- **Still there from v0.4.6** — Box or Circle shape setting, circle hover controls, drag-to-move in circle mode, and clean box corners.
-- **Still there from v0.4.5** — tap the next action to start it, the **Popup notifications** master switch, and the mini quick-settings panel.
-
 ### ⏱️ Core timer
 
 - Default 20-8-2 cycle with customizable sit, stand, and move durations
@@ -142,9 +132,6 @@ You can confirm, snooze, skip, reset, or switch to the small mini timer if you d
 - No account
 - No cloud sync
 - Settings are stored locally on your computer
-- Anonymous usage analytics (pageviews, app launches, a 15-minute heartbeat, and phase transitions) are sent to the self-hosted Umami tracker at `git.s99corp.com` by default. No account identifiers or settings are included.
-- Set `analyticsEnabled` to `false` in `%APPDATA%\SitStandGo\settings.json` to stop the custom renderer events. The Umami tracker script still loads and records a pageview unless it is removed from the build.
-- Installed builds contact GitHub Releases to check for and download app updates.
 
 ---
 
@@ -159,7 +146,7 @@ Here is what I would like to add over the coming versions. These are plans, not 
 
 ### 🌐 More platforms
 
-SitStandGo is available for Windows today. Linux and macOS builds are prepared for the next release, with mobile versions still on the wish list.
+SitStandGo is available for Windows, Linux, and macOS today, with mobile versions still on the wish list.
 
 - **Android** app
 - **iPhone** app
@@ -170,7 +157,7 @@ If you would like to help with one of these, the codebase is intentionally small
 
 ## ⬇️ Download
 
-Download the latest Windows build here:
+Download the latest Windows, Linux, or macOS build here:
 
 **https://github.com/xenstar/sitstandgo/releases/latest**
 

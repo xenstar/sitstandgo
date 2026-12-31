@@ -434,6 +434,75 @@ test('transition copy uses the configured upcoming phase duration', () => {
   );
 });
 
+test('duration settings accept zero-minute phases and reject invalid or all-zero schedules', () => {
+  const event = { sender: h.mainWindow.webContents };
+  const settings = h.main.__test.settings;
+  settings.set('debugTimer', false);
+
+  h.handlers['settings:set'](event, 'standDurationMinutes', 0);
+  assert.equal(settings.get('standDurationMinutes'), 0);
+  h.handlers['settings:set'](event, 'sitDurationMinutes', 0);
+  assert.equal(settings.get('sitDurationMinutes'), 0);
+
+  assert.throws(
+    () => h.handlers['settings:set'](event, 'moveDurationMinutes', 0),
+    /At least one duration must be greater than 0/
+  );
+  assert.equal(settings.get('moveDurationMinutes'), 2);
+  assert.throws(
+    () => h.handlers['settings:set'](event, 'moveDurationMinutes', -1),
+    /expected an integer from 0 to 240/
+  );
+  assert.throws(
+    () => h.handlers['settings:set'](event, 'moveDurationMinutes', 241),
+    /expected an integer from 0 to 240/
+  );
+});
+
+test('zero-duration phases are skipped and reminder copy follows the enabled destination', () => {
+  const settings = h.main.__test.settings;
+  settings.set('debugTimer', false);
+  settings.set('sitDurationMinutes', 20);
+  settings.set('standDurationMinutes', 0);
+  settings.set('moveDurationMinutes', 2);
+
+  h.main.__test.functions.triggerTransition('sit');
+  let pending = h.main.__test.timerState.pendingTransition;
+  assert.equal(pending.to, 'move');
+  assert.equal(h.main.__test.functions.buildTransitionCopy('sit', false).body, 'Stretch or walk for 2 min.');
+  assert.equal(h.main.__test.functions.confirmTransition(pending.id, { trusted: true }), true);
+  assert.equal(h.main.__test.timerState.activePhase, 'move');
+  assert.equal(h.main.__test.timerState.secondsRemaining, 2 * 60);
+
+  h.main.__test.functions.triggerTransition('move');
+  pending = h.main.__test.timerState.pendingTransition;
+  assert.equal(pending.to, 'sit');
+  assert.equal(h.main.__test.functions.buildTransitionCopy('move', false).body, 'Are you sitting down?');
+
+  // Disabling sit while a move -> sit prompt is pending must re-target the
+  // prompt to the only remaining enabled phase.
+  const event = { sender: h.mainWindow.webContents };
+  h.handlers['settings:set'](event, 'sitDurationMinutes', 0);
+  pending = h.main.__test.timerState.pendingTransition;
+  assert.equal(pending.to, 'move');
+  assert.equal(h.main.__test.functions.buildTransitionCopy('move', false).body, 'Stretch or walk for 2 min.');
+});
+
+test('popup Skip advances the pending transition when the transition id matches', async () => {
+  const settings = h.main.__test.settings;
+  settings.set('floatingPopup', true);
+  h.main.__test.functions.triggerTransition('sit');
+  await h.flush();
+
+  const popup = h.popupWindows()[0];
+  const pendingId = h.main.__test.timerState.pendingTransition.id;
+  assert.ok(popup);
+  const snapshot = h.handlers['timer:skip']({ sender: popup.webContents }, pendingId);
+  assert.equal(snapshot.pendingTransition, null);
+  assert.equal(snapshot.activePhase, 'stand');
+  assert.equal(snapshot.isRunning, true);
+});
+
 test('play while pending confirms the pending action and starts the next countdown', () => {
   const settings = h.main.__test.settings;
   settings.set('debugTimer', false);

@@ -118,4 +118,4 @@ Open a GitHub issue with:
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full bug-report template.
 
-<!-- SitStandGo · v0.4.8 -->
+<!-- SitStandGo · v0.4.9 -->

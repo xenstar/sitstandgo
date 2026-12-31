@@ -5,6 +5,23 @@ All notable changes to SitStandGo are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.9] - 2026-12-31
+
+### Fixed
+- **Zero-minute phases now work safely**: sit, stand, and move can each be set to `0` minutes. Disabled phases are skipped while a schedule still requires at least one enabled phase, and a single enabled phase repeats.
+- **Reminder copy follows the next enabled phase**: skipped phases no longer produce the wrong sit/stand/move prompt, including when the schedule is changed while a reminder is pending.
+- **Restored sessions do not park on disabled phases**: persisted paused timers and pending reminders move to an enabled phase after schedule changes.
+- **Popup Skip advances the pending phase**: a popup click with the matching transition ID now advances the timer, while stale or missing IDs remain rejected.
+- **Cross-platform release workflow startup**: macOS signing credentials are read from environment variables instead of being referenced directly in an `if` condition, allowing the Windows, Linux, and macOS jobs to start.
+- **Release notes are versioned**: the workflow now verifies and attaches `releases/v<version>.md` to the draft release instead of generating a short automatic note.
+
+### Changed
+- Removed the long analytics/update bullets and the old v0.4.8 update section from `README.md`; tracker details remain documented in `SECURITY.md` and `docs/CONFIGURATION.md`.
+- Updated download and platform wording for Windows, Linux, and macOS releases.
+
+### Notes
+- Tests: 53 passing (`npm test`).
+
 ## [0.4.8] - 2026-12-31
 
 ### Fixed

@@ -40,7 +40,7 @@ Run from the repository root on Windows:
 ```powershell
 npm ci
 npm test
-npx electron-builder --win --config.directories.output=dist-v0.4.8
+npx electron-builder --win --config.directories.output=dist-v0.4.9
 ```
 
 The output directory contains the portable EXE, NSIS installer, installer
@@ -171,4 +171,4 @@ and manifest. Do not silently replace an already-published version with a
 different binary: clients cache the feed and checksum, and rollback behavior is
 defined by electron-updater's version comparison.
 
-<!-- SitStandGo · v0.4.8 -->
+<!-- SitStandGo · v0.4.9 -->

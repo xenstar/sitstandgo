@@ -52,4 +52,4 @@ machine.
   running app carries a Developer ID Application signature; unsigned and
   ad-hoc signed builds stay on manual GitHub Releases updates.
 
-<!-- SitStandGo · v0.4.8 -->
+<!-- SitStandGo · v0.4.9 -->
