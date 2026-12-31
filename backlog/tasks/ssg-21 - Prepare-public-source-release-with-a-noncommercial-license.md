@@ -49,3 +49,15 @@ Decision: Keep the existing Umami analytics tracker enabled in the public
 release. Do not remove or disable it as part of source cleanup; documentation
 must disclose its behavior accurately.
 <!-- SECTION:PLAN:END -->
+
+## Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- 2026-12-31: Kept the existing Umami tracker enabled and added
+  `test/release-policy.test.js` to guard the tracker wiring, default
+  `analyticsEnabled: true` value, license metadata, and disclosure text.
+- 2026-12-31: Pushed the v0.4.8 release work to `origin/main` in commit
+  `af029782a45b2886153f6690babc73c49db996e9`. The merged tree passed all
+  46 tests. Remaining work is final artifact smoke-testing and publishing
+  the draft GitHub Release.
+<!-- SECTION:NOTES:END -->
