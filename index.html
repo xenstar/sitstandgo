@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-mini-shape="box">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -683,6 +683,7 @@
       border-bottom: 1px solid var(--card-border);
     }
     .setting-row:last-child { border-bottom: none; }
+    .setting-row[hidden] { display: none; }
     .setting-label {
       display: flex;
       flex-direction: column;
@@ -696,6 +697,67 @@
     }
     .setting-label .desc {
       font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .duration-setting {
+      align-items: flex-start;
+    }
+    .duration-control {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 58px);
+      gap: 6px;
+    }
+    .duration-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+    .duration-input {
+      width: 58px;
+      height: 30px;
+      box-sizing: border-box;
+      padding: 0 7px;
+      border: 1px solid var(--pill-border);
+      border-radius: 8px;
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .duration-input:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+    .duration-input.is-invalid {
+      border-color: #ef6b73;
+      box-shadow: 0 0 0 1px rgba(239, 107, 115, 0.25);
+    }
+    .duration-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .duration-actions button {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11px;
+    }
+    .duration-status {
+      min-height: 14px;
+      font-size: 10px;
       color: var(--text-tertiary);
     }
 
@@ -908,8 +970,8 @@
       display: block;
       position: absolute;
       left: 0;
-      width: 96px; /* left edge only; never overlaps the 24px icon column */
-      height: 10px; /* sits outside the 88px ring: ring y=11..99 */
+      width: 90px; /* left edge only; never overlaps the icon column */
+      height: 9px; /* sits outside the 82px ring: ring y=9..91 in a 100px window */
       z-index: 900;
       -webkit-app-region: drag;
       pointer-events: auto;
@@ -1083,25 +1145,22 @@
                                         --popover-accent-shadow: rgba( 90, 207, 138, 0.45); }
 
     /* =========================================================
-       Mini mode — 130x110 horizontal widget
+       Mini mode — 120x100 Box widget (v0.4.7; was 130x110)
        =========================================================
        Layout (left to right):
-         - 88px ring on the left, vertically centred, with the phase
+         - 82px ring on the left, vertically centred, with the phase
            label (uppercase, tracked) and time text (tabular) inside
-         - Vertical column of four 24px window-control buttons on the
+         - Vertical column of five 18px window-control buttons on the
            right, also vertically centred
-         - 8px horizontal gutter between the ring and the button column
-           (ring ends at x=94, buttons start at x=102) — just enough
-           separation, no dead zone in the middle
-         - The ring itself is the tap target for play/pause. No visible
-           play button, no hint text. The icon-only buttons handle the
-           four window-level actions (open main / reset / minimize / close)
+         - The ring itself is the tap target for play/pause.
 
-       The 130x110 form factor is the tightest layout that still keeps
-       the 22px time text legible on busy desktops. The narrow width
-       (130px) collapses the dead zone that used to sit between the
-       ring and the dot column — the widget now reads as a single
-       horizontal pill with two distinct visual anchors.
+       v0.4.7 made the widget smaller (130x110 -> 120x100) so a floating
+       widget takes less attention from work, and raised the mini
+       typography (phase label 8px -> 10px, time 22px -> 23px) so the
+       ring has less empty space and the STAND/SIT/MOVE label is legible.
+       Geometry: 5 (left pad) + 82 (ring) + 8 (gutter) + 22 (button
+       column) + 3 (right pad) = 120. Height: ring centred 9..91, dots
+       column 5*18 + 4*1 gap + 2*2 padding = 98, centred 1..99.
 
        No topbar, no footer, no controls row, no cycle counter, no
        transition popover, no brand text. */
@@ -1122,8 +1181,8 @@
        bleeds through at the edges and the white light-mode card looks
        like a small tile floating in a dark void. */
     html.is-mini-mode .app {
-      width: 130px;
-      height: 110px;
+      width: 120px;
+      height: 100px;
       padding: 0;
       margin: 0;
       gap: 0;
@@ -1137,6 +1196,20 @@
          they are clipped to the left 96px and sit outside the ring's
          vertical bounds, so the ring and icon column receive clicks. */
       -webkit-app-region: no-drag;
+      /* v0.4.6: the .app shell never paints in mini mode. The full-mode
+         gradient that used to live here had a 20px radius while the card
+         had 14px, so it peeked out behind the card as four dark corner
+         slivers. Box mode now paints its gradient on the card itself;
+         circle mode paints no box at all. */
+      background: transparent;
+      border-radius: 0;
+    }
+    /* Circle shape uses a square 96x96 window so the widget can be a
+       true circle. v0.4.7 shrank it from 120x120 so the disc is dense and
+       unobtrusive. Keep this in sync with MINI_CIRCLE_SIZE in main.js. */
+    html.is-mini-mode[data-mini-shape="circle"] .app {
+      width: 96px;
+      height: 96px;
     }
 
     /* Hide every full-mode-only surface. The old mini-mode full-mode
@@ -1154,14 +1227,12 @@
        This also hides the play/reset/skip chips that live inside. */
     html.is-mini-mode .controls { display: none !important; }
 
-    /* Card becomes the widget surface. The 130x110 aspect reads as a
-       horizontal pill, so the border-radius is moderate (14px) to
-       match the smaller window.
-       `width: 100%; height: 100%; margin: 0;` are critical — without
-       them the card only fills the content box of its flex parent,
-       and the host OS wallpaper bleeds through at the edges. With
-       them, the white light-mode card fills the entire 130x110
-       window edge-to-edge. */
+    /* Box shape (default, v0.4.6): the mini card IS the widget surface and
+       paints ONE rounded gradient card that fills the whole 120x100 window
+       edge-to-edge. The window itself is transparent, so the area outside
+       the 14px radius simply shows the desktop — no shell gradient can
+       peek out behind it, which removes the four dark corner slivers.
+       Opaque theme gradients keep the time readable on any wallpaper. */
     html.is-mini-mode .card {
       width: 100%;
       height: 100%;
@@ -1169,7 +1240,10 @@
       padding: 0;
       gap: 0;
       border-radius: 14px;
-      background: var(--card-fill);
+      background:
+        radial-gradient(120% 80% at 20% 0%, var(--bg-grad-1) 0%, transparent 60%),
+        radial-gradient(120% 80% at 80% 100%, var(--bg-grad-3) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-grad-2) 0%, var(--bg-grad-1) 100%);
       border: 1px solid var(--card-border);
       box-shadow: var(--card-shadow),
                   inset 0 1px 0 rgba(255, 255, 255, 0.10);
@@ -1178,12 +1252,7 @@
       /* Inherits no-drag from .app; drag only via dedicated strips. */
     }
 
-    /* Light-mode override for the card surface. The default light
-       tokens use a translucent white card that reads as washed-out
-       on a busy desktop. For the compact mini widget we want a
-       crisp, opaque white surface with a softer indigo shadow —
-       the same visual language as Notion or Linear widgets. This
-       only affects the mini widget, not full mode. */
+    /* Light box: crisp opaque white card with the softer indigo shadow. */
     html.is-mini-mode[data-theme="light"] .card {
       background: #ffffff;
       border-color: rgba(99, 102, 241, 0.10);
@@ -1191,6 +1260,18 @@
         0 8px 32px rgba(99, 102, 241, 0.18),
         0 1px 3px rgba(99, 102, 241, 0.10),
         inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Circle shape: no box, no border, no shadow — the circular ring disc
+       below is the entire widget. */
+    html.is-mini-mode[data-mini-shape="circle"] .card,
+    html.is-mini-mode[data-mini-shape="circle"][data-theme="light"] .card {
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     /* The ring is absolutely positioned on the left side and vertically
@@ -1208,17 +1289,16 @@
       position: relative;
     }
 
-    /* The ring is the dominant visual element. 88px diameter, 5px
-       stroke — thin enough to look balanced at 130x110, with a 10px
-       gap from the right-side dot column. The viewBox is unchanged
-       so the circumference math (r=125) still works. */
+    /* The ring is the dominant visual element. 82px diameter (v0.4.7;
+       was 88px), with the viewBox unchanged so the circumference math
+       (r=125) still works. */
     html.is-mini-mode .ring-wrap {
       position: absolute;
-      left: 6px;
+      left: 5px;
       top: 50%;
       transform: translateY(-50%);
-      width: 88px;
-      height: 88px;
+      width: 82px;
+      height: 82px;
       /* The ring is the click target for play/pause, so it must NOT be a
          drag region inside the now-draggable mini surface. */
       -webkit-app-region: no-drag;
@@ -1235,36 +1315,172 @@
       opacity: 0.22;
       filter: blur(4px);
     }
+    /* Box shape: the original ring treatment over the opaque card. */
     html.is-mini-mode .ring-track {
       fill: rgba(0, 0, 0, 0.26);
       stroke: rgba(255, 255, 255, 0.14);
     }
-    /* Light-mode ring track: bumped from 0.12 to 0.18 so the unfilled
-       portion is clearly visible on the white card. */
     html.is-mini-mode[data-theme="light"] .ring-track {
       fill: rgba(20, 22, 40, 0.04);
       stroke: rgba(20, 22, 40, 0.18);
     }
+    /* Circle shape (v0.4.6): the ring disc is the whole widget and sits
+       directly on the desktop, so it needs a strong translucent fill that
+       keeps the label and countdown readable over any wallpaper. The
+       v0.4.5 0.62 dark disc was far too faint without a card behind it. */
+    html.is-mini-mode[data-mini-shape="circle"] .ring-track {
+      fill: rgba(12, 16, 30, 0.90);
+      stroke: rgba(255, 255, 255, 0.28);
+    }
+    html.is-mini-mode[data-mini-shape="circle"][data-theme="light"] .ring-track {
+      fill: rgba(255, 255, 255, 0.94);
+      stroke: rgba(20, 22, 40, 0.22);
+    }
 
-    /* Inner column: phase label (small, tracked, uppercase) above the
-       time text (semibold, tabular). Tight gap so both lines fit inside
-       the 96px ring comfortably. The paused badge is suppressed in mini
-       mode — at this size it'd be noise. */
+    /* Circle shape: the ring fills the 96x96 window with a 4px margin.
+       cursor: grab signals that the circle can be dragged to move the
+       widget; a plain click still plays/pauses or starts the next action. */
+    html.is-mini-mode[data-mini-shape="circle"] .ring-wrap {
+      left: 50%;
+      top: 50%;
+      width: 88px;
+      height: 88px;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+    }
+    html.is-mini-mode[data-mini-shape="circle"] .ring-wrap.is-dragging {
+      cursor: grabbing;
+    }
+    /* Re-assert circle geometry when the full-mode popover state class is
+       present (it has higher specificity than the base circle rule). */
+    html.is-mini-mode[data-mini-shape="circle"] .card.is-popover-open .ring-wrap {
+      width: 88px;
+      height: 88px;
+    }
+
+    /* Inner column: phase label (bold, tracked, uppercase) above the
+       time text (bold, tabular). v0.4.7 raises both sizes so the ring has
+       less dead space and the STAND / SIT / MOVE label reads clearly at
+       widget size. The paused badge is suppressed in mini mode. */
     html.is-mini-mode .ring-center {
-      gap: 2px;
+      gap: 3px;
     }
     html.is-mini-mode .phase-label {
-      font-size: 8px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.2px;
+      line-height: 1;
       margin-bottom: 0;
     }
     html.is-mini-mode .time-text {
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 700;
       letter-spacing: -0.4px;
       margin-top: 0;
       line-height: 1;
+    }
+    /* Circle shape runs slightly larger type because the disc (88px ring)
+       is its own surface. Placed here so it outranks the popover-open
+       re-assert below. */
+    html.is-mini-mode[data-mini-shape="circle"] .phase-label,
+    html.is-mini-mode[data-mini-shape="circle"] .card.is-popover-open .phase-label {
+      font-size: 11px;
+      letter-spacing: 1.2px;
+    }
+    html.is-mini-mode[data-mini-shape="circle"] .time-text,
+    html.is-mini-mode[data-mini-shape="circle"] .card.is-popover-open .time-text {
+      font-size: 25px;
+      letter-spacing: -0.5px;
+    }
+    /* Long Spanish / Portuguese labels ("Movimiento", "Movimento") are
+       ~85px wide at 11px with 1.2px tracking, which would run into the
+       8px arc of the 82/88px ring. Drop the tracking for just those two
+       locales so the word still fits inside the disc at full size. */
+    html.is-mini-mode[lang="es"] .phase-label,
+    html.is-mini-mode[lang="pt"] .phase-label,
+    html.is-mini-mode[lang="es"] .card.is-popover-open .phase-label,
+    html.is-mini-mode[lang="pt"] .card.is-popover-open .phase-label {
+      letter-spacing: 0;
+    }
+    /* Circle hover: the revealed control pill sits 1px below the
+       countdown's baseline box at 96px, which looks cramped. Lift the
+       text block a few px while the pill is visible (hover or keyboard
+       focus — the same conditions that reveal the pill) and let it
+       settle back to dead center when the widget is idle. */
+    html.is-mini-mode[data-mini-shape="circle"] .ring-center {
+      transition: transform 140ms ease-out;
+    }
+    html.is-mini-mode[data-mini-shape="circle"] .app:hover .ring-center,
+    html.is-mini-mode[data-mini-shape="circle"] .app:focus-within .ring-center {
+      transform: translateY(-5px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html.is-mini-mode[data-mini-shape="circle"] .ring-center { transition: none; }
+    }
+    /* A pending reminder adds .is-popover-open to the card in full mode.
+       Those rules outrank the base mini rules because they contain three
+       classes, which used to enlarge the ring and countdown inside the
+       mini window and clip the time at the right edge. Re-assert the
+       mini geometry with an equally specific selector. */
+    html.is-mini-mode .card.is-popover-open {
+      padding: 0;
+      gap: 0;
+    }
+    html.is-mini-mode .card.is-popover-open .ring-wrap {
+      width: 82px;
+      height: 82px;
+    }
+    html.is-mini-mode .card.is-popover-open .time-text {
+      font-size: 23px;
+      letter-spacing: -0.4px;
+      margin-top: 0;
+      line-height: 1;
+    }
+    /* Re-assert the larger circle type after the popover-open block so
+       pending reminders in Circle keep 25px type. */
+    html.is-mini-mode[data-mini-shape="circle"] .card.is-popover-open .time-text {
+      font-size: 25px;
+      letter-spacing: -0.5px;
+    }
+    /* In mini mode there is no room for the full popover. Replace the
+       misleading 00:00 with a compact action cue while the reminder is
+       pending; the ring/phase label already show what to do next.
+       v0.4.7: 15px -> 17px (18px in Circle) so the NOW / AHORA cue is
+       not a size step down from the countdown. */
+    html.is-mini-mode.is-action-needed .card .time-text {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+    html.is-mini-mode[data-mini-shape="circle"].is-action-needed .card .time-text {
+      font-size: 18px;
+    }
+    html.is-mini-mode.is-action-needed[data-phase="sit"] .ring-wrap {
+      filter: drop-shadow(0 0 5px rgba(91, 141, 239, 0.55));
+    }
+    html.is-mini-mode.is-action-needed[data-phase="stand"] .ring-wrap {
+      filter: drop-shadow(0 0 5px rgba(245, 165, 36, 0.55));
+    }
+    html.is-mini-mode.is-action-needed[data-phase="move"] .ring-wrap {
+      filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.55));
+    }
+    /* Brief shake when a phase finishes in mini mode: tactile confirmation
+       that the countdown ended and the pending action changed. Only
+       transform is animated, and the motion is opt-in so users who prefer
+       reduced motion get the static state without movement. */
+    @keyframes mini-action-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-2px) rotate(-0.6deg); }
+      40% { transform: translateX(2px) rotate(0.6deg); }
+      60% { transform: translateX(-1.5px) rotate(-0.4deg); }
+      80% { transform: translateX(1.5px) rotate(0.4deg); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html.is-mini-mode .card.is-mini-shaking {
+        animation: mini-action-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
     }
     html.is-mini-mode .status-badge { display: none !important; }
 
@@ -1295,35 +1511,42 @@
     /* =========================================================
        Mini-mode dot column (right side)
        =========================================================
-       Four 24px icon-only buttons in a vertical column, right-aligned
-       and vertically centred. They sit to the right of the ring with
-       an 8px horizontal gutter (ring ends at x=94, buttons start at
-       x=102). They sit above the ring in z-order so their own clicks
-       are captured before they bubble to the ring. */
+       Five 18px icon-only buttons in a vertical column, right-aligned
+       and vertically centred. 5*18 + 4*1 gap + 2*2 padding = 98px,
+       which fits the 100px window. They sit to the right of the 82px
+       ring (ring ends at x=87, buttons start at x=97). They sit above
+       the ring in z-order so their own clicks are captured before they
+       bubble to the ring. */
 
     .mini-dots {
       position: absolute;
-      right: 4px;
+      right: 3px;
       top: 50%;
       transform: translateY(-50%);
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
       z-index: 1000; /* above every decorative/timer layer */
       pointer-events: auto !important;
       -webkit-app-region: no-drag;
-      /* Each button is a 24x24 physical hit target; the column itself
+      /* Each button is a 20x20 physical hit target; the column itself
          gets a slightly wider invisible hit-pad so pointer routing is
          forgiving on high-DPI displays and after the window is minimized
          → restored. */
       padding: 2px;
+      /* The card is transparent now, so give the light icons a soft dark
+         halo that keeps them legible over bright wallpapers. */
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
     }
     html.is-mini-mode .mini-dots { display: inline-flex; }
+    html.is-mini-mode[data-theme="light"] .mini-dots {
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+    }
 
     .mini-dot {
-      width: 24px;
-      height: 24px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
@@ -1348,17 +1571,168 @@
       background: rgba(255, 255, 255, 0.10);
       color: var(--text-primary);
     }
+    .mini-dot.is-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+    html.is-mini-mode[data-theme="light"] .mini-dot.is-active {
+      background: rgba(20, 22, 40, 0.10);
+    }
     html.is-mini-mode[data-theme="light"] .mini-dot:hover {
       background: rgba(20, 22, 40, 0.08);
     }
     .mini-dot:active { transform: scale(0.92); }
-    .mini-dot svg { width: 12px; height: 12px; display: block; }
+    .mini-dot svg { width: 11px; height: 11px; display: block; }
 
     /* Close dot uses a slightly stronger hover so it feels like a
        distinct "destructive" action — but stays icon-only, no label. */
     .mini-dot.is-close:hover {
       background: rgba(220, 70, 70, 0.18);
       color: #ff8a85;
+    }
+
+    /* =========================================================
+       Circle shape: hover-revealed control pill (v0.4.6)
+       =========================================================
+       In circle mode the four window controls (enlarge, reset,
+       minimize, close) sit in a pill at the bottom of the circle.
+       They stay hidden until the pointer enters the widget or keyboard
+       focus lands inside it, so an idle circle is just the ring.
+       pointer-events are off while hidden so an invisible button can
+       never be clicked. */
+    html.is-mini-mode[data-mini-shape="circle"] .mini-dots {
+      top: auto;
+      bottom: 3px;
+      right: auto;
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: row;
+      gap: 1px;
+      z-index: 1500; /* above the ring so the pill is clickable */
+      border-radius: 999px;
+      background: rgba(10, 14, 26, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      filter: none;
+      opacity: 0;
+      pointer-events: none !important;
+      transition: opacity 140ms ease-out;
+    }
+    html.is-mini-mode[data-mini-shape="circle"][data-theme="light"] .mini-dots {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(20, 22, 40, 0.14);
+      box-shadow: 0 4px 12px rgba(20, 22, 40, 0.20);
+      filter: none;
+    }
+    html.is-mini-mode[data-mini-shape="circle"] .mini-dots .mini-dot {
+      pointer-events: none !important;
+      color: var(--text-secondary);
+    }
+    /* Reveal on hover anywhere in the widget, or on keyboard focus. */
+    html.is-mini-mode[data-mini-shape="circle"] .app:hover .mini-dots,
+    html.is-mini-mode[data-mini-shape="circle"] .app:focus-within .mini-dots {
+      opacity: 1;
+      pointer-events: auto !important;
+    }
+    html.is-mini-mode[data-mini-shape="circle"] .app:hover .mini-dots .mini-dot,
+    html.is-mini-mode[data-mini-shape="circle"] .app:focus-within .mini-dots .mini-dot {
+      pointer-events: auto !important;
+    }
+    /* Circle mode reveals exactly the four window controls. The quick
+       settings gear stays a box-mode feature and the drag pads are
+       replaced by pointer-driven dragging of the circle itself. */
+    html.is-mini-mode[data-mini-shape="circle"] #mini-btn-settings { display: none; }
+    html.is-mini-mode[data-mini-shape="circle"] .mini-drag-pad { display: none; }
+    html.is-mini-mode[data-mini-shape="circle"] .mini-quick { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      html.is-mini-mode[data-mini-shape="circle"] .mini-dots { transition: none; }
+    }
+
+    /* =========================================================
+       Mini-mode quick settings panel (v0.4.5, resized v0.4.7)
+       =========================================================
+       Compact overlay anchored over the ring area (left 3..95,
+       top 3..97 in the 120x100 box). The five-dot column lives at
+       x >= 95, so it stays visible and clickable while the panel is
+       open. Hidden outside mini mode and whenever [hidden] is set. */
+    .mini-quick {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 92px;
+      height: 94px;
+      box-sizing: border-box;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 12px;
+      background: rgba(12, 16, 30, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      z-index: 2000; /* above the ring and drag pads, never the dots */
+      -webkit-app-region: no-drag;
+      pointer-events: auto;
+      color: var(--text-secondary);
+    }
+    html.is-mini-mode .mini-quick:not([hidden]) { display: flex; }
+    html.is-mini-mode[data-theme="light"] .mini-quick {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(20, 22, 40, 0.12);
+      box-shadow: 0 6px 18px rgba(20, 22, 40, 0.20);
+    }
+    .mini-quick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      min-height: 18px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    /* Smaller toggle variant so a label + switch fit in 80px. */
+    .toggle.mini-toggle {
+      width: 32px;
+      height: 18px;
+    }
+    .toggle.mini-toggle::after {
+      top: 3px;
+      left: 3px;
+      width: 12px;
+      height: 12px;
+    }
+    .toggle.mini-toggle.is-on::after { transform: translateX(14px); }
+    .mini-select {
+      width: 100%;
+      height: 22px;
+      padding: 0 4px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      cursor: pointer;
+      -webkit-app-region: no-drag;
+    }
+    .mini-select:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+    .mini-select option { background: #171c2e; color: #f5f7ff; }
+    html.is-mini-mode[data-theme="light"] .mini-select {
+      background: rgba(20, 22, 40, 0.05);
+      border-color: rgba(20, 22, 40, 0.16);
+    }
+    html.is-mini-mode[data-theme="light"] .mini-select option {
+      background: #ffffff;
+      color: #141628;
     }
 
     /* =========================================================
@@ -1565,10 +1939,11 @@
       <div class="mini-drag-pad is-bottom" aria-hidden="true"></div>
 
       <!-- Mini-mode dot column (visible only in mini mode, anchored
-           on the right side). Four 24px icon-only buttons in a vertical
-           column: expand (open full window), reset, minimize, close.
-           No labels. The column sits to the right of the ring with an
-           8px horizontal gap so the bounding boxes never overlap. -->
+           on the right side). Five 20px icon-only buttons in a vertical
+           column: expand (open full window), settings (quick sound and
+           pop-up panel), reset, minimize, close. No labels. The column
+           sits to the right of the ring with an 8px horizontal gap so
+           the bounding boxes never overlap. -->
       <div class="mini-dots" role="group" aria-label="Window controls">
         <button id="mini-btn-expand" class="mini-dot" type="button" data-i18n-title="mini.expand" data-i18n-aria="mini.expand" title="Open main window">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1576,6 +1951,12 @@
             <path d="M20 4l-7 7"></path>
             <path d="M10 20H4v-6"></path>
             <path d="M4 20l7-7"></path>
+          </svg>
+        </button>
+        <button id="mini-btn-settings" class="mini-dot" type="button" data-i18n-title="mini.settings" data-i18n-aria="mini.settings" title="Sound &amp; pop-ups" aria-haspopup="true" aria-expanded="false" aria-controls="mini-quick">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
         <button id="mini-btn-reset" class="mini-dot" type="button" data-i18n-title="mini.reset" data-i18n-aria="mini.reset" title="Reset timer">
@@ -1594,6 +1975,21 @@
             <path d="M6 6l12 12M18 6L6 18"></path>
           </svg>
         </button>
+      </div>
+
+      <!-- Mini-mode quick settings (v0.4.5). Shown when the gear dot is
+           clicked; covers only the ring area so the dot column stays
+           usable. Mirrors the full Settings toggles and sound picker. -->
+      <div class="mini-quick" id="mini-quick" role="group" aria-label="Quick settings" hidden>
+        <div class="mini-quick-row">
+          <span data-i18n="mini.sound">Sound</span>
+          <button type="button" class="toggle mini-toggle" id="mini-toggle-chimes" role="switch" aria-checked="true" data-i18n-aria="settings.audioChimes.label" aria-label="Notification sound"></button>
+        </div>
+        <select id="mini-select-sound" class="mini-select" data-i18n-aria="settings.sound.label" aria-label="Sound"></select>
+        <div class="mini-quick-row">
+          <span data-i18n="mini.popups">Pop-ups</span>
+          <button type="button" class="toggle mini-toggle" id="mini-toggle-popup-notifications" role="switch" aria-checked="true" data-i18n-aria="settings.popupNotifications.label" aria-label="Popup notifications"></button>
+        </div>
       </div>
 
       <!-- Main card -->
@@ -1653,7 +2049,7 @@
           <div class="popover-handle" aria-hidden="true"></div>
           <div class="popover-phase" id="transition-phase" data-i18n="phase.stand">Stand</div>
           <div class="popover-title" id="transition-title" data-i18n="popup.sit.title">Time to stand</div>
-          <div class="popover-body" id="transition-body" data-i18n="popup.sit.body">Stand up for 8 minutes.</div>
+          <div class="popover-body" id="transition-body">Stand up and move.</div>
           <div class="popover-actions">
             <button id="popover-confirm" class="popover-pill primary" type="button" data-i18n="popup.sit.confirm">I'm standing</button>
             <button id="popover-snooze" class="popover-pill ghost" type="button" data-i18n="popup.snoozeShort">Snooze 5m</button>
@@ -1697,13 +2093,75 @@
             </div>
           </div>
 
-          <!-- 3. Audio chimes -->
+          <!-- 2b. Timer schedule -->
+          <div class="setting-row duration-setting">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.schedule.label">Timer schedule</span>
+              <span class="desc" data-i18n="settings.schedule.desc">Choose sit, stand, and move durations in minutes</span>
+            </div>
+            <div class="duration-control">
+              <div class="duration-grid">
+                <label class="duration-field">
+                  <span data-i18n="settings.schedule.sit">Sit</span>
+                  <input id="duration-sit" class="duration-input" type="number" min="1" max="240" step="1" inputmode="numeric" aria-label="Sit duration" />
+                </label>
+                <label class="duration-field">
+                  <span data-i18n="settings.schedule.stand">Stand</span>
+                  <input id="duration-stand" class="duration-input" type="number" min="1" max="240" step="1" inputmode="numeric" aria-label="Stand duration" />
+                </label>
+                <label class="duration-field">
+                  <span data-i18n="settings.schedule.move">Move</span>
+                  <input id="duration-move" class="duration-input" type="number" min="1" max="240" step="1" inputmode="numeric" aria-label="Move duration" />
+                </label>
+              </div>
+              <div class="duration-actions">
+                <button type="button" class="pill" id="btn-apply-durations" data-i18n="settings.schedule.apply">Apply</button>
+                <button type="button" class="pill" id="btn-reset-durations" data-i18n="settings.schedule.reset">Reset</button>
+              </div>
+              <div class="duration-status" id="duration-status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- 2c. Repeat unanswered reminders -->
           <div class="setting-row">
             <div class="setting-label">
-              <span class="name" data-i18n="settings.audioChimes.label">Audio chimes</span>
-              <span class="desc" data-i18n="settings.audioChimes.desc">Play sound on phase change</span>
+              <span class="name" data-i18n="settings.repeat.enabledLabel">Repeat unanswered reminders</span>
+              <span class="desc" data-i18n="settings.repeat.enabledDesc">Keep reminding until you confirm, snooze, or skip</span>
             </div>
-            <button type="button" class="toggle" id="toggle-chimes" role="switch" aria-checked="true" data-i18n-aria="settings.audioChimes.label" aria-label="Audio chimes"></button>
+            <button type="button" class="toggle" id="toggle-followups" role="switch" aria-checked="true" data-i18n-aria="settings.repeat.enabledLabel" aria-label="Repeat unanswered reminders"></button>
+          </div>
+
+          <div class="setting-row duration-setting" id="row-followup-intervals">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.repeat.intervalsLabel">Follow-up timing</span>
+              <span class="desc" data-i18n="settings.repeat.intervalsDesc">Minutes to wait before reminding again</span>
+            </div>
+            <div class="duration-control">
+              <div class="duration-grid">
+                <label class="duration-field">
+                  <span data-i18n="settings.repeat.sit">After sitting</span>
+                  <input id="repeat-sit" class="duration-input" type="number" min="1" max="60" step="1" inputmode="numeric" />
+                </label>
+                <label class="duration-field">
+                  <span data-i18n="settings.repeat.stand">After standing</span>
+                  <input id="repeat-stand" class="duration-input" type="number" min="1" max="60" step="1" inputmode="numeric" />
+                </label>
+                <label class="duration-field">
+                  <span data-i18n="settings.repeat.move">After moving</span>
+                  <input id="repeat-move" class="duration-input" type="number" min="1" max="60" step="1" inputmode="numeric" />
+                </label>
+              </div>
+              <div class="duration-status" id="repeat-status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- 3. Notification sound (off = silent pop-ups) -->
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.audioChimes.label">Notification sound</span>
+              <span class="desc" data-i18n="settings.audioChimes.desc">Play a chime when a phase changes. Turn off for silent pop-ups.</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-chimes" role="switch" aria-checked="true" data-i18n-aria="settings.audioChimes.label" aria-label="Notification sound"></button>
           </div>
 
           <!-- 4. Sound picker -->
@@ -1740,7 +2198,16 @@
             <button type="button" class="pill test-sound-btn" id="btn-test-sound" data-i18n="settings.testSound.button" aria-label="Test sound">Test</button>
           </div>
 
-          <!-- 5. Floating popup window -->
+          <!-- 5. Popup notifications (master switch for every popup channel) -->
+          <div class="setting-row" id="row-popup-notifications">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.popupNotifications.label">Popup notifications</span>
+              <span class="desc" data-i18n="settings.popupNotifications.desc">Show popup reminders when a phase ends. Turn off to rely on the mini widget and tray.</span>
+            </div>
+            <button type="button" class="toggle" id="toggle-popup-notifications" role="switch" aria-checked="true" data-i18n-aria="settings.popupNotifications.label" aria-label="Popup notifications"></button>
+          </div>
+
+          <!-- 6. Floating popup window -->
           <div class="setting-row">
             <div class="setting-label">
               <span class="name" data-i18n="settings.floatingPopup.label">Floating popup window</span>
@@ -1749,13 +2216,27 @@
             <button type="button" class="toggle" id="toggle-floating-popup" role="switch" aria-checked="false" data-i18n-aria="settings.floatingPopup.label" aria-label="Floating popup window"></button>
           </div>
 
-          <!-- 6. Mini mode -->
+          <!-- 7. Mini mode -->
           <div class="setting-row" id="row-mini-mode">
             <div class="setting-label">
               <span class="name" data-i18n="settings.miniMode.label">Mini mode</span>
               <span class="desc" data-i18n="settings.miniMode.desc">Compact desktop widget — ring, time, and play/reset</span>
             </div>
             <button type="button" class="toggle" id="toggle-mini" role="switch" aria-checked="false" data-i18n-aria="settings.miniMode.label" aria-label="Mini mode"></button>
+          </div>
+
+          <!-- 7a. Mini widget shape (v0.4.6): Box keeps every control on
+               screen; Circle shrinks the widget to a round draggable disc
+               whose controls appear on hover. -->
+          <div class="setting-row" id="row-mini-shape">
+            <div class="setting-label">
+              <span class="name" data-i18n="settings.miniShape.label">Mini widget shape</span>
+              <span class="desc" data-i18n="settings.miniShape.desc">Box keeps the controls visible; Circle reveals them on hover</span>
+            </div>
+            <div class="segmented" role="radiogroup" aria-label="Mini widget shape" data-i18n-aria="settings.miniShape.label">
+              <button type="button" data-mini-shape-opt="box" role="radio" aria-checked="true" class="is-active" data-i18n="settings.miniShape.box">Box</button>
+              <button type="button" data-mini-shape-opt="circle" role="radio" aria-checked="false" data-i18n="settings.miniShape.circle">Circle</button>
+            </div>
           </div>
 
           <!-- 7. Pin mini timer on top (dimmed when mini mode off) -->
@@ -1789,7 +2270,7 @@
           </div>
 
           <!-- 10. Launch on boot -->
-          <div class="setting-row">
+          <div class="setting-row" id="row-launch-on-boot">
             <div class="setting-label">
               <span class="name" data-i18n="settings.launchOnBoot.label">Launch on boot</span>
               <span class="desc" data-i18n="settings.launchOnBoot.desc">Start with the system</span>
@@ -1931,23 +2412,44 @@
         btnMini:     $('btn-mini'),
         // Mini-mode corner dots (open main / reset / minimize / close)
         miniBtnExpand:   $('mini-btn-expand'),
+        miniBtnSettings: $('mini-btn-settings'),
         miniBtnReset:    $('mini-btn-reset'),
         miniBtnMinimize: $('mini-btn-minimize'),
         miniBtnClose:    $('mini-btn-close'),
+        // Mini-mode quick settings panel (v0.4.5)
+        miniQuick:       $('mini-quick'),
+        miniToggleChimes: $('mini-toggle-chimes'),
+        miniSelectSound: $('mini-select-sound'),
+        miniTogglePopupNotifications: $('mini-toggle-popup-notifications'),
         settingsPanel: $('settings-panel'),
         cycleCount:  $('cycle-count'),
         toggleChimes: $('toggle-chimes'),
         toggleAutoStart: $('toggle-autostart'),
         toggleLaunch:  $('toggle-launch'),
+        rowLaunchOnBoot: $('row-launch-on-boot'),
         toggleDebug:   $('toggle-debug'),
         togglePinMini: $('toggle-pin-mini'),
         toggleFloatingPopup: $('toggle-floating-popup'),
+        togglePopupNotifications: $('toggle-popup-notifications'),
         toggleMini:    $('toggle-mini'),
+        toggleFollowUps: $('toggle-followups'),
+        rowFollowUpIntervals: $('row-followup-intervals'),
+        repeatSit:     $('repeat-sit'),
+        repeatStand:   $('repeat-stand'),
+        repeatMove:    $('repeat-move'),
+        repeatStatus:  $('repeat-status'),
+        durationSit:   $('duration-sit'),
+        durationStand: $('duration-stand'),
+        durationMove:  $('duration-move'),
+        btnApplyDurations: $('btn-apply-durations'),
+        btnResetDurations: $('btn-reset-durations'),
+        durationStatus: $('duration-status'),
         rowPinMini:    $('row-pin-mini'),
         sliderOpacity: $('slider-opacity'),
         opacityValue:  $('opacity-value'),
         selectSound:   $('select-sound'),
         themeButtons:  document.querySelectorAll('[data-theme-opt]'),
+        miniShapeButtons: document.querySelectorAll('[data-mini-shape-opt]'),
 
         // Transition popover
         popover:           $('transition-popover'),
@@ -2142,9 +2644,15 @@
       let isRunning = false;
       let phaseMaxSeconds = 1200; // fallback only; main snapshots provide phaseDurationSeconds
       let lastAppliedMax = null;  // legacy fallback for old snapshots without phaseDurationSeconds
+      let latestTimerSnapshot = null;
+      let lastPendingId = null;
+      let miniShakeTimer = null;
       // Short name of the currently selected bundled chime. Default must
       // match the settings-store DEFAULTS.selectedSound value.
       let currentSound = 'chimes';
+      // Mini widget shape: 'box' (default) or 'circle'. Default must match
+      // the settings-store DEFAULTS.miniShape value.
+      let currentMiniShape = 'box';
 
       // ---- Utilities ----
       function formatMMSS(totalSeconds) {
@@ -2218,6 +2726,22 @@
         });
       }
 
+      // v0.4.6: mirror the persisted miniShape setting onto <html> so the
+      // CSS can switch between the box widget and the round widget. Main
+      // resizes the BrowserWindow itself when a change arrives in mini mode.
+      function applyMiniShape(shape) {
+        const s = shape === 'circle' ? 'circle' : 'box';
+        currentMiniShape = s;
+        document.documentElement.dataset.miniShape = s;
+        els.miniShapeButtons.forEach((b) => {
+          const active = b.dataset.miniShapeOpt === s;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        // The quick settings panel is a box-mode affordance only.
+        if (s !== 'box') closeMiniQuick();
+      }
+
       function applyPhaseColor(phase) {
         document.documentElement.dataset.phase = phase;
       }
@@ -2250,6 +2774,11 @@
        */
       function applyMiniMode(on) {
         document.documentElement.classList.toggle('is-mini-mode', !!on);
+        if (!on) closeMiniQuick();
+        if (latestTimerSnapshot) {
+          syncDisplayPhase(latestTimerSnapshot, { immediate: true });
+          renderTimerTimeText(latestTimerSnapshot);
+        }
       }
 
       /**
@@ -2266,7 +2795,7 @@
 
       // ---- Phase label cross-fade ----
       let fadeTimer = null;
-      function swapPhaseLabel(newPhase) {
+      function swapPhaseLabel(newPhase, immediate = false) {
         if (newPhase === currentPhase) return;
         const labelEl = els.phaseLabel;
         const timeEl = els.timeText;
@@ -2276,15 +2805,73 @@
         // ru, ...) it's the in-language word as-is since those scripts
         // don't have a case concept.
         const display = t('phase.' + newPhase);
+        if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+        if (immediate) {
+          labelEl.textContent = display;
+          labelEl.classList.remove('is-swapping');
+          timeEl.classList.remove('is-swapping');
+          return;
+        }
         labelEl.classList.add('is-swapping');
         timeEl.classList.add('is-swapping');
-        if (fadeTimer) clearTimeout(fadeTimer);
         fadeTimer = setTimeout(() => {
           labelEl.textContent = display;
           // Time text is updated separately by the tick handler — just clear fade.
           labelEl.classList.remove('is-swapping');
           timeEl.classList.remove('is-swapping');
+          fadeTimer = null;
         }, 200);
+      }
+
+      /**
+       * In mini mode a pending reminder should name the phase the user is
+       * about to switch to ("SIT / NOW" after moving), not the phase that just
+       * ended. Full mode keeps the active phase because the popover already
+       * explains the transition.
+       */
+      function getDisplayPhase(state) {
+        const mini = document.documentElement.classList.contains('is-mini-mode');
+        if (mini && state && state.pendingTransition && state.pendingTransition.to) {
+          return state.pendingTransition.to;
+        }
+        return state ? state.activePhase : null;
+      }
+
+      function syncDisplayPhase(state, { immediate = false } = {}) {
+        const displayPhase = getDisplayPhase(state);
+        if (!displayPhase || displayPhase === currentPhase) return;
+        swapPhaseLabel(displayPhase, immediate);
+        applyPhaseColor(displayPhase);
+        currentPhase = displayPhase;
+        lastAppliedMax = null;
+      }
+
+      /** Small shake on the mini card when a new pending action appears. */
+      function triggerMiniShake() {
+        if (!els.mainCard) return;
+        if (!document.documentElement.classList.contains('is-mini-mode')) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        els.mainCard.classList.remove('is-mini-shaking');
+        // Force a reflow so repeated triggers restart the animation.
+        // eslint-disable-next-line no-unused-expressions
+        els.mainCard.offsetWidth;
+        els.mainCard.classList.add('is-mini-shaking');
+        if (miniShakeTimer) clearTimeout(miniShakeTimer);
+        miniShakeTimer = setTimeout(() => {
+          els.mainCard.classList.remove('is-mini-shaking');
+          miniShakeTimer = null;
+        }, 520);
+      }
+
+      function renderTimerTimeText(state) {
+        const pending = !!(state && state.pendingTransition);
+        const mini = document.documentElement.classList.contains('is-mini-mode');
+        document.documentElement.classList.toggle('is-action-needed', pending);
+        if (pending && mini) {
+          els.timeText.textContent = t('status.actionNow');
+        } else {
+          els.timeText.textContent = formatMMSS(state ? state.secondsRemaining : 0);
+        }
       }
 
       // ---- Core timer render ----
@@ -2296,15 +2883,34 @@
       // phase, that guess makes the ring look correct only near the end.
       function updateTimerUI(state) {
         if (!state) return;
+        latestTimerSnapshot = state;
 
-        // Phase change handling
-        if (state.activePhase !== currentPhase) {
-          swapPhaseLabel(state.activePhase);
-          applyPhaseColor(state.activePhase);
-          currentPhase = state.activePhase;
-          // Keep fallback max fresh for older snapshots, but the normal
-          // v0.2.6+ path uses state.phaseDurationSeconds below.
-          lastAppliedMax = null;
+        // A pending reminder is authoritative state, not just a transient
+        // event. Re-open the actionable popover whenever the snapshot says
+        // one is waiting (startup, tray reopen, follow-up, or play attempt).
+        if (state.pendingTransition && state.pendingPrompt) {
+          showTransitionPopover(state.pendingPrompt);
+        } else if (els.popover && !els.popover.hidden) {
+          // Also closes when pendingPrompt is null because popup reminders
+          // are switched off in Settings (pendingTransition stays set).
+          closePopover(false, { notifyMain: false });
+        }
+
+        // Phase change handling. In mini mode a pending reminder displays the
+        // destination phase immediately, so the widget reads "SIT NOW" once
+        // the move phase ends.
+        const mini = document.documentElement.classList.contains('is-mini-mode');
+        syncDisplayPhase(state, { immediate: mini && !!state.pendingTransition });
+
+        const pendingId = state.pendingTransition ? state.pendingTransition.id : null;
+        if (pendingId !== lastPendingId) {
+          if (pendingId !== null) {
+            // Reveal the next-action ring (and its shake) instead of a
+            // stale quick-settings panel.
+            closeMiniQuick();
+            triggerMiniShake();
+          }
+          lastPendingId = pendingId;
         }
 
         // Fallback only: older snapshots didn't include a real phase total.
@@ -2313,8 +2919,8 @@
           phaseMaxSeconds = state.secondsRemaining;
         }
 
-        // Time text
-        els.timeText.textContent = formatMMSS(state.secondsRemaining);
+        // Time text (compact action cue in mini mode when a reminder is pending)
+        renderTimerTimeText(state);
 
         // Ring fill — Figma-style "fills up as time passes":
         //   * At phase start (elapsed = 0): offset = circumference, ring is empty
@@ -2493,6 +3099,7 @@
       }
 
       bindMiniDot(els.miniBtnExpand, async () => {
+        closeMiniQuick();
         applyMiniMode(false);
         showRandomQuote();
         try {
@@ -2504,7 +3111,30 @@
         }
       }, 'mini expand');
 
+      // ---- Mini-mode quick settings panel (v0.4.5) ----
+      // Lets mini-mode users switch Notification sound on/off, pick the
+      // chime, and switch Pop-up notifications on/off without expanding
+      // to the full window. The panel overlays only the ring area so the
+      // dot column that opened it stays usable.
+      let miniQuickOpen = false;
+      function setMiniQuickOpen(open) {
+        if (!els.miniQuick) return;
+        miniQuickOpen = !!open;
+        els.miniQuick.hidden = !miniQuickOpen;
+        if (els.miniBtnSettings) {
+          els.miniBtnSettings.setAttribute('aria-expanded', miniQuickOpen ? 'true' : 'false');
+          els.miniBtnSettings.classList.toggle('is-active', miniQuickOpen);
+        }
+      }
+      function closeMiniQuick() { if (miniQuickOpen) setMiniQuickOpen(false); }
+      function toggleMiniQuick() { setMiniQuickOpen(!miniQuickOpen); }
+
+      bindMiniDot(els.miniBtnSettings, async () => {
+        toggleMiniQuick();
+      }, 'mini settings');
+
       bindMiniDot(els.miniBtnReset, async () => {
+        closeMiniQuick();
         const state = await window.api.reset();
         if (state) updateTimerUI(state);
       }, 'mini reset');
@@ -2522,7 +3152,18 @@
       // ring wrapper itself to toggle play/pause. This is the only
       // affordance — no hint, no badge, no label.
       if (els.ringWrap) {
+        // v0.4.6: in circle mode the whole disc is a drag handle. We use
+        // pointer events + main-process cursor deltas instead of
+        // -webkit-app-region: drag, because app-region drag swallows the
+        // click needed for play/pause and the hover-revealed buttons.
+        let miniDrag = null;
+        let miniDragSuppressClick = false;
+        const MINI_DRAG_THRESHOLD = 4;
+
         els.ringWrap.addEventListener('click', async (ev) => {
+          // A pointer gesture that actually moved the window must not also
+          // toggle the timer.
+          if (miniDragSuppressClick) { miniDragSuppressClick = false; return; }
           // Don't intercept clicks that started on a corner dot — those
           // have their own handlers and shouldn't bubble up as ring
           // clicks.
@@ -2533,6 +3174,63 @@
             if (state) updateTimerUI(state);
           } catch (e) { console.error('ring playPause failed', e); }
         });
+
+        const isCircleMini = () =>
+          document.documentElement.classList.contains('is-mini-mode') &&
+          document.documentElement.dataset.miniShape === 'circle';
+
+        els.ringWrap.addEventListener('pointerdown', (ev) => {
+          if (!isCircleMini()) return;
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          const target = ev.target;
+          if (target && target.closest && target.closest('.mini-dot, .mini-quick')) return;
+          // A fresh gesture is never a leftover click from the last drag.
+          miniDragSuppressClick = false;
+          miniDrag = { pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, moved: false };
+          try { els.ringWrap.setPointerCapture(ev.pointerId); } catch (e) { /* no-op */ }
+          if (window.api && window.api.startWindowDrag) {
+            window.api.startWindowDrag().catch((e) => console.error('startWindowDrag failed', e));
+          }
+        });
+
+        els.ringWrap.addEventListener('pointermove', (ev) => {
+          if (!miniDrag || ev.pointerId !== miniDrag.pointerId) return;
+          const dx = ev.clientX - miniDrag.startX;
+          const dy = ev.clientY - miniDrag.startY;
+          if (!miniDrag.moved) {
+            if (Math.hypot(dx, dy) < MINI_DRAG_THRESHOLD) return;
+            miniDrag.moved = true;
+            els.ringWrap.classList.add('is-dragging');
+          }
+          if (window.api && window.api.moveWindowDrag) {
+            window.api.moveWindowDrag().catch((e) => console.error('moveWindowDrag failed', e));
+          }
+        });
+
+        const endMiniDrag = (ev) => {
+          if (!miniDrag || ev.pointerId !== miniDrag.pointerId) return;
+          const moved = miniDrag.moved;
+          miniDrag = null;
+          els.ringWrap.classList.remove('is-dragging');
+          try { els.ringWrap.releasePointerCapture(ev.pointerId); } catch (e) { /* no-op */ }
+          if (window.api && window.api.endWindowDrag) {
+            window.api.endWindowDrag().catch((e) => console.error('endWindowDrag failed', e));
+          }
+          if (moved) {
+            // The browser fires a click right after pointerup; swallow it.
+            // The flag is cleared by the click handler itself (or by the
+            // next pointerdown), so there is no timer that could race the
+            // click event.
+            miniDragSuppressClick = true;
+          }
+        };
+        els.ringWrap.addEventListener('pointerup', endMiniDrag);
+        els.ringWrap.addEventListener('pointercancel', endMiniDrag);
+        if (els.ringWrap.addEventListener) {
+          els.ringWrap.addEventListener('lostpointercapture', () => {
+            if (miniDrag) { miniDrag = null; els.ringWrap.classList.remove('is-dragging'); }
+          });
+        }
       }
 
       // ---- Settings toggles ----
@@ -2546,6 +3244,7 @@
           } catch (e) {
             // Revert on failure.
             setToggle(el, !next);
+            if (after) after(!next);
             console.error(`setSetting(${key}) failed`, e);
           }
         });
@@ -2558,7 +3257,20 @@
         });
       }
 
-      bindToggle(els.toggleChimes, 'audioChimes');
+      // Sound and pop-up switches exist in both full Settings and the mini
+      // quick panel; keep the two surfaces mirrored.
+      bindToggle(els.toggleChimes, 'audioChimes', (next) => {
+        if (els.miniToggleChimes) setToggle(els.miniToggleChimes, next);
+      });
+      if (els.miniToggleChimes) {
+        bindToggle(els.miniToggleChimes, 'audioChimes', (next) => setToggle(els.toggleChimes, next));
+      }
+      bindToggle(els.togglePopupNotifications, 'popupNotifications', (next) => {
+        if (els.miniTogglePopupNotifications) setToggle(els.miniTogglePopupNotifications, next);
+      });
+      if (els.miniTogglePopupNotifications) {
+        bindToggle(els.miniTogglePopupNotifications, 'popupNotifications', (next) => setToggle(els.togglePopupNotifications, next));
+      }
       bindToggle(els.toggleAutoStart, 'autoStart');
       bindToggle(els.toggleLaunch, 'launchOnBoot');
       bindToggle(els.toggleDebug, 'debugTimer', async (_next) => {
@@ -2577,6 +3289,129 @@
       // Floating popup — no immediate effect; the next phase transition
       // will pick up the new setting.
       bindToggle(els.toggleFloatingPopup, 'floatingPopup');
+
+      // Follow-up cadence. Each input saves on change after validating the
+      // same 1–60 minute range enforced by the main process.
+      const REPEAT_DEFAULTS = Object.freeze({ sit: 5, stand: 2, move: 5 });
+      const REPEAT_KEYS = Object.freeze({
+        sit: 'followUpSitMinutes',
+        stand: 'followUpStandMinutes',
+        move: 'followUpMoveMinutes',
+      });
+      const repeatInputs = () => ({
+        sit: els.repeatSit,
+        stand: els.repeatStand,
+        move: els.repeatMove,
+      });
+
+      function setRepeatStatus(message) {
+        if (els.repeatStatus) els.repeatStatus.textContent = message || '';
+      }
+
+      function updateRepeatDim() {
+        if (!els.rowFollowUpIntervals || !els.toggleFollowUps) return;
+        els.rowFollowUpIntervals.classList.toggle(
+          'is-dim',
+          !els.toggleFollowUps.classList.contains('is-on')
+        );
+      }
+
+      bindToggle(els.toggleFollowUps, 'reminderRepeatsEnabled', updateRepeatDim);
+
+      for (const phase of Object.keys(REPEAT_KEYS)) {
+        const input = repeatInputs()[phase];
+        if (!input) continue;
+        input.addEventListener('change', async () => {
+          const value = Number(input.value);
+          const valid = Number.isInteger(value) && value >= 1 && value <= 60;
+          input.classList.toggle('is-invalid', !valid);
+          if (!valid) {
+            setRepeatStatus(t('settings.repeat.validation'));
+            return;
+          }
+          try {
+            await window.api.setSetting(REPEAT_KEYS[phase], value);
+            setRepeatStatus(t('settings.repeat.saved'));
+          } catch (e) {
+            input.classList.add('is-invalid');
+            setRepeatStatus(t('settings.repeat.error'));
+            console.error(`setSetting(${REPEAT_KEYS[phase]}) failed`, e);
+          }
+        });
+      }
+
+      const DURATION_DEFAULTS = Object.freeze({ sit: 20, stand: 8, move: 2 });
+      const DURATION_KEYS = Object.freeze({
+        sit: 'sitDurationMinutes',
+        stand: 'standDurationMinutes',
+        move: 'moveDurationMinutes',
+      });
+
+      function durationInputs() {
+        return { sit: els.durationSit, stand: els.durationStand, move: els.durationMove };
+      }
+
+      function setDurationInputs(values) {
+        const inputs = durationInputs();
+        for (const phase of Object.keys(inputs)) {
+          inputs[phase].value = String(Number(values[phase]) || DURATION_DEFAULTS[phase]);
+          inputs[phase].classList.remove('is-invalid');
+        }
+      }
+
+      function setDurationStatus(message) {
+        if (els.durationStatus) els.durationStatus.textContent = message || '';
+      }
+
+      async function saveDurations(values) {
+        for (const phase of Object.keys(DURATION_KEYS)) {
+          await window.api.setSetting(DURATION_KEYS[phase], values[phase]);
+        }
+        const state = await window.api.getTimerState();
+        if (state) updateTimerUI(state);
+      }
+
+      if (els.btnApplyDurations) {
+        els.btnApplyDurations.addEventListener('click', async () => {
+          const inputs = durationInputs();
+          const values = {};
+          let valid = true;
+          for (const phase of Object.keys(inputs)) {
+            const value = Number(inputs[phase].value);
+            const fieldValid = Number.isInteger(value) && value >= 1 && value <= 240;
+            inputs[phase].classList.toggle('is-invalid', !fieldValid);
+            if (!fieldValid) valid = false;
+            values[phase] = value;
+          }
+          if (!valid) {
+            setDurationStatus(t('settings.schedule.validation'));
+            return;
+          }
+          els.btnApplyDurations.disabled = true;
+          try {
+            await saveDurations(values);
+            setDurationStatus(t('settings.schedule.saved'));
+          } catch (e) {
+            setDurationStatus(t('settings.schedule.error'));
+            console.error('save durations failed', e);
+          } finally {
+            els.btnApplyDurations.disabled = false;
+          }
+        });
+      }
+
+      if (els.btnResetDurations) {
+        els.btnResetDurations.addEventListener('click', async () => {
+          setDurationInputs(DURATION_DEFAULTS);
+          try {
+            await saveDurations(DURATION_DEFAULTS);
+            setDurationStatus(t('settings.schedule.saved'));
+          } catch (e) {
+            setDurationStatus(t('settings.schedule.error'));
+            console.error('reset durations failed', e);
+          }
+        });
+      }
 
       // Mini mode — toggles the CSS class + resizes the window. Mirrors
       // the behaviour of the #btn-mini topbar button and the
@@ -2610,6 +3445,7 @@
         els.selectSound.addEventListener('change', async (ev) => {
           const name = ev.target.value;
           currentSound = name;
+          if (els.miniSelectSound) els.miniSelectSound.value = name;
           try {
             await window.api.setSetting('selectedSound', name);
           } catch (e) {
@@ -2620,12 +3456,25 @@
           playBundledSound(name);
         });
       }
+      if (els.miniSelectSound) {
+        els.miniSelectSound.addEventListener('change', async (ev) => {
+          const name = ev.target.value;
+          currentSound = name;
+          if (els.selectSound) els.selectSound.value = name;
+          try {
+            await window.api.setSetting('selectedSound', name);
+          } catch (e) {
+            console.error('setSetting(selectedSound) failed', e);
+          }
+          playBundledSound(name);
+        });
+      }
 
       // ---- Mini-mode settings access ----
-      // The mini widget intentionally has NO in-widget settings UI —
-      // settings live in full mode. The user can right-click the tray
-      // icon for the system menu, or click the gear in the topbar after
-      // expanding back to full mode.
+      // The gear dot in the mini widget opens the compact quick panel
+      // (Notification sound, chime picker, Pop-up notifications). Every
+      // other setting still lives in full mode; the tray menu remains
+      // available too.
 
       // ---- Theme segmented control ----
       els.themeButtons.forEach((btn) => {
@@ -2637,6 +3486,30 @@
           } catch (e) {
             console.error('setSetting(theme) failed', e);
           }
+        });
+      });
+
+      // ---- Mini widget shape segmented control (v0.4.6) ----
+      els.miniShapeButtons.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const next = btn.dataset.miniShapeOpt === 'circle' ? 'circle' : 'box';
+          if (next === currentMiniShape) return;
+          const prev = currentMiniShape;
+          applyMiniShape(next);
+          try {
+            await window.api.setSetting('miniShape', next);
+          } catch (e) {
+            applyMiniShape(prev);
+            console.error('setSetting(miniShape) failed', e);
+          }
+        });
+        btn.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+          ev.preventDefault();
+          const list = Array.from(els.miniShapeButtons);
+          const idx = list.indexOf(btn);
+          const nextBtn = list[(idx + (ev.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
+          if (nextBtn) { nextBtn.focus(); nextBtn.click(); }
         });
       });
 
@@ -2677,6 +3550,7 @@
       const POPOVER_AUTO_DISMISS_MS = 60_000;
       let popoverSnoozeSeconds = 300; // updated on each popover open
       let popoverTransitionId = null;
+      let popoverPresentationKey = null;
 
       // Rich two-tone notification chime. Uses a primary E5 (660 Hz) tone
       // followed by an A5 (880 Hz) tone with a small attack/decay/sustain/
@@ -2724,19 +3598,6 @@
         }
       }
 
-      async function playPhaseTransitionSound(soundName = currentSound) {
-        if (!els.toggleChimes.classList.contains('is-on')) return;
-        const tasks = [playBundledSound(soundName || currentSound)];
-        if (window.api.playSystemSound) {
-          tasks.push(window.api.playSystemSound());
-        }
-        try {
-          await Promise.allSettled(tasks);
-        } catch (_) {
-          // Best-effort notification sound only.
-        }
-      }
-
       function clearPopoverTimer() {
         if (popoverDismissTimer !== null) {
           clearTimeout(popoverDismissTimer);
@@ -2744,13 +3605,24 @@
         }
       }
 
-      function closePopover(animate) {
+      function closePopover(animate, { notifyMain = true } = {}) {
         if (!els.popover || els.popover.hidden) return;
+        const dismissedId = popoverTransitionId;
+        const closingKey = popoverPresentationKey;
         clearPopoverTimer();
+        if (notifyMain && dismissedId !== null && dismissedId !== undefined) {
+          try { window.api.dismissTransition(dismissedId); } catch (_) {}
+        }
         const cleanup = () => {
+          // A newer follow-up may have replaced this prompt while the close
+          // animation was running. Never hide the newer presentation.
+          if (popoverPresentationKey !== closingKey) return;
           els.popover.hidden = true;
           els.popover.classList.remove('is-closing');
           els.mainCard.classList.remove('is-popover-open');
+          popoverTransitionId = null;
+          popoverPresentationKey = null;
+          document.documentElement.removeAttribute('data-phase-accent');
         };
         if (animate) {
           els.popover.classList.remove('is-open');
@@ -2767,10 +3639,6 @@
           els.popover.classList.remove('is-open', 'is-closing');
           cleanup();
         }
-        popoverTransitionId = null;
-        document.documentElement.removeAttribute('data-phase-accent');
-        // Tell main we're done with the toast (no-op when none was active).
-        try { window.api.dismissTransition(); } catch (_) {}
       }
 
       /**
@@ -2778,6 +3646,11 @@
        */
       function showTransitionPopover(payload) {
         if (!els.popover) return;
+        const presentationKey = `${payload.id}:${payload.presentationCount || 1}`;
+        if (popoverPresentationKey === presentationKey && els.popover.classList.contains('is-open')) {
+          return;
+        }
+        popoverPresentationKey = presentationKey;
 
         // Phase label uses the active locale. Phase payload.to is the
         // canonical key (sit/stand/move) — translate via t().
@@ -2813,9 +3686,6 @@
         els.popover.offsetHeight;
         els.popover.classList.remove('is-closing');
         els.popover.classList.add('is-open');
-
-        // Play the WebAudio chime plus a main-process system beep fallback.
-        playPhaseTransitionSound();
 
         // Auto-dismiss after 60 s of inactivity.
         clearPopoverTimer();
@@ -2913,6 +3783,8 @@
           const status = await window.api.getUpdateStatus();
           if (!status || !status.packaged) {
             setUpdateStatus(t('updater.status.checkingDev'));
+          } else if (status.supported === false) {
+            setUpdateStatus(t('updater.status.unavailable'));
           } else if (status.downloadedVersion) {
             setUpdateStatus(t('updater.status.downloaded', { version: status.downloadedVersion }));
           } else if (status.skippedVersion) {
@@ -3056,6 +3928,18 @@
             applyVersion('0.0.0');
           }
 
+          try {
+            const capabilities = await window.api.getAppCapabilities();
+            if (els.rowLaunchOnBoot && capabilities && capabilities.launchOnBoot === false) {
+              els.rowLaunchOnBoot.hidden = true;
+            }
+            if (els.btnCheckUpdates && capabilities && capabilities.autoUpdate === false) {
+              els.btnCheckUpdates.disabled = true;
+            }
+          } catch (e) {
+            console.error('getAppCapabilities failed', e);
+          }
+
           // 1. Load settings & apply theme.
           const settings = await window.api.getAllSettings();
           analyticsEnabled = settings.analyticsEnabled !== false;
@@ -3068,16 +3952,37 @@
           startAnalyticsHeartbeat();
           applyTheme(settings.theme);
           setToggle(els.toggleChimes, !!settings.audioChimes);
+          if (els.miniToggleChimes) setToggle(els.miniToggleChimes, !!settings.audioChimes);
           setToggle(els.toggleAutoStart, !!settings.autoStart);
           setToggle(els.toggleLaunch, !!settings.launchOnBoot);
           setToggle(els.toggleDebug, !!settings.debugTimer);
           setToggle(els.togglePinMini, settings.pinMiniOnTop !== false);
           setToggle(els.toggleFloatingPopup, !!settings.floatingPopup);
+          setToggle(els.togglePopupNotifications, settings.popupNotifications !== false);
+          if (els.miniTogglePopupNotifications) setToggle(els.miniTogglePopupNotifications, settings.popupNotifications !== false);
+          setToggle(els.toggleFollowUps, settings.reminderRepeatsEnabled !== false);
+          for (const phase of Object.keys(REPEAT_KEYS)) {
+            const input = repeatInputs()[phase];
+            if (input) {
+              const value = Number(settings[REPEAT_KEYS[phase]]);
+              input.value = String(Number.isInteger(value) ? value : REPEAT_DEFAULTS[phase]);
+              input.classList.remove('is-invalid');
+            }
+          }
+          updateRepeatDim();
+          setDurationInputs({
+            sit: settings.sitDurationMinutes,
+            stand: settings.standDurationMinutes,
+            move: settings.moveDurationMinutes,
+          });
+          setDurationStatus('');
           // The window always launches full-size now, even when the saved
           // setting says mini mode. Reflect the current in-session window
           // mode in the settings toggle; the saved preference itself is not
           // rewritten until the user explicitly toggles mini mode.
           setToggle(els.toggleMini, false);
+          // v0.4.6: reflect the persisted mini widget shape (Box / Circle).
+          applyMiniShape(settings.miniShape === 'circle' ? 'circle' : 'box');
 
           // 1a. Apply persisted sound selection. The dropdown is the source
           // of truth on next launch — we mirror the persisted value into
@@ -3096,6 +4001,17 @@
               els.selectSound.value = 'chimes';
               currentSound = 'chimes';
             }
+          }
+          // Mirror the chime options into the mini quick panel picker.
+          if (els.miniSelectSound && els.selectSound) {
+            els.miniSelectSound.innerHTML = '';
+            for (const opt of Array.from(els.selectSound.options)) {
+              const clone = document.createElement('option');
+              clone.value = opt.value;
+              clone.textContent = opt.textContent;
+              els.miniSelectSound.appendChild(clone);
+            }
+            els.miniSelectSound.value = currentSound;
           }
 
           // 1b. Apply pin-mini-on-top dim state based on persisted miniMode.

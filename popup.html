@@ -315,7 +315,7 @@
       </button>
     </div>
 
-    <div class="popup-body" id="popup-body" data-i18n="popup.sit.body">Stand up for 8 minutes.</div>
+    <div class="popup-body" id="popup-body">Stand up and move.</div>
 
     <div class="popup-actions">
       <div class="popup-actions-left">
@@ -479,14 +479,19 @@
         dismissSoon(200);
       });
 
-      els.close.addEventListener('click', () => {
+      async function dismissAndClose() {
+        try {
+          await window.api.dismissTransition(popupTransitionId);
+        } catch (_) {}
         try { window.api.closePopup(); } catch (_) {}
-      });
+      }
+
+      els.close.addEventListener('click', dismissAndClose);
 
       // ESC dismisses (timer keeps running).
       document.addEventListener('keydown', (ev) => {
         if (ev.key === 'Escape') {
-          try { window.api.closePopup(); } catch (_) {}
+          dismissAndClose();
         }
       });
 

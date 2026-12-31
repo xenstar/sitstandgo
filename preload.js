@@ -75,9 +75,11 @@ contextBridge.exposeInMainWorld('api', {
   snooze: (seconds, transitionId) => ipcRenderer.invoke('timer:snooze', seconds, transitionId),
 
   /**
-   * Tell main to dismiss any in-flight OS transition toast.
+   * Dismiss the currently presented reminder without answering it. Main
+   * keeps the transition pending and schedules the next follow-up.
+   * @param {number} transitionId
    */
-  dismissTransition: () => ipcRenderer.invoke('timer:dismissTransition'),
+  dismissTransition: (transitionId) => ipcRenderer.invoke('timer:dismissTransition', transitionId),
 
   /** Play the system notification/beep sound if audio chimes are enabled. */
   playSystemSound: () => ipcRenderer.invoke('system:playSound'),
@@ -94,6 +96,9 @@ contextBridge.exposeInMainWorld('api', {
 
   /** Return the running app's version string (from package.json). */
   getAppVersion: () => ipcRenderer.invoke('app:getVersion'),
+
+  /** Return platform feature availability for this build. */
+  getAppCapabilities: () => ipcRenderer.invoke('app:getCapabilities'),
 
   /**
    * Open an external http(s) URL in the user's default browser via the
@@ -142,6 +147,15 @@ contextBridge.exposeInMainWorld('api', {
     * @returns {Promise<{ok: boolean}>}
     */
   minimize: () => ipcRenderer.invoke('window:minimize'),
+
+   /**
+    * Circle-mode drag-to-move. startWindowDrag captures the system cursor and
+    * window position in the main process; moveWindowDrag repositions the
+    * window from the current cursor; endWindowDrag clears the drag state.
+    */
+  startWindowDrag: () => ipcRenderer.invoke('window:dragStart'),
+  moveWindowDrag: () => ipcRenderer.invoke('window:dragMove'),
+  endWindowDrag: () => ipcRenderer.invoke('window:dragEnd'),
 
   // -- Floating popup -------------------------------------------------------
 

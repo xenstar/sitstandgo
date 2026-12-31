@@ -4,108 +4,124 @@
     "code": "ja",
     "version": "1"
   },
-
   "app": {
     "name": "SitStandGo",
     "brand": "SitStandGo"
   },
-
   "phase": {
     "sit": "座る",
     "stand": "立つ",
     "move": "動く"
   },
-
   "status": {
     "paused": "一時停止中",
-    "running": "実行中"
+    "running": "実行中",
+    "actionNeeded": "対応が必要",
+    "actionNow": "今"
   },
-
   "controls": {
     "play": "開始",
     "pause": "一時停止",
     "reset": "リセット",
     "skip": "スキップ"
   },
-
   "cycles": {
     "todayLabel": "今日のサイクル:"
   },
-
   "titleBar": {
     "miniMode": "ミニモード",
     "settings": "設定",
     "hideToTray": "トレイに隠す",
     "close": "閉じる"
   },
-
   "settings": {
     "title": "設定",
-
+    "schedule": {
+      "label": "タイマー設定",
+      "desc": "座る・立つ・動く時間を分単位で設定します",
+      "sit": "座る",
+      "stand": "立つ",
+      "move": "動く",
+      "apply": "適用",
+      "reset": "リセット",
+      "saved": "設定を保存しました",
+      "validation": "1～240の整数分を入力してください",
+      "error": "設定を保存できませんでした"
+    },
     "theme": {
       "label": "テーマ",
       "desc": "ダークまたはライトの外観",
       "dark": "ダーク",
       "light": "ライト"
     },
-
     "audioChimes": {
       "label": "通知音",
-      "desc": "フェーズ変更時に音を再生します"
+      "desc": "フェーズが変わるときにチャイムを鳴らします。オフにすると通知は無音になります。"
     },
-
     "sound": {
       "label": "サウンド",
       "desc": "各フェーズ切り替え時に再生する通知音を選びます"
     },
-
     "testSound": {
       "label": "サウンドをテスト",
       "desc": "通知音とシステムビープをプレビューします",
       "button": "テスト"
     },
-
     "floatingPopup": {
       "label": "フローティングポップアップウィンドウ",
       "desc": "フェーズ変更時に、クリック可能なポップアップを画面に表示します（SitStandGo がトレイにある場合も動作します）"
     },
-
     "miniMode": {
       "label": "ミニモード",
       "desc": "コンパクトなデスクトップウィジェット — リング、時間、開始/リセット"
     },
-
+    "miniShape": {
+      "label": "ミニウィジェットの形",
+      "desc": "ボックスはコントロールを常に表示し、サークルはホバー時に表示します",
+      "box": "ボックス",
+      "circle": "サークル"
+    },
     "pinMini": {
       "label": "ミニタイマーを最前面に固定",
       "desc": "ミニタイマーを他のアプリの上に表示し続けます"
     },
-
     "opacity": {
       "label": "ウィンドウの不透明度",
       "desc": "ミニモードでの半透明度（50–100%）"
     },
-
     "autoStart": {
       "label": "タイマーを自動開始",
       "desc": "起動時にカウントを開始します"
     },
-
     "launchOnBoot": {
       "label": "起動時に開く",
       "desc": "システムと一緒に起動します"
     },
-
     "debugMode": {
       "label": "デバッグモード",
       "desc": "20秒 / 8秒 / 2秒のフェーズ"
     },
-
     "language": {
       "label": "言語",
       "desc": "インターフェースの言語（デフォルトではシステムに従います）"
+    },
+    "repeat": {
+      "enabledLabel": "未応答のリマインダーを繰り返す",
+      "enabledDesc": "確認・スヌーズ・スキップするまで通知を続ける",
+      "intervalsLabel": "再通知の間隔",
+      "intervalsDesc": "再度通知するまでの待ち時間（分、1～60）",
+      "sit": "座った後",
+      "stand": "立った後",
+      "move": "動いた後",
+      "validation": "1～60 の整数分を入力してください",
+      "saved": "再通知の間隔を保存しました",
+      "error": "再通知の間隔を保存できませんでした"
+    },
+    "popupNotifications": {
+      "label": "ポップアップ通知",
+      "desc": "フェーズが終わるときにポップアップで通知します。オフにするとミニウィジェットとトレイのみで通知します。"
     }
   },
-
   "support": {
     "sectionTitle": "サポート",
     "label": "SitStandGo をサポート",
@@ -113,7 +129,6 @@
     "button": "コーヒーをおごる",
     "footerLink": "サポート"
   },
-
   "about": {
     "sectionTitle": "SitStandGo について",
     "version": "バージョン",
@@ -128,29 +143,33 @@
     },
     "githubLink": "GitHub で見る →"
   },
-
   "footer": {
     "quit": "終了"
   },
-
   "popup": {
     "sit": {
       "title": "立つ時間です",
-      "body": "8分間立ちましょう。",
+      "body": "{{minutes}}分間立ちましょう。",
       "confirm": "立っています",
-      "snooze": "5分スヌーズ"
+      "snooze": "5分スヌーズ",
+      "followUpTitle": "ねえ、立っていますか？",
+      "followUpBody": "準備ができたら{{minutes}}分間立ちましょう。"
     },
     "stand": {
       "title": "動く時間です",
-      "body": "2分間ストレッチするか歩きましょう。",
+      "body": "{{minutes}}分間ストレッチするか歩きましょう。",
       "confirm": "動いています",
-      "snooze": "1分スヌーズ"
+      "snooze": "1分スヌーズ",
+      "followUpTitle": "ねえ、動いていますか？",
+      "followUpBody": "準備ができたら{{minutes}}分間ストレッチや散歩をしましょう。"
     },
     "move": {
       "title": "座る時間です",
       "body": "今は座っていますよね？",
       "confirm": "はい、座っています",
-      "snooze": "5分スヌーズ"
+      "snooze": "5分スヌーズ",
+      "followUpTitle": "ねえ、座っていますか？",
+      "followUpBody": "座って少し休みましょう。"
     },
     "snoozed": "スヌーズしました",
     "confirmed": "確認しました",
@@ -158,7 +177,6 @@
     "dismiss": "閉じる",
     "snoozeShort": "5分スヌーズ"
   },
-
   "tray": {
     "open": "開く",
     "play": "開始",
@@ -166,14 +184,14 @@
     "skipPhase": "フェーズをスキップ",
     "resetPhase": "フェーズをリセット",
     "quit": "終了",
-    "tooltip": "SitStandGo - {{phase}}（{{status}}）"
+    "tooltip": "SitStandGo - {{phase}}（{{status}}）",
+    "tooltipPending": "SitStandGo - {{prompt}}（{{status}}）"
   },
-
   "updater": {
     "available": {
       "title": "アップデートがあります",
       "message": "SitStandGo v{{version}} が利用可能です。",
-      "detail": "今すぐアップデートしますか？SitStandGo はアップデートをダウンロードし、インストールのために自動的に再起動します。後でを選ぶと、手動で確認するか別のバージョンがリリースされるまで、このバージョンをスキップします。",
+      "detail": "今すぐアップデートしますか？SitStandGo はアップデートをダウンロードし、インストールのために自動的に再起動します。「後で」を選ぶと、手動で確認するか別のバージョンがリリースされるまで、このバージョンをスキップします。",
       "nowButton": "今すぐアップデート",
       "laterButton": "後で"
     },
@@ -218,14 +236,15 @@
       "downloading": "アップデートをダウンロード中… {{percent}}%"
     }
   },
-
   "mini": {
     "expand": "メインウィンドウを開く",
     "reset": "タイマーをリセット",
     "minimize": "最小化",
-    "close": "SitStandGo を閉じる"
+    "close": "SitStandGo を閉じる",
+    "settings": "サウンドとポップアップ",
+    "sound": "サウンド",
+    "popups": "通知"
   },
-
   "language": {
     "systemDefault": "システムに従う",
     "names": {

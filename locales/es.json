@@ -4,108 +4,124 @@
     "code": "es",
     "version": "1"
   },
-
   "app": {
     "name": "SitStandGo",
     "brand": "SitStandGo"
   },
-
   "phase": {
     "sit": "Sentado",
     "stand": "De pie",
     "move": "Movimiento"
   },
-
   "status": {
     "paused": "En pausa",
-    "running": "En ejecución"
+    "running": "En ejecución",
+    "actionNeeded": "Acción necesaria",
+    "actionNow": "Ahora"
   },
-
   "controls": {
     "play": "Iniciar",
     "pause": "Pausar",
     "reset": "Restablecer",
-    "skip": "Saltar"
+    "skip": "Omitir"
   },
-
   "cycles": {
     "todayLabel": "Ciclos de hoy:"
   },
-
   "titleBar": {
     "miniMode": "Modo mini",
     "settings": "Configuración",
     "hideToTray": "Ocultar en la bandeja",
     "close": "Cerrar"
   },
-
   "settings": {
     "title": "Configuración",
-
+    "schedule": {
+      "label": "Horario del temporizador",
+      "desc": "Elige la duración de sentarse, estar de pie y moverse en minutos",
+      "sit": "Sentarse",
+      "stand": "Estar de pie",
+      "move": "Moverse",
+      "apply": "Aplicar",
+      "reset": "Restablecer",
+      "saved": "Horario guardado",
+      "validation": "Usa minutos enteros del 1 al 240",
+      "error": "No se pudo guardar el horario"
+    },
     "theme": {
       "label": "Tema",
       "desc": "Apariencia oscura o clara",
       "dark": "Oscuro",
       "light": "Claro"
     },
-
     "audioChimes": {
-      "label": "Avisos sonoros",
-      "desc": "Reproducir sonido al cambiar de fase"
+      "label": "Sonido de notificación",
+      "desc": "Reproduce un tono al cambiar de fase. Desactívalo para avisos silenciosos."
     },
-
     "sound": {
       "label": "Sonido",
-      "desc": "Elige el aviso que se reproduce en cada cambio de fase"
+      "desc": "Elige el sonido que se reproduce en cada cambio de fase"
     },
-
     "testSound": {
       "label": "Probar sonido",
       "desc": "Previsualiza el aviso y el pitido del sistema",
       "button": "Probar"
     },
-
     "floatingPopup": {
       "label": "Ventana emergente flotante",
       "desc": "Muestra una ventana emergente clicable en pantalla al cambiar de fase (funciona incluso cuando SitStandGo está en la bandeja)"
     },
-
     "miniMode": {
       "label": "Modo mini",
       "desc": "Widget de escritorio compacto: anillo, tiempo e iniciar/restablecer"
     },
-
+    "miniShape": {
+      "label": "Forma del widget mini",
+      "desc": "El recuadro mantiene los controles visibles; el círculo los muestra al pasar el cursor",
+      "box": "Recuadro",
+      "circle": "Círculo"
+    },
     "pinMini": {
-      "label": "Fijar temporizador mini encima",
+      "label": "Fijar el temporizador mini arriba",
       "desc": "Mantén el temporizador mini visible sobre otras aplicaciones"
     },
-
     "opacity": {
       "label": "Opacidad de la ventana",
       "desc": "Translucidez en modo mini (50–100%)"
     },
-
     "autoStart": {
       "label": "Iniciar temporizador automáticamente",
       "desc": "Empezar a contar al abrir"
     },
-
     "launchOnBoot": {
       "label": "Abrir al iniciar",
       "desc": "Iniciar con el sistema"
     },
-
     "debugMode": {
       "label": "Modo de depuración",
       "desc": "Fases de 20 s / 8 s / 2 s"
     },
-
     "language": {
       "label": "Idioma",
       "desc": "Idioma de la interfaz (por defecto sigue el sistema)"
+    },
+    "repeat": {
+      "enabledLabel": "Repetir recordatorios sin respuesta",
+      "enabledDesc": "Seguir recordando hasta que confirmes, pospongas u omitas",
+      "intervalsLabel": "Intervalo de repetición",
+      "intervalsDesc": "Minutos de espera antes de volver a recordar (1–60)",
+      "sit": "Después de estar sentado",
+      "stand": "Después de estar de pie",
+      "move": "Después de moverte",
+      "validation": "Usa minutos enteros de 1 a 60",
+      "saved": "Intervalo guardado",
+      "error": "No se pudo guardar el intervalo"
+    },
+    "popupNotifications": {
+      "label": "Notificaciones emergentes",
+      "desc": "Muestra recordatorios emergentes cuando termina una fase. Desactívalo para usar solo el widget mini y la bandeja."
     }
   },
-
   "support": {
     "sectionTitle": "Soporte",
     "label": "Apoya SitStandGo",
@@ -113,7 +129,6 @@
     "button": "Invítame un café",
     "footerLink": "Soporte"
   },
-
   "about": {
     "sectionTitle": "Acerca de SitStandGo",
     "version": "Versión",
@@ -124,51 +139,54 @@
     "checkButton": "Comprobar",
     "madeFor": {
       "label": "Hecho para",
-      "value": "Hábitos saludables en escritorios de pie"
+        "value": "Hábitos saludables para trabajar de pie"
     },
     "githubLink": "Ver en GitHub →"
   },
-
   "footer": {
     "quit": "Salir"
   },
-
   "popup": {
     "sit": {
       "title": "Hora de ponerse de pie",
-      "body": "Ponte de pie durante 8 minutos.",
+      "body": "Ponte de pie durante {{minutes}} min.",
       "confirm": "Estoy de pie",
-      "snooze": "Posponer 5 min"
+      "snooze": "Posponer 5 min",
+      "followUpTitle": "Oye, ¿estás de pie?",
+      "followUpBody": "Ponte de pie durante {{minutes}} min cuando puedas."
     },
     "stand": {
       "title": "Hora de moverse",
-      "body": "Estira o camina durante 2 minutos.",
+      "body": "Estira o camina durante {{minutes}} min.",
       "confirm": "Me estoy moviendo",
-      "snooze": "Posponer 1 min"
+      "snooze": "Posponer 1 min",
+      "followUpTitle": "Oye, ¿te estás moviendo?",
+      "followUpBody": "Estírate o camina durante {{minutes}} min cuando puedas."
     },
     "move": {
       "title": "Hora de sentarse",
-      "body": "Estoy sentado, ¿verdad?",
+      "body": "¿Ya estás sentado?",
       "confirm": "Sí, sentado",
-      "snooze": "Posponer 5 min"
+      "snooze": "Posponer 5 min",
+      "followUpTitle": "Oye, ¿estás sentado?",
+      "followUpBody": "Siéntate y descansa un momento."
     },
     "snoozed": "Pospuesto",
     "confirmed": "Confirmado",
-    "skip": "Saltar",
+    "skip": "Omitir",
     "dismiss": "Descartar",
     "snoozeShort": "Posponer 5 m"
   },
-
   "tray": {
     "open": "Abrir",
     "play": "Iniciar",
     "pause": "Pausar",
-    "skipPhase": "Saltar fase",
+    "skipPhase": "Omitir fase",
     "resetPhase": "Restablecer fase",
     "quit": "Salir",
-    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+    "tooltip": "SitStandGo - {{phase}} ({{status}})",
+    "tooltipPending": "SitStandGo - {{prompt}} ({{status}})"
   },
-
   "updater": {
     "available": {
       "title": "Actualización disponible",
@@ -218,14 +236,15 @@
       "downloading": "Descargando actualización… {{percent}}%"
     }
   },
-
   "mini": {
     "expand": "Abrir ventana principal",
     "reset": "Restablecer temporizador",
     "minimize": "Minimizar",
-    "close": "Cerrar SitStandGo"
+    "close": "Cerrar SitStandGo",
+      "settings": "Sonido y avisos",
+    "sound": "Sonido",
+    "popups": "Avisos"
   },
-
   "language": {
     "systemDefault": "Seguir el sistema",
     "names": {

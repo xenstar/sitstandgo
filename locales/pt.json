@@ -4,116 +4,131 @@
     "code": "pt",
     "version": "1"
   },
-
   "app": {
     "name": "SitStandGo",
     "brand": "SitStandGo"
   },
-
   "phase": {
     "sit": "Sentado",
     "stand": "Em pé",
     "move": "Movimento"
   },
-
   "status": {
     "paused": "Pausado",
-    "running": "Em execução"
+    "running": "Em execução",
+    "actionNeeded": "Ação necessária",
+    "actionNow": "Agora"
   },
-
   "controls": {
     "play": "Iniciar",
     "pause": "Pausar",
     "reset": "Redefinir",
     "skip": "Pular"
   },
-
   "cycles": {
     "todayLabel": "Ciclos hoje:"
   },
-
   "titleBar": {
     "miniMode": "Modo mini",
     "settings": "Configurações",
     "hideToTray": "Ocultar na bandeja",
     "close": "Fechar"
   },
-
   "settings": {
     "title": "Configurações",
-
+    "schedule": {
+      "label": "Programação do temporizador",
+      "desc": "Escolha a duração de sentar, ficar em pé e se mover em minutos",
+      "sit": "Sentar",
+      "stand": "Ficar em pé",
+      "move": "Mover-se",
+      "apply": "Aplicar",
+      "reset": "Redefinir",
+      "saved": "Programação salva",
+      "validation": "Use minutos inteiros de 1 a 240",
+      "error": "Não foi possível salvar a programação"
+    },
     "theme": {
       "label": "Tema",
       "desc": "Aparência escura ou clara",
       "dark": "Escuro",
       "light": "Claro"
     },
-
     "audioChimes": {
-      "label": "Alertas sonoros",
-      "desc": "Reproduzir som ao mudar de fase"
+      "label": "Som de notificação",
+        "desc": "Toca um som ao mudar de fase. Desative para avisos silenciosos."
     },
-
     "sound": {
       "label": "Som",
       "desc": "Escolha o alerta reproduzido em cada transição de fase"
     },
-
     "testSound": {
       "label": "Testar som",
       "desc": "Pré-visualize o alerta e o bipe do sistema",
       "button": "Testar"
     },
-
     "floatingPopup": {
       "label": "Janela pop-up flutuante",
       "desc": "Mostra um pop-up clicável na tela nas mudanças de fase (funciona mesmo quando o SitStandGo está na bandeja)"
     },
-
     "miniMode": {
       "label": "Modo mini",
       "desc": "Widget compacto de desktop — anel, tempo e iniciar/redefinir"
     },
-
+    "miniShape": {
+      "label": "Formato do widget mini",
+      "desc": "A caixa mantém os controles visíveis; o círculo os mostra ao passar o mouse",
+      "box": "Caixa",
+      "circle": "Círculo"
+    },
     "pinMini": {
-      "label": "Fixar temporizador mini no topo",
+      "label": "Fixar o temporizador mini no topo",
       "desc": "Mantenha o temporizador mini visível acima de outros apps"
     },
-
     "opacity": {
       "label": "Opacidade da janela",
       "desc": "Translucidez no modo mini (50–100%)"
     },
-
     "autoStart": {
       "label": "Iniciar temporizador automaticamente",
       "desc": "Começar a contar ao abrir"
     },
-
     "launchOnBoot": {
       "label": "Abrir ao iniciar",
       "desc": "Iniciar com o sistema"
     },
-
     "debugMode": {
       "label": "Modo de depuração",
       "desc": "Fases de 20 s / 8 s / 2 s"
     },
-
     "language": {
       "label": "Idioma",
       "desc": "Idioma da interface (por padrão segue o sistema)"
+    },
+    "repeat": {
+      "enabledLabel": "Repetir lembretes sem resposta",
+      "enabledDesc": "Continuar lembrando até confirmar, adiar ou ignorar",
+      "intervalsLabel": "Intervalo de repetição",
+      "intervalsDesc": "Minutos de espera antes de lembrar novamente (1–60)",
+      "sit": "Depois de sentar",
+      "stand": "Depois de ficar em pé",
+      "move": "Depois de se mover",
+      "validation": "Use minutos inteiros de 1 a 60",
+      "saved": "Intervalo salvo",
+      "error": "Não foi possível salvar o intervalo"
+    },
+    "popupNotifications": {
+      "label": "Notificações pop-up",
+      "desc": "Mostra lembretes pop-up quando uma fase termina. Desative para usar apenas o widget mini e a bandeja."
     }
   },
-
   "support": {
     "sectionTitle": "Suporte",
     "label": "Apoie o SitStandGo",
     "desc": "Ajude a manter o app gratuito e sem anúncios",
-    "button": "Pague-me um café",
+    "button": "Me pague um café",
     "footerLink": "Suporte"
   },
-
   "about": {
     "sectionTitle": "Sobre o SitStandGo",
     "version": "Versão",
@@ -124,33 +139,37 @@
     "checkButton": "Verificar",
     "madeFor": {
       "label": "Feito para",
-      "value": "Hábitos saudáveis em mesas de trabalho em pé"
+        "value": "Hábitos saudáveis para trabalhar em pé"
     },
     "githubLink": "Ver no GitHub →"
   },
-
   "footer": {
     "quit": "Sair"
   },
-
   "popup": {
     "sit": {
       "title": "Hora de ficar em pé",
-      "body": "Fique em pé por 8 minutos.",
+      "body": "Fique em pé por {{minutes}} min.",
       "confirm": "Estou em pé",
-      "snooze": "Adiar 5 min"
+      "snooze": "Adiar 5 min",
+      "followUpTitle": "Ei, você está em pé?",
+      "followUpBody": "Fique em pé por {{minutes}} min quando puder."
     },
     "stand": {
       "title": "Hora de se mexer",
-      "body": "Alongue-se ou caminhe por 2 minutos.",
-      "confirm": "Estou me mexendo",
-      "snooze": "Adiar 1 min"
+      "body": "Alongue-se ou caminhe por {{minutes}} min.",
+      "confirm": "Estou em movimento",
+      "snooze": "Adiar 1 min",
+      "followUpTitle": "Ei, você está se movendo?",
+      "followUpBody": "Alongue-se ou caminhe por {{minutes}} min quando puder."
     },
     "move": {
       "title": "Hora de sentar",
-      "body": "Estou sentado, certo?",
+      "body": "Você já está sentado?",
       "confirm": "Sim, sentado",
-      "snooze": "Adiar 5 min"
+      "snooze": "Adiar 5 min",
+      "followUpTitle": "Ei, você está sentado?",
+      "followUpBody": "Sente-se e descanse um pouco."
     },
     "snoozed": "Adiado",
     "confirmed": "Confirmado",
@@ -158,7 +177,6 @@
     "dismiss": "Dispensar",
     "snoozeShort": "Adiar 5 m"
   },
-
   "tray": {
     "open": "Abrir",
     "play": "Iniciar",
@@ -166,9 +184,9 @@
     "skipPhase": "Pular fase",
     "resetPhase": "Redefinir fase",
     "quit": "Sair",
-    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+    "tooltip": "SitStandGo - {{phase}} ({{status}})",
+    "tooltipPending": "SitStandGo - {{prompt}} ({{status}})"
   },
-
   "updater": {
     "available": {
       "title": "Atualização disponível",
@@ -207,25 +225,26 @@
       "checking": "Verificando GitHub Releases…",
       "checkButton": "Verificar",
       "checkingButton": "Verificando…",
-      "checkingDev": "Verificações de atualização funcionam em builds instaladas.",
+      "checkingDev": "As verificações de atualização funcionam nas versões instaladas.",
       "alreadyChecking": "Uma verificação de atualização já está em andamento.",
       "checkFailed": "Não foi possível verificar atualizações.",
       "checkComplete": "Verificação concluída.",
       "downloaded": "v{{version}} foi baixada e está pronta.",
       "skipped": "v{{version}} pulada por enquanto.",
-      "installedAutoUpdates": "Builds instaladas podem atualizar automaticamente.",
+      "installedAutoUpdates": "Versões instaladas podem ser atualizadas automaticamente.",
       "unavailable": "Status de atualização indisponível.",
       "downloading": "Baixando atualização… {{percent}}%"
     }
   },
-
   "mini": {
     "expand": "Abrir janela principal",
     "reset": "Redefinir temporizador",
     "minimize": "Minimizar",
-    "close": "Fechar SitStandGo"
+    "close": "Fechar SitStandGo",
+    "settings": "Som e pop-ups",
+    "sound": "Som",
+    "popups": "Pop-ups"
   },
-
   "language": {
     "systemDefault": "Seguir o sistema",
     "names": {

@@ -5,108 +5,124 @@
     "version": "1",
     "notes": "Canonical baseline. All other locales mirror this structure. Add new keys here first."
   },
-
   "app": {
     "name": "SitStandGo",
     "brand": "SitStandGo"
   },
-
   "phase": {
     "sit": "Sit",
     "stand": "Stand",
     "move": "Move"
   },
-
   "status": {
     "paused": "Paused",
-    "running": "Running"
+    "running": "Running",
+    "actionNeeded": "Action needed",
+    "actionNow": "Now"
   },
-
   "controls": {
     "play": "Play",
     "pause": "Pause",
     "reset": "Reset",
     "skip": "Skip"
   },
-
   "cycles": {
     "todayLabel": "Cycles today:"
   },
-
   "titleBar": {
     "miniMode": "Mini mode",
     "settings": "Settings",
     "hideToTray": "Hide to tray",
     "close": "Close"
   },
-
   "settings": {
     "title": "Settings",
-
+    "schedule": {
+      "label": "Timer schedule",
+      "desc": "Choose sit, stand, and move durations in minutes",
+      "sit": "Sit",
+      "stand": "Stand",
+      "move": "Move",
+      "apply": "Apply",
+      "reset": "Reset",
+      "saved": "Schedule saved",
+      "validation": "Use whole minutes from 1 to 240",
+      "error": "Could not save schedule"
+    },
+    "repeat": {
+      "enabledLabel": "Repeat unanswered reminders",
+      "enabledDesc": "Keep reminding until you confirm, snooze, or skip",
+      "intervalsLabel": "Follow-up timing",
+      "intervalsDesc": "Minutes to wait before reminding again (1–60)",
+      "sit": "After sitting",
+      "stand": "After standing",
+      "move": "After moving",
+      "validation": "Use whole minutes from 1 to 60",
+      "saved": "Follow-up timing saved",
+      "error": "Could not save follow-up timing"
+    },
     "theme": {
       "label": "Theme",
       "desc": "Dark or light appearance",
       "dark": "Dark",
       "light": "Light"
     },
-
     "audioChimes": {
-      "label": "Audio chimes",
-      "desc": "Play sound on phase change"
+      "label": "Notification sound",
+      "desc": "Play a chime when a phase changes. Turn off for silent pop-ups."
     },
-
     "sound": {
       "label": "Sound",
       "desc": "Pick the chime played on each phase transition"
     },
-
     "testSound": {
       "label": "Test sound",
       "desc": "Preview the chime and system beep",
       "button": "Test"
     },
-
     "floatingPopup": {
       "label": "Floating popup window",
       "desc": "Show a clickable popup on screen at phase changes (works even when SitStandGo is in tray)"
     },
-
     "miniMode": {
       "label": "Mini mode",
       "desc": "Compact desktop widget — ring, time, and play/reset"
     },
-
+    "miniShape": {
+      "label": "Mini widget shape",
+      "desc": "Box keeps the controls visible; Circle reveals them on hover",
+      "box": "Box",
+      "circle": "Circle"
+    },
     "pinMini": {
       "label": "Pin mini timer on top",
       "desc": "Keep the mini timer visible above other apps"
     },
-
     "opacity": {
       "label": "Window opacity",
       "desc": "Translucency in mini mode (50–100%)"
     },
-
     "autoStart": {
       "label": "Auto-start timer",
       "desc": "Begin counting on launch"
     },
-
     "launchOnBoot": {
       "label": "Launch on boot",
       "desc": "Start with the system"
     },
-
     "debugMode": {
       "label": "Debug mode",
       "desc": "20s / 8s / 2s phases"
     },
-
     "language": {
       "label": "Language",
       "desc": "Interface language (default follows your system)"
+    },
+    "popupNotifications": {
+      "label": "Popup notifications",
+      "desc": "Show popup reminders when a phase ends. Turn off to rely on the mini widget and tray."
     }
   },
-
   "support": {
     "sectionTitle": "Support",
     "label": "Support SitStandGo",
@@ -114,7 +130,6 @@
     "button": "Buy me a coffee",
     "footerLink": "Support"
   },
-
   "about": {
     "sectionTitle": "About SitStandGo",
     "version": "Version",
@@ -129,27 +144,31 @@
     },
     "githubLink": "View on GitHub →"
   },
-
   "footer": {
     "quit": "Quit"
   },
-
   "popup": {
     "sit": {
       "title": "Time to stand",
-      "body": "Stand up for 8 minutes.",
+      "body": "Stand up for {{minutes}} min.",
+      "followUpTitle": "Hey, are you standing?",
+      "followUpBody": "Stand up for {{minutes}} min when you're ready.",
       "confirm": "I'm standing",
       "snooze": "Snooze 5 min"
     },
     "stand": {
       "title": "Time to move",
-      "body": "Stretch or walk for 2 minutes.",
+      "body": "Stretch or walk for {{minutes}} min.",
+      "followUpTitle": "Hey, are you moving?",
+      "followUpBody": "Stretch or walk for {{minutes}} min when you're ready.",
       "confirm": "I'm moving",
       "snooze": "Snooze 1 min"
     },
     "move": {
       "title": "Time to sit",
-      "body": "I am sitting right?",
+      "body": "Are you sitting down?",
+      "followUpTitle": "Hey, are you sitting?",
+      "followUpBody": "Take a seat and rest for a moment.",
       "confirm": "Yes, sitting",
       "snooze": "Snooze 5 min"
     },
@@ -159,7 +178,6 @@
     "dismiss": "Dismiss",
     "snoozeShort": "Snooze 5m"
   },
-
   "tray": {
     "open": "Open",
     "play": "Play",
@@ -167,9 +185,9 @@
     "skipPhase": "Skip Phase",
     "resetPhase": "Reset Phase",
     "quit": "Quit",
-    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+    "tooltip": "SitStandGo - {{phase}} ({{status}})",
+    "tooltipPending": "SitStandGo - {{prompt}} ({{status}})"
   },
-
   "updater": {
     "available": {
       "title": "Update available",
@@ -219,14 +237,15 @@
       "downloading": "Downloading update… {{percent}}%"
     }
   },
-
   "mini": {
     "expand": "Open main window",
     "reset": "Reset timer",
     "minimize": "Minimize",
-    "close": "Close SitStandGo"
+    "close": "Close SitStandGo",
+    "settings": "Sound & pop-ups",
+    "sound": "Sound",
+    "popups": "Pop-ups"
   },
-
   "language": {
     "systemDefault": "Follow system",
     "names": {

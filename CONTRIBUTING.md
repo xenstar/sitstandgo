@@ -1,6 +1,6 @@
-# Contributing to StandFit
+# Contributing to SitStandGo
 
-Thanks for your interest in StandFit! This is a small, fully-local desktop app and contributions are welcome.
+Thanks for your interest in SitStandGo! This is a small, local-first desktop app and contributions are welcome.
 
 > Looking for the architecture? Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). For the developer workflow, see [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). For how to test, see [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -9,9 +9,10 @@ Thanks for your interest in StandFit! This is a small, fully-local desktop app a
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feat/your-feature-name`
 3. Make your changes.
-4. Run `npm run dist:portable` to verify the build still produces a working `.exe`.
-5. Run the manual regression suite in [`docs/TESTING.md`](docs/TESTING.md) §"The 10-minute regression suite".
-6. Open a pull request with a clear description of what changed and why.
+4. Run `npm test`.
+5. Run `npm run dist:portable` when the change affects packaging or main-process behavior.
+6. Run the manual regression suite in [`docs/TESTING.md`](docs/TESTING.md).
+7. Open a pull request with a clear description of what changed and why.
 
 ## Project conventions
 
@@ -63,7 +64,7 @@ Cycle counter logic is independent of phase count.
 
 Open a GitHub issue with:
 
-- StandFit version (visible in the top bar as `vX.Y.Z`)
+- SitStandGo version (visible in the top bar as `vX.Y.Z`)
 - Windows version
 - Steps to reproduce (which settings were on, what phase, what time)
 - Expected vs actual behavior
@@ -87,8 +88,10 @@ Be kind. Disagree on ideas, not people. Assume good faith.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](../LICENSE).
+By contributing, you agree that your contributions may be distributed as part
+of SitStandGo under the [PolyForm Noncommercial License 1.0.0](LICENSE), and
+that you have the right to grant those permissions.
 
 ---
 
-<!-- StandFit · v0.2.8 -->
+<!-- SitStandGo · v0.4.8 -->

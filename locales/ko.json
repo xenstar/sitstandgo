@@ -4,108 +4,124 @@
     "code": "ko",
     "version": "1"
   },
-
   "app": {
     "name": "SitStandGo",
     "brand": "SitStandGo"
   },
-
   "phase": {
     "sit": "앉기",
     "stand": "서 있기",
     "move": "움직이기"
   },
-
   "status": {
     "paused": "일시 중지됨",
-    "running": "실행 중"
+    "running": "실행 중",
+    "actionNeeded": "조치 필요",
+    "actionNow": "지금"
   },
-
   "controls": {
     "play": "시작",
     "pause": "일시 중지",
     "reset": "초기화",
     "skip": "건너뛰기"
   },
-
   "cycles": {
     "todayLabel": "오늘의 사이클:"
   },
-
   "titleBar": {
     "miniMode": "미니 모드",
     "settings": "설정",
     "hideToTray": "트레이로 숨기기",
     "close": "닫기"
   },
-
   "settings": {
     "title": "설정",
-
+    "schedule": {
+      "label": "타이머 일정",
+      "desc": "앉기, 서기, 움직이기 시간을 분 단위로 설정해요",
+      "sit": "앉기",
+      "stand": "서기",
+      "move": "움직이기",
+      "apply": "적용",
+      "reset": "초기화",
+      "saved": "일정이 저장되었어요",
+      "validation": "1~240 사이의 정수 분을 입력하세요",
+      "error": "일정을 저장하지 못했어요"
+    },
     "theme": {
       "label": "테마",
       "desc": "어두운 또는 밝은 화면",
       "dark": "어둡게",
       "light": "밝게"
     },
-
     "audioChimes": {
-      "label": "알림음",
-      "desc": "단계가 바뀔 때 소리를 재생해요"
+      "label": "알림 소리",
+      "desc": "단계가 바뀔 때 알림음이 울려요. 끄면 알림이 소리 없이 표시돼요."
     },
-
     "sound": {
       "label": "소리",
       "desc": "각 단계 전환 때 재생할 알림음을 선택해요"
     },
-
     "testSound": {
       "label": "소리 테스트",
       "desc": "알림음과 시스템 비프음을 미리 들어봐요",
       "button": "테스트"
     },
-
     "floatingPopup": {
       "label": "플로팅 팝업 창",
-      "desc": "단계가 바뀔 때 화면에 클릭 가능한 팝업을 보여줘요(SitStandGo가 트레이에 있어도 작동해요)"
+      "desc": "단계가 바뀔 때 화면에 클릭 가능한 팝업을 보여줘요 (SitStandGo가 트레이에 있어도 작동해요)"
     },
-
     "miniMode": {
       "label": "미니 모드",
       "desc": "작은 데스크톱 위젯 — 링, 시간, 시작/초기화"
     },
-
+    "miniShape": {
+      "label": "미니 위젯 모양",
+      "desc": "박스는 컨트롤을 항상 표시하고 원은 마우스를 올리면 표시해요",
+      "box": "박스",
+      "circle": "원"
+    },
     "pinMini": {
       "label": "미니 타이머 항상 위에 고정",
       "desc": "미니 타이머를 다른 앱 위에 계속 보이게 해요"
     },
-
     "opacity": {
       "label": "창 불투명도",
       "desc": "미니 모드의 반투명도(50–100%)"
     },
-
     "autoStart": {
       "label": "타이머 자동 시작",
       "desc": "실행하면 바로 카운트를 시작해요"
     },
-
     "launchOnBoot": {
       "label": "부팅 시 실행",
       "desc": "시스템과 함께 시작해요"
     },
-
     "debugMode": {
       "label": "디버그 모드",
       "desc": "20초 / 8초 / 2초 단계"
     },
-
     "language": {
       "label": "언어",
       "desc": "인터페이스 언어(기본값은 시스템을 따라요)"
+    },
+    "repeat": {
+      "enabledLabel": "응답 없는 알림 반복",
+      "enabledDesc": "확인, 미루기 또는 건너뛰기 전까지 계속 알림",
+      "intervalsLabel": "반복 간격",
+      "intervalsDesc": "다시 알리기 전에 기다릴 분(1–60)",
+      "sit": "앉은 후",
+      "stand": "선 후",
+      "move": "움직인 후",
+      "validation": "1~60 사이의 정수 분을 입력하세요",
+        "saved": "반복 간격이 저장되었어요",
+        "error": "반복 간격을 저장하지 못했어요"
+    },
+    "popupNotifications": {
+      "label": "팝업 알림",
+      "desc": "단계가 끝나면 팝업으로 알려줘요. 끄면 미니 위젯과 트레이로만 알려줘요."
     }
   },
-
   "support": {
     "sectionTitle": "지원",
     "label": "SitStandGo 지원하기",
@@ -113,7 +129,6 @@
     "button": "커피 한 잔 후원하기",
     "footerLink": "지원"
   },
-
   "about": {
     "sectionTitle": "SitStandGo 정보",
     "version": "버전",
@@ -128,29 +143,33 @@
     },
     "githubLink": "GitHub에서 보기 →"
   },
-
   "footer": {
     "quit": "종료"
   },
-
   "popup": {
     "sit": {
       "title": "일어설 시간이에요",
-      "body": "8분 동안 서 있어요.",
+      "body": "{{minutes}}분 동안 서 있어요.",
       "confirm": "서 있어요",
-      "snooze": "5분 미루기"
+      "snooze": "5분 미루기",
+      "followUpTitle": "지금 서 있나요?",
+      "followUpBody": "준비되면 {{minutes}}분 동안 서 주세요."
     },
     "stand": {
       "title": "움직일 시간이에요",
-      "body": "2분 동안 스트레칭하거나 걸어보세요.",
+      "body": "{{minutes}}분 동안 스트레칭하거나 걸어보세요.",
       "confirm": "움직이고 있어요",
-      "snooze": "1분 미루기"
+      "snooze": "1분 미루기",
+      "followUpTitle": "지금 움직이고 있나요?",
+      "followUpBody": "준비되면 {{minutes}}분 동안 스트레칭하거나 걸어 주세요."
     },
     "move": {
       "title": "앉을 시간이에요",
       "body": "지금 앉아 있는 거 맞죠?",
       "confirm": "네, 앉아 있어요",
-      "snooze": "5분 미루기"
+      "snooze": "5분 미루기",
+      "followUpTitle": "지금 앉아 있나요?",
+      "followUpBody": "잠시 앉아서 쉬세요."
     },
     "snoozed": "미뤘어요",
     "confirmed": "확인됨",
@@ -158,7 +177,6 @@
     "dismiss": "닫기",
     "snoozeShort": "5분 미루기"
   },
-
   "tray": {
     "open": "열기",
     "play": "시작",
@@ -166,9 +184,9 @@
     "skipPhase": "단계 건너뛰기",
     "resetPhase": "단계 초기화",
     "quit": "종료",
-    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+    "tooltip": "SitStandGo - {{phase}} ({{status}})",
+    "tooltipPending": "SitStandGo - {{prompt}} ({{status}})"
   },
-
   "updater": {
     "available": {
       "title": "업데이트 사용 가능",
@@ -218,14 +236,15 @@
       "downloading": "업데이트 다운로드 중… {{percent}}%"
     }
   },
-
   "mini": {
     "expand": "메인 창 열기",
     "reset": "타이머 초기화",
     "minimize": "최소화",
-    "close": "SitStandGo 닫기"
+    "close": "SitStandGo 닫기",
+    "settings": "소리 및 팝업",
+    "sound": "소리",
+    "popups": "팝업"
   },
-
   "language": {
     "systemDefault": "시스템 설정 따르기",
     "names": {

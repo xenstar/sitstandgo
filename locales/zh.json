@@ -4,108 +4,124 @@
     "code": "zh",
     "version": "1"
   },
-
   "app": {
     "name": "SitStandGo",
     "brand": "SitStandGo"
   },
-
   "phase": {
     "sit": "久坐",
     "stand": "站立",
     "move": "活动"
   },
-
   "status": {
     "paused": "已暂停",
-    "running": "运行中"
+    "running": "运行中",
+    "actionNeeded": "需要操作",
+    "actionNow": "现在"
   },
-
   "controls": {
     "play": "开始",
     "pause": "暂停",
     "reset": "重置",
     "skip": "跳过"
   },
-
   "cycles": {
     "todayLabel": "今日循环："
   },
-
   "titleBar": {
     "miniMode": "迷你模式",
     "settings": "设置",
     "hideToTray": "隐藏到托盘",
     "close": "关闭"
   },
-
   "settings": {
     "title": "设置",
-
+    "schedule": {
+      "label": "计时计划",
+      "desc": "选择坐、站立和活动的时长（分钟）",
+      "sit": "坐",
+      "stand": "站立",
+      "move": "活动",
+      "apply": "应用",
+      "reset": "重置",
+      "saved": "计划已保存",
+        "validation": "请输入 1 到 240 之间的整数分钟",
+      "error": "无法保存计划"
+    },
     "theme": {
       "label": "主题",
       "desc": "深色或浅色外观",
       "dark": "深色",
       "light": "浅色"
     },
-
     "audioChimes": {
-      "label": "提示音",
-      "desc": "阶段切换时播放声音"
+      "label": "通知声音",
+      "desc": "阶段变化时播放提示音。关闭后弹窗将静音显示。"
     },
-
     "sound": {
       "label": "声音",
       "desc": "选择每次阶段切换时播放的提示音"
     },
-
     "testSound": {
       "label": "测试声音",
       "desc": "预览提示音和系统提示声",
       "button": "测试"
     },
-
     "floatingPopup": {
       "label": "悬浮弹窗",
       "desc": "阶段切换时在屏幕上显示可点击弹窗（即使 SitStandGo 在托盘中也可用）"
     },
-
     "miniMode": {
       "label": "迷你模式",
       "desc": "紧凑桌面小组件 — 圆环、时间和开始/重置"
     },
-
+    "miniShape": {
+      "label": "迷你组件形状",
+      "desc": "方框始终显示控制按钮；圆形在悬停时显示",
+      "box": "方框",
+      "circle": "圆形"
+    },
     "pinMini": {
       "label": "置顶迷你计时器",
       "desc": "让迷你计时器显示在其他应用上方"
     },
-
     "opacity": {
       "label": "窗口透明度",
       "desc": "迷你模式下的半透明度（50–100%）"
     },
-
     "autoStart": {
       "label": "自动开始计时",
       "desc": "启动时开始计时"
     },
-
     "launchOnBoot": {
       "label": "开机启动",
       "desc": "随系统启动"
     },
-
     "debugMode": {
       "label": "调试模式",
       "desc": "20 秒 / 8 秒 / 2 秒阶段"
     },
-
     "language": {
       "label": "语言",
       "desc": "界面语言（默认跟随系统）"
+    },
+    "repeat": {
+      "enabledLabel": "重复未回复提醒",
+      "enabledDesc": "在你确认、稍后提醒或跳过后继续提醒",
+      "intervalsLabel": "再次提醒间隔",
+      "intervalsDesc": "再次提醒前等待的分钟数（1–60）",
+      "sit": "久坐后",
+      "stand": "站立后",
+      "move": "活动后",
+      "validation": "请输入 1 到 60 的整数分钟",
+      "saved": "再次提醒时间已保存",
+      "error": "无法保存再次提醒时间"
+    },
+    "popupNotifications": {
+      "label": "弹窗通知",
+      "desc": "阶段结束时显示弹窗提醒。关闭后仅通过迷你组件和系统托盘提示。"
     }
   },
-
   "support": {
     "sectionTitle": "支持",
     "label": "支持 SitStandGo",
@@ -113,7 +129,6 @@
     "button": "请我喝杯咖啡",
     "footerLink": "支持"
   },
-
   "about": {
     "sectionTitle": "关于 SitStandGo",
     "version": "版本",
@@ -128,29 +143,33 @@
     },
     "githubLink": "在 GitHub 上查看 →"
   },
-
   "footer": {
     "quit": "退出"
   },
-
   "popup": {
     "sit": {
       "title": "该站起来了",
-      "body": "站立 8 分钟。",
+        "body": "站立 {{minutes}} 分钟。",
       "confirm": "我已站立",
-      "snooze": "推迟 5 分钟"
+      "snooze": "推迟 5 分钟",
+        "followUpTitle": "嘿，你现在站着吗？",
+        "followUpBody": "准备好后站立 {{minutes}} 分钟。"
     },
     "stand": {
       "title": "该活动了",
-      "body": "拉伸或走动 2 分钟。",
+        "body": "拉伸或走动 {{minutes}} 分钟。",
       "confirm": "我在活动",
-      "snooze": "推迟 1 分钟"
+      "snooze": "推迟 1 分钟",
+      "followUpTitle": "嘿，你在活动吗？",
+        "followUpBody": "准备好后拉伸或走动 {{minutes}} 分钟。"
     },
     "move": {
       "title": "该坐下了",
-      "body": "我现在是坐着的，对吗？",
+        "body": "你已经坐下了吗？",
       "confirm": "是的，坐着",
-      "snooze": "推迟 5 分钟"
+      "snooze": "推迟 5 分钟",
+        "followUpTitle": "嘿，你现在坐着吗？",
+      "followUpBody": "坐下来休息一会儿。"
     },
     "snoozed": "已推迟",
     "confirmed": "已确认",
@@ -158,7 +177,6 @@
     "dismiss": "关闭",
     "snoozeShort": "推迟 5 分"
   },
-
   "tray": {
     "open": "打开",
     "play": "开始",
@@ -166,9 +184,9 @@
     "skipPhase": "跳过阶段",
     "resetPhase": "重置阶段",
     "quit": "退出",
-    "tooltip": "SitStandGo - {{phase}}（{{status}}）"
+    "tooltip": "SitStandGo - {{phase}}（{{status}}）",
+    "tooltipPending": "SitStandGo - {{prompt}}（{{status}}）"
   },
-
   "updater": {
     "available": {
       "title": "有可用更新",
@@ -218,14 +236,15 @@
       "downloading": "正在下载更新… {{percent}}%"
     }
   },
-
   "mini": {
     "expand": "打开主窗口",
     "reset": "重置计时器",
     "minimize": "最小化",
-    "close": "关闭 SitStandGo"
+    "close": "关闭 SitStandGo",
+    "settings": "声音与弹窗",
+    "sound": "声音",
+    "popups": "弹窗"
   },
-
   "language": {
     "systemDefault": "跟随系统",
     "names": {

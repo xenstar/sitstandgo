@@ -1,188 +1,174 @@
 # Deployment
 
-This guide covers building, signing, packaging, and releasing StandFit. It assumes you've read [`docs/DEVELOPMENT.md`](DEVELOPMENT.md).
+This guide covers packaging, signing, releasing, and updating SitStandGo. It
+assumes you have read [`docs/DEVELOPMENT.md`](DEVELOPMENT.md).
+
+## Release policy
+
+The public repository at `https://github.com/xenstar/sitstandgo` contains the
+application source under the PolyForm Noncommercial License 1.0.0. Users still
+download official binaries from GitHub Release assets.
+
+Use feature branches and pull requests for source changes. Release commits
+belong on `main` only after tests pass and the release version is verified.
 
 ## Build tooling
 
-StandFit uses [electron-builder](https://www.electron.build/) (v24.13.3) via the `build` field in `package.json`:
+SitStandGo uses [electron-builder](https://www.electron.build/) v24.13.3. The
+authoritative configuration is the `build` block in `package.json`, with
+GitHub Releases as the publish provider (`xenstar/sitstandgo`).
 
-```json
-{
-  "build": {
-    "appId": "com.standfit.app",
-    "productName": "StandFit",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "assets/**/*",
-      "main.js",
-      "preload.js",
-      "settings-store.js",
-      "index.html",
-      "popup.html",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        { "target": "portable", "arch": "x64" },
-        { "target": "nsis",     "arch": "x64" }
-      ],
-      "icon": "build/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "StandFit",
-      "installerHeader":  "build/installer-header.bmp",
-      "installerSidebar": "build/installer-sidebar.bmp",
-      "installerIcon":    "build/icon.ico"
-    },
-    "electronLanguages": ["en-US"]
-  }
-}
-```
+| Platform | Targets | Release assets | Self-update |
+|---|---|---|---|
+| Windows x64 | `nsis`, `portable` | `SitStandGo-<v>-x64.exe`, `SitStandGo-<v>-portable.exe`, `SitStandGo-<v>-x64.exe.blockmap`, `latest.yml` | NSIS installer only |
+| Linux x64 | `AppImage`, `deb` | `SitStandGo-<v>-x86_64.AppImage`, `SitStandGo-<v>-amd64.deb`, `latest-linux.yml` | AppImage only, when launched through its AppImage path |
+| macOS x64 + arm64 | `dmg`, `zip` | `SitStandGo-<v>-<arch>-mac.dmg`, `SitStandGo-<v>-<arch>-mac.zip`, `latest-mac.yml` | Developer ID signed builds only |
 
-Two Windows targets:
-- **`portable`** — single `.exe`, no install required. Drop into any folder (or USB stick) and run.
-- **`nsis`** — standard Windows installer with Desktop/Start Menu shortcuts.
+The `lib/update-policy.js` module is the runtime gate:
 
-Both produce **x64-only** binaries. (ARM64 Windows users would need a code-signing cert and likely a separate build; not in scope for the free release.)
+- Windows NSIS: enabled unless `PORTABLE_EXECUTABLE_FILE` is set.
+- Linux AppImage: enabled only when Electron provides the `APPIMAGE` path.
+- macOS: enabled only for packaged apps whose executable carries a
+  `Developer ID Application` signature (`codesign -dv --verbose=2`).
+- Linux `.deb`, portable Windows, development builds, and unsigned or ad-hoc
+  signed macOS builds: manual downloads from GitHub Releases.
 
-Locale is forced to `en-US` (`electronLanguages: ["en-US"]`) to keep the install footprint small — that single change saved ~10 MB from the packaged binary.
+## Local Windows build
 
-## Building
-
-Run from the project root on **Windows**:
+Run from the repository root on Windows:
 
 ```powershell
-# Portable only (~30 sec)
-npm run dist:portable
-
-# Both portable + NSIS installer (~60 sec)
-npm run dist
+npm ci
+npm test
+npx electron-builder --win --config.directories.output=dist-v0.4.8
 ```
 
-Output: `dist\StandFit-X.Y.Z-portable.exe` (~61 MB) and `dist\StandFit-X.Y.Z-x64.exe` (~62 MB installer). Block maps are written next to each binary.
+The output directory contains the portable EXE, NSIS installer, installer
+blockmap, and `latest.yml`. The `scripts/harden-after-pack.cjs` hook obfuscates
+the Windows app.asar; it intentionally skips non-Windows packages.
 
-### What ends up in the bundle
+## Linux and macOS builds
 
-- `assets/sounds/*.mp3` — 12 chime files (compressed to ~3 MB total in app.asar)
-- `assets/tray-icon.png` — 32×32 tray icon
-- Generated app icons (`build/icon.ico`, `installer-header.bmp`, `installer-sidebar.bmp`) → bundled as install-time resources
-- All HTML/CSS/JS (inlined in `index.html` and `popup.html`)
-- The Electron runtime + Chromium + Node.js binaries
+Build each platform on its native runner:
 
-### What is NOT in the bundle
-
-- `node_modules/` (devDependency only)
-- `.planning/`, `docs/`, `app.log`, `app-stderr.log`, screenshot PNGs — these are excluded by the default `files` glob
-- Test fixtures, since there are no tests
-
-## Verifying a build
-
-After building, take 5 minutes to:
-
-1. **Smoke-test the portable**: double-click `StandFit-X.Y.Z-portable.exe`. Verify the app launches, no OS title bar, ring renders, Play toggles.
-2. **Smoke-test the installer**: run `StandFit-X.Y.Z-x64.exe` in a clean Windows VM or a sacrificial user profile. Verify Desktop and Start Menu shortcuts are created.
-3. **Check the size**: portable ~61 MB is normal. Anything > 70 MB suggests a stray dev file got bundled.
-4. **Right-click → Quit** actually exits the process.
-5. **Re-launch** → state restored from `%APPDATA%\StandFit\settings.json`.
-
-## Code signing
-
-StandFit releases are **unsigned**. The first-launch Windows SmartScreen warning is expected:
-
-> Windows protected your PC — Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk. → More info → Run anyway
-
-To remove the warning, you'd need an EV (Extended Validation) code-signing certificate from a recognized CA (DigiCert, Sectigo, GlobalSign). EV certificates ship for ~$300-$600/year and require business verification. The free release deliberately skips this — the warning is the price.
-
-If you sign your own build:
-
-```jsonc
-// package.json → build.win
-"win": {
-  // ...
-  "certificateFile":     "path/to/cert.pfx",
-  "certificatePassword": "env:CERT_PASSWORD",
-  "publisherName":       "Your Name Here",
-  "verifyUpdateCodeSignature": true
-}
+```bash
+npm ci
+npm test
+npm run dist:linux   # ubuntu-latest
+npm run dist:mac     # macos-latest
 ```
 
-Then set `CERT_PASSWORD` in your build environment.
+Linux AppImage packaging requires Linux tools such as `mksquashfs`; it cannot
+be completed by the Windows electron-builder process. macOS DMG/ZIP packaging
+requires macOS. The local GitHub Actions workflow
+`.github/workflows/release-build.yml` runs the same tests and builds on
+`windows-latest`, `ubuntu-latest`, and `macos-latest`, then uploads each
+platform's artifacts. Trigger it with `workflow_dispatch` and pass the version
+without the leading `v`.
 
-## Releases (GitHub)
+The source resides in the public repository so Actions can run the complete
+cross-platform build. The workflow accepts a version, tests all three targets,
+builds the packages, validates the expected artifacts, and creates or updates a
+**draft** GitHub Release for final review.
 
-StandFit uses GitHub Releases for hosting. Manual process:
+### macOS signing and auto-update
 
-1. Update `CHANGELOG.md` with the new version's notes.
-2. Bump `version` in `package.json`.
-3. `git commit -am "v0.X.Y"` and `git tag -a v0.X.Y -m "v0.X.Y"` (annotated tag).
-4. `npm run dist` and verify the two `.exe` files in `dist\`.
-5. `git push origin main` then `git push origin v0.X.Y`.
-6. On GitHub: Releases → Draft a new release → choose the `v0.X.Y` tag → upload both `.exe` files (and the `.blockmap` files for update integrity) → publish.
+electron-updater's macOS updater (Squirrel.Mac) only installs updates for an
+app signed with a Developer ID Application certificate. The app checks its own
+signature at runtime and enables the updater only when that signature is
+present; unsigned and ad-hoc signed builds show manual GitHub Releases updates.
 
-Two-binary release, e.g.:
+The release workflow turns signing on only when the repository has a
+`CSC_LINK` secret. For a fully signed and notarized macOS build, add these
+GitHub Actions secrets:
 
-- `StandFit-0.2.8-portable.exe` (~61 MB)
-- `StandFit-0.2.8-x64.exe` (~62 MB)
-- `StandFit-0.2.8-x64.exe.blockmap`
+- `CSC_LINK` — base64 `.p12` Developer ID Application certificate
+- `CSC_KEY_PASSWORD` — password for that certificate
+- `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` — notarization
+  credentials; the workflow adds `mac.notarize.teamId` automatically when all
+  three are present
 
-## Multi-platform notes
+The signed macOS update path has not yet been executed in this Windows
+workspace. Verify it on a macOS runner with the secrets configured before
+announcing signed macOS auto-updates: check `codesign -dv --verbose=2` on the
+installed app, confirm the Settings → Updates status says automatic updates
+are available, and run one real update from an older signed build.
 
-| OS | Source build (`npm start`) | Production build (`npm run dist`) |
-|---|---|---|
-| Windows | ✅ full functionality | ✅ builds both `portable` + `nsis` |
-| macOS | ✅ launches, runs, but Tray icon + auto-launch behavior differ | ✅ can build `.dmg` if you set `mac` config |
-| Linux | ✅ launches but tray may need a system-tray extension like libappindicator | not directly supported without adding `linux` config |
+### Linux package notes
 
-Only the **Windows production build** is officially supported for distribution. Source builds work on macOS/Linux for development; just expect minor visual quirks on non-Windows trays.
+AppImage users need a working FUSE setup to launch the AppImage. The updater
+replaces the file at `process.env.APPIMAGE` after downloading the next
+AppImage and relaunches it. `.deb` installs are managed by the system package
+manager and are not self-updated by electron-updater.
 
-## Continuous deployment
+## Update flow
 
-There is no CI pipeline. Every release is a local build + manual upload. Given StandFit's tiny surface area and the rebuild time (~60 s), adding CI would cost more than it saves.
+Installed Windows NSIS, Linux AppImage, and signed macOS builds:
 
-If you want to add CI, the natural fit is **GitHub Actions**:
+1. Check GitHub Releases about 5 seconds after launch and once every 24 hours.
+2. When a newer version is available, show an **Update available** dialog;
+   the dialog is not parented to a hidden or minimized window.
+3. **Update Now** downloads the installer through electron-updater. Progress is
+   sent to the settings UI.
+4. When the download completes, show a restart prompt and call
+   `quitAndInstall(false, true)` after the user confirms.
+5. **Later** skips that version for the rest of the current session; a manual
+   check prompts again.
 
-```yaml
-# .github/workflows/release.yml
-name: release
-on:
-  push:
-    tags: [ 'v*' ]
-jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - run: npm ci
-      - run: npm run dist
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.exe dist/*.blockmap
-```
+The update feed is the `latest*.yml` manifest in the latest published GitHub
+Release. A release without the matching manifest, installer, and blockmap will
+not produce a working update for that platform. The installed app reads
+`resources/app-update.yml`, generated by electron-builder from
+`build.publish`.
 
-This runs on `windows-latest` (the only runner that can produce the NSIS installer), and auto-attaches the binaries to the GitHub Release for the tag.
+## Publishing a release
+
+1. Bump the version in `package.json`, `package-lock.json`, README badge, and
+   relevant docs.
+2. Update `CHANGELOG.md` with the release notes.
+3. Run `npm test` locally.
+4. Push the release commit to `main`.
+5. Run the **Build desktop release artifacts** workflow with the version
+   without the leading `v`. The workflow tests and builds Windows, Linux, and
+   macOS, then creates or updates the draft release `vX.Y.Z`.
+6. Download and smoke-test the draft release assets, including the auto-update
+   manifests. Publish the draft only after every expected asset is present:
+
+   - `SitStandGo-<v>-x64.exe`
+   - `SitStandGo-<v>-portable.exe`
+   - `SitStandGo-<v>-x64.exe.blockmap`
+   - `latest.yml`
+   - `SitStandGo-<v>-x86_64.AppImage`
+   - `SitStandGo-<v>-amd64.deb`
+   - `latest-linux.yml`
+   - the macOS `.dmg`, `.zip`, and `latest-mac.yml` files
+
+7. Verify the release page asset names and that the latest release contains
+   the manifests before telling users an update is available.
+
+Do not upload debug output, `builder-effective-config.yaml`, or unpacked build
+directories.
+
+## Verification
+
+- `npm test` — automated policy, reminder, widget, and updater checks.
+- `node --check main.js`, `node --check preload.js`,
+  `node --check settings-store.js`, and `node --check lib/update-policy.js`.
+- Inline-script parsing for `index.html` and `popup.html`.
+- Windows: launch the built portable EXE and NSIS installer; confirm no OS title
+  bar, tray icon, timer controls, and Settings → Updates status.
+- Installed Windows build: inspect
+  `%APPDATA%\SitStandGo\logs\main.log` for `[updater] checking for updates`.
+- Linux: launch the AppImage and confirm the tray icon and Settings → Updates.
+- macOS: launch the app from the `.dmg`, confirm menu-bar behavior, and check
+  the manual-update message on unsigned builds (or the signed-build automatic
+  update message when Developer ID secrets are configured).
 
 ## Rollback / hotfix
 
-StandFit has no automatic update channel. To ship a hotfix:
+If a release is broken, publish a higher patch version with corrected assets
+and manifest. Do not silently replace an already-published version with a
+different binary: clients cache the feed and checksum, and rollback behavior is
+defined by electron-updater's version comparison.
 
-1. Patch the code, bump `version` in `package.json`, commit.
-2. `npm run dist`.
-3. Replace the assets on the existing GitHub Release (just edit the release and re-upload the `.exe` files). The version bump on `package.json` is the only thing Standing users see in the title bar.
-
-## Sentry / crash reporting
-
-StandFit collects no telemetry and ships no crash reporter. If a user encounters a crash, they file a GitHub issue manually.
-
-This is intentional. The single piece of "telemetry" the app writes is the `confirmations` / `snoozes` ring buffers in `settings.json`, which stay on-device.
-
-<!-- SitStandGo · v0.3.6 -->
+<!-- SitStandGo · v0.4.8 -->

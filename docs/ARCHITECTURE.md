@@ -1,19 +1,20 @@
 # Architecture
 
-This document describes how StandFit is wired together at the process, module, and IPC level. It is the long-form companion to the README's [Architecture diagram](../README.md#-architecture).
+This document describes how SitStandGo is wired together at the process, module, and IPC level.
 
 ## Process model
 
-StandFit is a standard multi-process Electron app: one **Main** process and one or more **Renderer** windows.
+SitStandGo is a standard multi-process Electron app: one **Main** process and one or more **Renderer** windows.
 
 ```
 ┌──────────────────────────────── Main process ────────────────────────────────┐
 │                                                                          │
-│  main.js  (≈1100 lines, CommonJS)                                         │
+│  main.js  (CommonJS)                                                       │
 │  ├── 20-8-2 state machine                                                 │
-│  ├── Drift-free absolute-clock timer (Date.now() + secondsRemaining)      │
-│  ├── System tray, native toasts, floating-popup BrowserWindow            │
-│  ├── powerMonitor suspend/resume hooks                                    │
+│  ├── Drift-free timer + persisted/restorable session state                │
+│  ├── Pending reminders, configurable follow-ups, delivery fallbacks       │
+│  ├── System tray, native toasts, floating-popup BrowserWindow             │
+│  ├── Sound ownership and powerMonitor suspend/resume hooks                │
 │  ├── IPC handlers (timer:*, settings:*, window:*, app:*, system:*)        │
 │  └── SettingsStore (settings-store.js, ~87 lines, hand-rolled JSON)       │
 │                                                                          │
@@ -34,17 +35,16 @@ StandFit is a standard multi-process Electron app: one **Main** process and one 
 ┌─────────── Renderer 1 (the main window) ──────────┐    ┌─ Renderer 2 (popup) ─┐
 │  index.html  (~2700 lines, vanilla HTML/CSS/JS)   │    │  popup.html          │
 │  • Custom in-window title bar (frameless)        │    │  • 340×180 frameless│
-│  • SVG progress ring (232×232 full / 88×88 mini)│    │  • Same chime logic  │
-│  • 4 mini-mode dot buttons (24×24)              │    │  • Calls back via    │
+│  • SVG progress ring (232×232 full / 88×88 mini)│    │  • Action-only UI    │
+│  • 5 mini-mode dot buttons (20×20)              │    │  • Calls back via    │
 │  • 9 health quotes (italic, low contrast)        │    │    window.api.snooze │
 │  • Health quote fade-in animation               │    │    / confirm / skip │
 │  • Settings panel overlay                       │    │                      │
-│  • Transition popover (in-app)                  │    │                      │
-│  • HTML5 Audio chime                            │    │                      │
+│  • Transition popover + repeat settings         │    │                      │
 └──────────────────────────────────────────────────┘    └──────────────────────┘
 ```
 
-There is exactly **one main `BrowserWindow`** that toggles between full mode (380×540) and mini mode (130×110). The popup is a separate, persistent `BrowserWindow` that is `show()`-ed and `hide()`-n on demand.
+There is exactly **one main `BrowserWindow`** that toggles between full mode (380×540) and mini mode (Box 120×100, Circle 96×96; since v0.4.7). The popup is a separate, persistent `BrowserWindow` that is `show()`-ed and `hide()`-n on demand.
 
 ---
 
@@ -58,15 +58,17 @@ There is exactly **one main `BrowserWindow`** that toggles between full mode (38
 | Snapshot & broadcast | 70–100 | `buildSnapshot()` reads `timerState`; `broadcast()` sends `timer:tick` and `phase:transition` events |
 | Tick engine | 102–135 | `startTick` / `stopTick` / `tick` — every 1 s, drift-corrects against `targetEpochTime` |
 | Phase transitions | 165–360 | `triggerTransition`, `advancePhase`, `confirmTransition`, `snoozeTimer`, `skipPhase`, `resetPhase`, `logConfirmation`, transition copy (`buildTransitionCopy`) |
-| Phase copy | 188 | `buildTransitionCopy('move')` → `{ title:'Time to sit', body:'I am sitting right?', confirmLabel:'Yes, sitting' }` |
-| Cycle persistence | 225 | `loadCyclesFromSettings()` and `incrementCompletedCycles()` — daily counter with day rollover |
-| Sound | 240–295 | `playBundledTransitionSound()` — sends `system:playSound` IPC before the `floatingPopup` early return so transitions always play a chime; `system:resolveSound` returns the absolute path of a bundled `.mp3` |
+| Phase copy | transition helpers | Initial reminders instruct the next phase; unanswered follow-ups ask whether the user has already changed behavior, such as "Hey, are you standing?" |
+| Cycle persistence | settings/rollover helpers | Local-calendar daily counter, checked on launch, increments, tick, and a timer scheduled for local midnight |
+| Session persistence | timer helpers | `serializeTimerSession()`, `persistTimerSession()`, and `restoreTimerSession()` persist `timerSession` across restarts and updates |
+| Pending + follow-ups | reminder policy/main | One authoritative pending transition; dismissal keeps it pending and schedules the configured follow-up through `lib/reminder-policy.js` |
+| Sound + delivery | delivery helpers | Main owns the one configured chime per presentation; native notifications are silent; unsupported/failing channels fall back to popup, main window, or tray-accessible state |
 | Tray menu | 870–925 | `tray = new Tray(iconPath)`, `buildTrayMenu()`, click-to-toggle, right-click → menu |
-| Windows | 940–1020 | `createWindow()` — `frame: false, transparent: true, backgroundColor: '#00000000'`; sizes to 130×110 (mini) or 380×540 (full); `mainWindow.on('close', ...)` intercepts close and hides unless `appIsQuitting` |
+| Windows | 940–1020 | `createWindow()` — `frame: false, transparent: true, backgroundColor: '#00000000'`; sizes to 120×100 (Box mini), 96×96 (Circle mini) or 380×540 (full); `mainWindow.on('close', ...)` intercepts close and hides unless `appIsQuitting` |
 | Window:mini-mode resize | 750–775 | `window:setMiniMode` IPC handler — `setResizable(true) → setMinimumSize → setSize → setResizable(false)` |
 | Window:minimize | 780 | `window:minimize` IPC handler — `mainWindow.minimize()` |
 | IPC surface (registered) | 640–735 | All `ipcMain.handle('...', ...)` channels (see IPC reference below) |
-| SettingsStore init | 1004 | `settings = new SettingsStore(app.getPath('userData'))` then `loadCyclesFromSettings()` |
+| SettingsStore init | startup | `settings = new SettingsStore(...)`, day reconciliation, and timer-session restoration |
 | `app.on('second-instance')` | 855 | Single-instance lock — focus existing window instead of launching new one |
 
 ### `preload.js` — Context bridge surface
@@ -78,7 +80,7 @@ window.api = {
   getAllSettings(), getSettings(key), setSetting(key, value),
   onSettingChanged(cb),
   playPause(), skip(transitionId?), reset(), getTimerState(),
-  confirm(transitionId), snooze(seconds, transitionId), dismissTransition(),
+  confirm(transitionId), snooze(seconds, transitionId), dismissTransition(transitionId),
   onTimerTick(cb), onTransition(cb),
   playSystemSound(), resolveSound(name), onPlaySound(cb),
   getAppVersion(), openExternal(url), quit(),
@@ -92,7 +94,7 @@ All calls are `ipcRenderer.invoke(...)` (request/response) except `on*` callback
 
 ### `settings-store.js` — Hand-rolled JSON persistence
 
-- Constructor reads `%APPDATA%\<productName>\settings.json`, strips any UTF-8 BOM, merges saved keys over `DEFAULTS`, and re-saves if any key is missing.
+- Constructor reads `%APPDATA%\SitStandGo\settings.json`, strips any UTF-8 BOM, merges saved keys over `DEFAULTS`, and re-saves if any key is missing.
 - `get(key)`, `set(key, value)`, `getAll()` are the only public methods.
 - Hand-rolled (~87 lines, zero deps) specifically to avoid pulling in `electron-store` or `conf`.
 
@@ -104,13 +106,15 @@ A single HTML file with inline CSS and JS. Key sections, top to bottom:
 - `<header class="topbar">` — custom in-window title bar: brand mark, four icon buttons (mini/settings/hide/close), drag region.
 - `<main class="stage">`:
   - `<section class="card">` — the hero glass card containing:
-    - `<div class="hero">` — `<svg class="ring-svg">` (232×232 full mode / 88×88 mini mode; 8 px mini arc, bolder dark-disc mini treatment), phase label `<div id="phase-label">`, time text `<div id="time-text">`, pause badge.
+    - `<div class="hero">` — `<svg class="ring-svg">` (232×232 full mode / 82×82 Box mini / 88×88 Circle mini; 8 px mini arc, bolder dark-disc mini treatment), phase label `<div id="phase-label">` (10 px Box / 11 px Circle), time text `<div id="time-text">` (23 px Box / 25 px Circle; 17/18 px next-action cue), pause badge.
     - `<div class="controls">` — Reset / Play-Pause / Skip pills.
     - `<div class="cycles">` — "Cycles today: N" counter.
     - `<div id="transition-popover" hidden>` — modal overlay with confirm / snooze / skip buttons (auto-hidden by CSS via `[hidden] { display: none !important }`).
     - `<div class="health-quote">` — italic rotating reminder (12.5px, low contrast, animated fade-in).
   - `<section class="settings" hidden>` — full settings panel.
-- `<div class="mini-dots">` — four `24×24` icon-only dot buttons positioned absolute on the right side of the mini window (expand / reset / minimize / close).
+- `<div class="mini-dots">` — five `18×18` icon-only dot buttons positioned absolute on the right side of the mini window (expand / settings / reset / minimize / close). `#mini-btn-settings` toggles `#mini-quick`, a compact overlay over the ring area with the Notification sound switch, chime picker, and Pop-ups switch. In Circle shape the gear is hidden and the remaining four dots become a bottom pill revealed on hover/focus.
+- Mini shape (`html[data-mini-shape]`, persisted as `miniShape: 'box' | 'circle'`, Box default): in **Box** shape (window 120×100) the `.app` shell is transparent and the `.card` paints the theme gradient itself at a 14px radius (dark gradient, or opaque white in light theme), so no shell gradient can peek out behind the corners. In **Circle** shape (window 96×96) the card paints nothing; the ring's strongly translucent track disc (dark `rgba(12, 16, 30, 0.90)` / light `rgba(255, 255, 255, 0.94)`) is the whole widget.
+- Circle drag-to-move: pointer events on `.ring-wrap` call `window.api.startWindowDrag()` / `moveWindowDrag()` / `endWindowDrag()`. Main records the screen cursor and window bounds at drag start and moves the window by the cursor delta. Pointer capture, a 4px movement threshold, and click suppression keep plain clicks (play/pause) separate from drags.
 - `<footer class="footer">` — version chip, Support link (Kofi), Quit link.
 - Inline `<script>` — ~1100 lines of vanilla JS:
   - `init()` — settings hydrate, IPC subscriptions, version display, first health quote.
@@ -150,7 +154,7 @@ All IPC channels are documented below. Channels marked `(event)` are one-way pus
 | `timer:reset` | invoke | — | snapshot | Resets current phase |
 | `timer:confirm` | invoke | `transitionId` | `{ ok, snapshot }` | `ok = false` → stale-ID no-op |
 | `timer:snooze` | invoke | `seconds, transitionId` | `{ ok, snapshot }` | `ok = false` → stale-ID no-op |
-| `timer:dismissTransition` | send | — | — | Hides popover/toast |
+| `timer:dismissTransition` | invoke | `transitionId` | `{ ok, snoozed }` | Hides the visible reminder without resolving it; schedules the next follow-up if repeats are enabled |
 | `timer:tick` | event | snapshot | — | 1 Hz while running |
 | `phase:transition` | event | snapshot + copy payload | — | Triggers popover/toast/popup |
 
@@ -161,20 +165,23 @@ All IPC channels are documented below. Channels marked `(event)` are one-way pus
 | `window:setMiniMode` | invoke | `on: boolean` | `{ ok, mini }` | Resizes via `setResizable(true) → setMinimumSize → setSize → setResizable(false)` |
 | `window:setAlwaysOnTop` | invoke | `on: boolean` | `boolean` | Idempotent |
 | `window:minimize` | invoke | — | `{ ok }` | `mainWindow.minimize()` |
+| `window:dragStart` | invoke | — | `{ ok }` | Circle mini shape only; records cursor point + window bounds |
+| `window:dragMove` | invoke | — | `{ ok, x, y }` | Moves the window by the screen-cursor delta from the drag start |
+| `window:dragEnd` | invoke | — | `{ ok }` | Clears the drag origin |
 
 ### App
 
 | Channel | Direction | Payload | Returns | Notes |
 |---|---|---|---|---|
 | `app:getVersion` | invoke | — | `string` | Sourced from `package.json` |
-| `app:openExternal` | invoke | `url` | `{ ok }` | Validates `https://` only |
+| `app:openExternal` | invoke | `url` | `{ ok }` | Validates `http://` and `https://` only |
 | `app:quit` | invoke | — | `{ ok }` | Sets `appIsQuitting = true`, then `app.quit()` |
 
 ### Sound
 
 | Channel | Direction | Payload | Returns | Notes |
 |---|---|---|---|---|
-| `system:playSound` | both | `{ soundName? }` | `{ ok }` | Renderer subscribes via `onPlaySound`; main also pre-emptively fires this before the `floatingPopup` early-return in `handlePhaseTransition` so every transition plays a chime. |
+| `system:playSound` | invoke | `{ soundName? }` | `{ ok }` | Explicit manual/system sound request. Automatic reminder presentations are played directly by the main process, not duplicated by renderers. |
 | `system:resolveSound` | invoke | `name` | `string` (absolute path of `/assets/sounds/<name>.mp3`) | Used to gate bad names |
 
 ### Popup
@@ -215,18 +222,25 @@ All IPC channels are documented below. Channels marked `(event)` are one-way pus
    │   2. isRunning = false                             │
    │   3. pendingTransition = {                          │
    │        id: ++lastTransitionId, from, to:next,       │
-   │        startedAt: Date.now() }                     │
-   │   4. broadcast { ...pendingTransition, copy }       │
-   │      (triggers renderer-side popover, OS toast,    │
-   │       or floating popup)                            │
-   │   5. **playBundledTransitionSound()** is fired       │
-   │      *before* any of those branches                 │
-   │   6. floatingPopup=true → showTransitionPopup()     │
-   │   7. else if main window visible → in-app popover    │
-   │   8. else → OS notification (with chime)            │
+   │        startedAt, presentationCount, followUpAt }   │
+   │   4. persist timerSession                           │
+   │   5. schedule the next follow-up deadline           │
+   │   6. deliver through one available channel, with    │
+   │      at most one main-process chime                 │
+   │   7. unsupported/failing channels fall through to  │
+   │      floating popup, native toast, or main window   │
    └────────────────────────────────────────────────────┘
                          │
-                  user confirms / snoozes / skips
+        action OR dismiss/close/expiry without action
+              ┌──────────┴──────────┐
+              ▼                     ▼
+      confirm / snooze / skip    dismiss: keep pending,
+      resolve or schedule        schedule next follow-up
+              │                     │
+              └──────────┬──────────┘
+                         ▼
+                presentationCount increments,
+                stale-ID checks authorize actions
                          ▼
    ┌──────────────── confirm ────────────────────────────┐
    │ confirmTransition(id):                              │
@@ -256,13 +270,17 @@ All IPC channels are documented below. Channels marked `(event)` are one-way pus
 
 Each move-phase completion triggers the **same** auto-start in the next sit phase — `advancePhase` always calls `playTimer()` after setting `isRunning = false`.
 
-### `pendingTransition` is the only state that "ages"
+### Pending reminders, stale actions, and persistence
 
-The `transitionId` (monotonically increasing `lastTransitionId`) makes every confirm/snooze idempotent against stale state. If the user takes too long to confirm and the timer has already ticked past zero again, the next `triggerTransition` issues a new `id`, and the old `confirm` from the renderer is a no-op (`ok = false`) instead of advancing twice.
+The `transitionId` (a monotonically increasing value) makes confirm, snooze, skip, and dismiss idempotent against stale UI. Reset increments the ID without reusing it, and a newer transition gets a new ID, so an old popup action returns `ok = false` instead of advancing or clearing the wrong reminder.
+
+Closing or dismissing an unanswered reminder leaves `pendingTransition` intact. `presentationCount` distinguishes repeated presentations while the ID stays stable, and `followUpAt` stores the next deadline. Intervals come from the phase that just ended: 5 minutes for sit, 2 minutes for stand, and 5 minutes for move by default, all configurable from 1 to 60 minutes or disabled together.
+
+Every meaningful timer change also serializes `timerSession`. Restore prioritizes a pending reminder, consumes elapsed time for a running timer, preserves an explicitly paused timer, and reconciles an overdue running phase when the app reopens.
 
 ### Cycle counter
 
-`totalCompletedCycles` increments on every *move-phase completion* (i.e. once per full sit→stand→move→sit cycle). The counter is persisted to settings on every increment, and reset to 0 when the `cyclesDate` (YYYY-MM-DD) rolls over to a new day. Restoration on launch reads the saved value if `cyclesDate === today`, else resets to 0.
+`totalCompletedCycles` increments on every *move-phase completion* (once per full cycle). The local-calendar day key is checked before that increment, on startup, and by a timer at local midnight. A continuously running app therefore resets the count without needing a relaunch.
 
 ---
 
@@ -272,13 +290,13 @@ The `transitionId` (monotonically increasing `lastTransitionId`) makes every con
 |---|---|
 | First launch | `createWindow()` always sizes to **full mode** (380×540), ignoring any saved `miniMode: true`. This guarantees the user can always see the full UI on cold start. The full-mode render path then triggers `applyMiniMode(false)` on the renderer so the DOM's `is-mini-mode` class matches the real window state. |
 | Tray click | Toggles `mainWindow.isVisible()` — show or hide |
-| Tray → Mini mode | `setSetting('miniMode', true)` + `setMiniMode(true)` IPC → window resizes to 130×110; renderer adds `is-mini-mode` class |
+| Tray → Mini mode | `setSetting('miniMode', true)` + `setMiniMode(true)` IPC → window resizes to 120×100 (Box) or 96×96 (Circle); renderer adds `is-mini-mode` class. With `pinMiniOnTop`, the window uses the floating always-on-top level, skips the taskbar, and is restored after Windows Minimize All / Show Desktop. |
 | Mini → Full | Click `#mini-btn-expand` in mini dots → `setSetting('miniMode', false)` + `setMiniMode(false)` IPC → window resizes back to 380×540 |
 | Title-bar X (close) | `window.close()` → main intercepts `mainWindow.on('close')` and `mainWindow.hide()` (unless `appIsQuitting` is true) |
 | Tray right-click → Quit | `app:quit` IPC → main sets `appIsQuitting = true` then `app.quit()` — process actually exits |
 | Mini dot "close" | Same as title-bar X (hide to tray) |
-| Window minimize | `mainWindow.minimize()` (timer keeps running in background) |
-| Power suspend/resume | `powerMonitor` re-anchors `targetEpochTime = Date.now() + secondsRemaining*1000` so the next `tick()` after resume is correct |
+| Mini dot "minimize" | `mainWindow.minimize()` with an explicit-minimize marker; the timer keeps running and the window stays minimized until restored from the tray. A system Minimize All on a pinned widget is restored automatically 80 ms later. |
+| Power suspend/resume | Suspend freezes a running countdown at its remaining seconds; resume starts from that value using a fresh wake-clock target. Pending reminders are reconciled once on resume. |
 
 The custom in-window title bar replaces the OS chrome — the `BrowserWindow` is created with `frame: false, transparent: true, backgroundColor: '#00000000'`, and the `.topbar` element is registered as a drag region via `-webkit-app-region: drag` (with each button opting out via `-webkit-app-region: no-drag`).
 
@@ -286,15 +304,9 @@ The custom in-window title bar replaces the OS chrome — the `BrowserWindow` is
 
 ## Sleep/wake recovery
 
-```js
-powerMonitor.on('resume', () => {
-  if (timerState.isRunning) {
-    targetEpochTime = Date.now() + timerState.secondsRemaining * 1000;
-  }
-});
-```
+On `suspend`, a running timer's remaining seconds are frozen and the old absolute target is cleared. On `resume`, those seconds are re-anchored with `Date.now() + secondsRemaining * 1000`; the running phase therefore pauses during sleep and continues with the same time left after wake. For pending reminders, the handler clears any timer that elapsed while asleep and presents an overdue follow-up at most once, or re-schedules an unexpired follow-up for its remaining delay.
 
-This sets the **target epoch** (not the per-second counter), so the next tick re-derives `secondsRemaining = ceil((targetEpochTime - Date.now()) / 1000)`. Without this, a long sleep would cause the renderer to count up rather than reflect the correct remaining time.
+The policy helpers live in `lib/reminder-policy.js`: `freezeRemainingSeconds`, `resumeTargetEpochTime`, `restoreTimerSnapshot`, `localDayKey`, and follow-up validation.
 
 ---
 
@@ -334,6 +346,8 @@ So the renderer is essentially a stateless function of `(theme, phase, running, 
 | `main.js` | ~1100 | Main process |
 | `preload.js` | ~140 | Context bridge |
 | `settings-store.js` | ~87 | JSON persistence |
+| `lib/reminder-policy.js` | policy helpers | Follow-up defaults/validation, local day key, timer/session restoration, sleep helpers |
+| `test/*.test.js`, `test/helpers/*` | tests | 44 automated policy, mocked-Electron, and mini-widget checks |
 | `index.html` | ~2700 | Main window (HTML + inline CSS + inline JS) |
 | `popup.html` | ~430 | Floating popup window |
 | `assets/sounds/*.mp3` | 12 files | Bundled chime MP3s |
@@ -341,4 +355,4 @@ So the renderer is essentially a stateless function of `(theme, phase, running, 
 | `build/icon.ico`, `installer-header.bmp`, `installer-sidebar.bmp` | generated | electron-builder resources |
 | `generate-assets.py` | ~190 | Procedural icon generator (no Pillow) |
 
-<!-- SitStandGo · v0.3.6 -->
+<!-- SitStandGo · v0.4.8 -->

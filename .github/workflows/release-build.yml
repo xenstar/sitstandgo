@@ -1,0 +1,144 @@
+name: Build desktop release artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without the v prefix (for example 0.4.3)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Test and build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows
+            build_command: npm run dist
+          - os: ubuntu-latest
+            target: linux
+            build_command: npm run dist:linux
+          - os: macos-latest
+            target: macos
+            build_command: npm run dist:mac
+    env:
+      # macOS auto-update requires a Developer ID signed app. Signing turns on
+      # only when the CSC_LINK secret exists; otherwise the macOS job produces
+      # an unsigned artifact that stays on manual GitHub Releases updates.
+      CSC_IDENTITY_AUTO_DISCOVERY: ${{ matrix.target == 'macos' && secrets.CSC_LINK != '' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Verify release version matches package.json
+        shell: bash
+        run: |
+          node -e "const p=require('./package.json'); if (p.version !== '${{ inputs.version }}') { console.error('package.json version is ' + p.version + ', expected ${{ inputs.version }}'); process.exit(1); }"
+
+      - name: Configure macOS notarization
+        if: matrix.target == 'macos' && secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != ''
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.build.mac.notarize={teamId:process.env.APPLE_TEAM_ID};fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
+
+      - name: Build ${{ matrix.target }} artifacts
+        run: ${{ matrix.build_command }}
+        env:
+          # Signing and notarization credentials are only exposed to macOS.
+          CSC_LINK: ${{ matrix.target == 'macos' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.target == 'macos' && secrets.CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ matrix.target == 'macos' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.target == 'macos' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ matrix.target == 'macos' && secrets.APPLE_TEAM_ID || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sitstandgo-${{ inputs.version }}-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+            dist/*.AppImage
+            dist/*.deb
+            dist/latest-linux.yml
+            dist/*.dmg
+            dist/*.zip
+            dist/latest-mac.yml
+
+  publish-draft:
+    name: Assemble draft GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sitstandgo-${{ inputs.version }}-*
+          path: .release-parts
+
+      - name: Flatten and validate release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          find .release-parts -type f -print0 | while IFS= read -r -d '' file; do
+            cp "$file" "release-assets/$(basename "$file")"
+          done
+
+          VERSION="${{ inputs.version }}"
+          for file in \
+            "SitStandGo-${VERSION}-portable.exe" \
+            "SitStandGo-${VERSION}-x64.exe" \
+            "SitStandGo-${VERSION}-x64.exe.blockmap" \
+            "latest.yml" \
+            "latest-linux.yml" \
+            "latest-mac.yml"; do
+            test -f "release-assets/$file" || { echo "Missing release asset: $file"; exit 1; }
+          done
+          compgen -G "release-assets/*.AppImage" >/dev/null
+          compgen -G "release-assets/*.deb" >/dev/null
+          compgen -G "release-assets/*-mac.dmg" >/dev/null
+          compgen -G "release-assets/*-mac.zip" >/dev/null
+
+          find release-assets -maxdepth 1 -type f -printf '%f\n' | sort
+
+      - name: Create or update draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          TAG="v${VERSION}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "Release $TAG is already published; refusing to overwrite it."
+              exit 1
+            fi
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --draft \
+              --title "SitStandGo v${VERSION}" \
+              --generate-notes
+          fi

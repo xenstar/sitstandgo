@@ -2,9 +2,11 @@
 
 Creates:
 - build/icon.png   (256x256 — used as icon source)
+- build/icon-512.png (512x512 — used for macOS/Linux packaging)
 - build/icon.ico   (256x256 ICO containing one PNG-encoded image — supported by Electron-builder on Windows)
 - build/installer-header.bmp  (150x57 BMP, 24-bit)
 - build/installer-sidebar.bmp  (164x314 BMP, 24-bit)
+- assets/tray-iconTemplate.png and @2x (monochrome macOS menu-bar icons)
 
 The icon shows a circular ring (matching the in-app progress ring) on a dark indigo background.
 """
@@ -155,6 +157,33 @@ def icon_pixel(x, y, w, h):
             return (c[0], c[1], c[2], 255)
     return base
 
+def template_pixel(x, y, w, h):
+    """Monochrome macOS menu-bar template: transparent background, opaque ring/dots."""
+    import math
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    dx = x - cx
+    dy = y - cy
+    dist = (dx * dx + dy * dy) ** 0.5
+    min_dim = min(w, h)
+    r_outer = min_dim * 0.41
+    ring_width = max(4.0, min_dim * 0.125)
+    r_inner = r_outer - ring_width
+    track_outer = r_outer + max(1.0, min_dim * 0.035)
+    if r_inner <= dist <= r_outer:
+        return (0, 0, 0, 255)
+    if r_outer < dist <= track_outer:
+        return (0, 0, 0, 96)
+
+    dot_r = max(2.0, min_dim * 0.085)
+    dot_orbit = min_dim * 0.14
+    for idx in range(3):
+        angle = -math.pi / 2 + idx * (2 * math.pi / 3)
+        px = cx + math.cos(angle) * dot_orbit
+        py = cy + math.sin(angle) * dot_orbit
+        if ((x - px) ** 2 + (y - py) ** 2) ** 0.5 <= dot_r:
+            return (0, 0, 0, 255)
+    return (0, 0, 0, 0)
+
 def write_icon():
     size = 256
     rows = make_rgba(size, size, icon_pixel)
@@ -163,14 +192,27 @@ def write_icon():
     ico_path = OUT / "icon.ico"
     write_ico(ico_path, png_path)
 
+    large_size = 512
+    large_rows = make_rgba(large_size, large_size, icon_pixel)
+    large_path = OUT / "icon-512.png"
+    write_png(large_path, large_size, large_size, large_rows)
+
     tray_size = 32
     tray_path = ASSETS / "tray-icon.png"
     tray_rows = make_rgba(tray_size, tray_size, icon_pixel)
     write_png(tray_path, tray_size, tray_size, tray_rows)
 
+    template_path = ASSETS / "tray-iconTemplate.png"
+    write_png(template_path, 32, 32, make_rgba(32, 32, template_pixel))
+    template_2x_path = ASSETS / "tray-iconTemplate@2x.png"
+    write_png(template_2x_path, 64, 64, make_rgba(64, 64, template_pixel))
+
     print(f"  - {png_path} ({size}x{size} PNG)")
+    print(f"  - {large_path} ({large_size}x{large_size} PNG)")
     print(f"  - {ico_path} (ICO)")
     print(f"  - {tray_path} ({tray_size}x{tray_size} PNG)")
+    print(f"  - {template_path} (32x32 PNG)")
+    print(f"  - {template_2x_path} (64x64 PNG)")
 
 def write_installer_bitmaps():
     # Header: 150x57 (NSIS default)

@@ -4,108 +4,124 @@
     "code": "vi",
     "version": "1"
   },
-
   "app": {
     "name": "SitStandGo",
     "brand": "SitStandGo"
   },
-
   "phase": {
     "sit": "Ngồi",
     "stand": "Đứng",
     "move": "Vận động"
   },
-
   "status": {
     "paused": "Đã tạm dừng",
-    "running": "Đang chạy"
+    "running": "Đang chạy",
+    "actionNeeded": "Cần xử lý",
+    "actionNow": "Ngay"
   },
-
   "controls": {
     "play": "Bắt đầu",
     "pause": "Tạm dừng",
     "reset": "Đặt lại",
     "skip": "Bỏ qua"
   },
-
   "cycles": {
     "todayLabel": "Chu kỳ hôm nay:"
   },
-
   "titleBar": {
     "miniMode": "Chế độ mini",
     "settings": "Cài đặt",
     "hideToTray": "Ẩn vào khay",
     "close": "Đóng"
   },
-
   "settings": {
     "title": "Cài đặt",
-
+    "schedule": {
+      "label": "Lịch hẹn giờ",
+      "desc": "Chọn thời lượng ngồi, đứng và vận động theo phút",
+      "sit": "Ngồi",
+      "stand": "Đứng",
+      "move": "Vận động",
+      "apply": "Áp dụng",
+      "reset": "Đặt lại",
+      "saved": "Đã lưu lịch",
+      "validation": "Dùng số phút nguyên từ 1 đến 240",
+      "error": "Không thể lưu lịch"
+    },
     "theme": {
       "label": "Giao diện",
       "desc": "Giao diện tối hoặc sáng",
       "dark": "Tối",
       "light": "Sáng"
     },
-
     "audioChimes": {
-      "label": "Âm báo",
-      "desc": "Phát âm thanh khi đổi giai đoạn"
+      "label": "Âm thanh thông báo",
+      "desc": "Phát chuông khi đổi giai đoạn. Tắt để thông báo im lặng."
     },
-
     "sound": {
       "label": "Âm thanh",
       "desc": "Chọn âm báo phát ở mỗi lần chuyển giai đoạn"
     },
-
     "testSound": {
       "label": "Thử âm thanh",
       "desc": "Nghe thử âm báo và tiếng bíp hệ thống",
       "button": "Thử"
     },
-
     "floatingPopup": {
       "label": "Cửa sổ bật lên nổi",
       "desc": "Hiển thị cửa sổ bật lên có thể nhấp trên màn hình khi đổi giai đoạn (vẫn hoạt động khi SitStandGo nằm trong khay)"
     },
-
     "miniMode": {
       "label": "Chế độ mini",
       "desc": "Tiện ích desktop gọn nhẹ — vòng, thời gian và bắt đầu/đặt lại"
     },
-
+    "miniShape": {
+      "label": "Hình dạng tiện ích mini",
+      "desc": "Hộp luôn hiện nút điều khiển; Vòng tròn hiện khi di chuột",
+      "box": "Hộp",
+      "circle": "Vòng tròn"
+    },
     "pinMini": {
       "label": "Ghim bộ hẹn giờ mini lên trên",
       "desc": "Giữ bộ hẹn giờ mini hiển thị phía trên các ứng dụng khác"
     },
-
     "opacity": {
       "label": "Độ mờ cửa sổ",
       "desc": "Độ trong mờ ở chế độ mini (50–100%)"
     },
-
     "autoStart": {
       "label": "Tự động bắt đầu hẹn giờ",
       "desc": "Bắt đầu đếm khi mở ứng dụng"
     },
-
     "launchOnBoot": {
       "label": "Mở khi khởi động",
       "desc": "Khởi động cùng hệ thống"
     },
-
     "debugMode": {
       "label": "Chế độ gỡ lỗi",
       "desc": "Các giai đoạn 20 giây / 8 giây / 2 giây"
     },
-
     "language": {
       "label": "Ngôn ngữ",
       "desc": "Ngôn ngữ giao diện (mặc định theo hệ thống)"
+    },
+    "repeat": {
+      "enabledLabel": "Lặp lại nhắc nhở chưa phản hồi",
+      "enabledDesc": "Tiếp tục nhắc cho đến khi bạn xác nhận, hoãn hoặc bỏ qua",
+      "intervalsLabel": "Khoảng cách nhắc lại",
+      "intervalsDesc": "Số phút chờ trước khi nhắc lại (1–60)",
+      "sit": "Sau khi ngồi",
+      "stand": "Sau khi đứng",
+      "move": "Sau khi vận động",
+      "validation": "Nhập số phút nguyên từ 1 đến 60",
+      "saved": "Đã lưu khoảng cách nhắc lại",
+      "error": "Không thể lưu khoảng cách nhắc lại"
+    },
+    "popupNotifications": {
+      "label": "Thông báo bật lên",
+      "desc": "Hiển thị nhắc nhở bật lên khi một giai đoạn kết thúc. Tắt để chỉ dựa vào tiện ích mini và khay hệ thống."
     }
   },
-
   "support": {
     "sectionTitle": "Hỗ trợ",
     "label": "Ủng hộ SitStandGo",
@@ -113,7 +129,6 @@
     "button": "Mời tôi một ly cà phê",
     "footerLink": "Hỗ trợ"
   },
-
   "about": {
     "sectionTitle": "Giới thiệu SitStandGo",
     "version": "Phiên bản",
@@ -128,29 +143,33 @@
     },
     "githubLink": "Xem trên GitHub →"
   },
-
   "footer": {
     "quit": "Thoát"
   },
-
   "popup": {
     "sit": {
       "title": "Đến lúc đứng dậy",
-      "body": "Hãy đứng trong 8 phút.",
+      "body": "Hãy đứng trong {{minutes}} phút.",
       "confirm": "Tôi đang đứng",
-      "snooze": "Hoãn 5 phút"
+      "snooze": "Hoãn 5 phút",
+      "followUpTitle": "Này, bạn đang đứng chứ?",
+      "followUpBody": "Hãy đứng {{minutes}} phút khi bạn sẵn sàng."
     },
     "stand": {
       "title": "Đến lúc vận động",
-      "body": "Giãn cơ hoặc đi bộ trong 2 phút.",
+      "body": "Giãn cơ hoặc đi bộ trong {{minutes}} phút.",
       "confirm": "Tôi đang vận động",
-      "snooze": "Hoãn 1 phút"
+      "snooze": "Hoãn 1 phút",
+      "followUpTitle": "Này, bạn đang vận động chứ?",
+      "followUpBody": "Hãy giãn cơ hoặc đi bộ {{minutes}} phút khi bạn sẵn sàng."
     },
     "move": {
       "title": "Đến lúc ngồi",
-      "body": "Tôi đang ngồi rồi, đúng không?",
+      "body": "Bạn đang ngồi rồi chứ?",
       "confirm": "Đúng, đang ngồi",
-      "snooze": "Hoãn 5 phút"
+      "snooze": "Hoãn 5 phút",
+      "followUpTitle": "Này, bạn đang ngồi chứ?",
+      "followUpBody": "Hãy ngồi xuống và nghỉ ngơi một chút."
     },
     "snoozed": "Đã hoãn",
     "confirmed": "Đã xác nhận",
@@ -158,7 +177,6 @@
     "dismiss": "Đóng",
     "snoozeShort": "Hoãn 5 p"
   },
-
   "tray": {
     "open": "Mở",
     "play": "Bắt đầu",
@@ -166,9 +184,9 @@
     "skipPhase": "Bỏ qua giai đoạn",
     "resetPhase": "Đặt lại giai đoạn",
     "quit": "Thoát",
-    "tooltip": "SitStandGo - {{phase}} ({{status}})"
+    "tooltip": "SitStandGo - {{phase}} ({{status}})",
+    "tooltipPending": "SitStandGo - {{prompt}} ({{status}})"
   },
-
   "updater": {
     "available": {
       "title": "Có bản cập nhật",
@@ -218,14 +236,15 @@
       "downloading": "Đang tải bản cập nhật… {{percent}}%"
     }
   },
-
   "mini": {
     "expand": "Mở cửa sổ chính",
     "reset": "Đặt lại bộ hẹn giờ",
     "minimize": "Thu nhỏ",
-    "close": "Đóng SitStandGo"
+    "close": "Đóng SitStandGo",
+    "settings": "Âm thanh và thông báo",
+    "sound": "Âm thanh",
+    "popups": "Nhắc nhở"
   },
-
   "language": {
     "systemDefault": "Theo hệ thống",
     "names": {

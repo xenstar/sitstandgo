@@ -17,8 +17,26 @@ const {
 const { autoUpdater } = require('electron-updater');
 const log = require('electron-log');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const SettingsStore = require('./settings-store');
 const i18n = require('./lib/i18n');
+const {
+  PHASES,
+  FOLLOW_UP_SETTING_KEYS,
+  MIN_FOLLOW_UP_MINUTES,
+  MAX_FOLLOW_UP_MINUTES,
+  normalizeFollowUpMinutes,
+  getFollowUpIntervalMs,
+  localDayKey,
+  restoreTimerSnapshot,
+  freezeRemainingSeconds,
+  resumeTargetEpochTime,
+} = require('./lib/reminder-policy');
+const {
+  getSelfUpdateKind,
+  canSelfUpdate: canSelfUpdateFor,
+  getUpdateDialogParent,
+} = require('./lib/update-policy');
 
 // ---------------------------------------------------------------------------
 // Settings
@@ -36,12 +54,29 @@ let updateSkippedVersion = null;
 let updateInstallAfterDownload = false;
 let updateCheckInProgress = false;
 let lastUpdateCheckReason = 'scheduled';
+const PLATFORM = process.platform;
+const SUPPORTS_LOGIN_ITEM = PLATFORM === 'win32' || PLATFORM === 'darwin';
 /** True when the main window is currently visible to the user (not hidden
  *  to tray, not minimised). Drives the in-app popover vs OS-toast branch. */
 let isWindowVisible = false;
 // The persisted miniMode preference is not the same as the window's current
 // mode: startup intentionally opens the main window in full mode.
 let currentMiniMode = false;
+// v0.4.6 mini widget geometry, compacted in v0.4.7 so the floating widget
+// distracts less. Box is the default rounded card; Circle is the round
+// desktop widget that reveals its controls on hover and is moved by
+// dragging it.
+const MINI_BOX_SIZE = Object.freeze({ width: 120, height: 100 });
+const MINI_CIRCLE_SIZE = Object.freeze({ width: 96, height: 96 });
+const FULL_WINDOW_SIZE = Object.freeze({ width: 380, height: 540 });
+// Pointer-driven window drag state (circle mode): window position and
+// system-cursor position captured at drag start.
+let windowDragOrigin = null;
+// A pinned mini widget must survive Windows "Minimize All" / Show Desktop.
+// The widget's own minimize button is allowed through via this short-lived
+// marker; system-initiated minimizes are restored immediately afterwards.
+let suppressWidgetRestoreUntil = 0;
+let widgetRestoreTimer = null;
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
@@ -57,7 +92,7 @@ if (!gotSingleInstanceLock) {
 }
 
 // ---------------------------------------------------------------------------
-// Auto-update (NSIS installer only; portable builds cannot self-update)
+// Auto-update (NSIS installer on Windows, AppImage on Linux, signed macOS builds)
 // ---------------------------------------------------------------------------
 
 log.transports.file.level = 'info';
@@ -66,13 +101,58 @@ autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
 
 function getUpdateParentWindow() {
-  return mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
+  return getUpdateDialogParent(mainWindow);
+}
+
+let cachedMacBuildSigned = null;
+
+/**
+ * Squirrel.Mac only updates an app that carries a Developer ID Application
+ * signature. Running `codesign` on the executable is the authoritative check;
+ * ad-hoc signatures (no Authority line) and unsigned builds stay manual.
+ */
+function isMacBuildSigned() {
+  if (PLATFORM !== 'darwin' || !app.isPackaged) return false;
+  if (cachedMacBuildSigned !== null) return cachedMacBuildSigned;
+  try {
+    const result = spawnSync('/usr/bin/codesign', ['-dv', '--verbose=2', process.execPath], {
+      encoding: 'utf8',
+    });
+    const output = `${(result && result.stdout) || ''}\n${(result && result.stderr) || ''}`;
+    cachedMacBuildSigned = !!result && result.status === 0
+      && /Authority=Developer ID Application:/.test(output);
+  } catch (_) {
+    cachedMacBuildSigned = false;
+  }
+  return cachedMacBuildSigned;
+}
+
+function getCurrentSelfUpdateKind() {
+  return getSelfUpdateKind({
+    platform: PLATFORM,
+    isPackaged: app.isPackaged,
+    env: process.env,
+    macSigned: isMacBuildSigned(),
+  });
+}
+
+function canSelfUpdate() {
+  return canSelfUpdateFor({
+    platform: PLATFORM,
+    isPackaged: app.isPackaged,
+    env: process.env,
+    macSigned: isMacBuildSigned(),
+  });
 }
 
 function checkForUpdates(reason = 'scheduled') {
   if (!app.isPackaged) {
     log.info(`[updater] skipped ${reason} update check in development`);
     return Promise.resolve({ ok: false, skipped: 'development' });
+  }
+  if (!canSelfUpdate()) {
+    log.info(`[updater] skipped ${reason} update check on unsupported build (${PLATFORM})`);
+    return Promise.resolve({ ok: false, skipped: 'unsupported-build' });
   }
   if (updateCheckInProgress) {
     return Promise.resolve({ ok: false, skipped: 'already-checking' });
@@ -101,6 +181,7 @@ function checkForUpdates(reason = 'scheduled') {
 }
 
 function scheduleUpdateChecks() {
+  if (!canSelfUpdate()) return;
   setTimeout(() => {
     checkForUpdates('initial');
   }, 5_000);
@@ -216,9 +297,6 @@ registerUpdaterEvents();
 // Timer — 20-8-2 State Machine
 // ---------------------------------------------------------------------------
 
-/** @readonly @enum {string} */
-const PHASES = ['sit', 'stand', 'move'];
-
 /** Default durations in seconds (production). */
 const DEFAULT_DURATIONS = Object.freeze({
   sit:   1200, // 20 min
@@ -233,7 +311,15 @@ const DEBUG_DURATIONS = Object.freeze({
   move:   2,
 });
 
-/** @type {{ activePhase: string, secondsRemaining: number, phaseDurationSeconds?: number, isRunning: boolean, totalCompletedCycles: number, pendingTransition: null | { id: number, from: string, to: string, startedAt: number } }} */
+const DURATION_SETTING_KEYS = Object.freeze({
+  sit: 'sitDurationMinutes',
+  stand: 'standDurationMinutes',
+  move: 'moveDurationMinutes',
+});
+const MIN_DURATION_MINUTES = 1;
+const MAX_DURATION_MINUTES = 240;
+
+/** @type {{ activePhase: string, secondsRemaining: number, isRunning: boolean, totalCompletedCycles: number, pendingTransition: null | { id: number, from: string, to: string, startedAt: number, followUpAt: number | null, presentationCount: number, lastPresentedAt: number | null } }} */
 let timerState = {
   activePhase: 'sit',
   secondsRemaining: DEFAULT_DURATIONS.sit,
@@ -247,13 +333,23 @@ let nextTransitionId = 0;
 let tickInterval = null;       // setInterval handle
 let targetEpochTime = null;    // Date.now() target for drift correction
 let wasRunningBeforeSuspend = false; // powerMonitor suspend flag
+let reminderFollowUpTimer = null;
+let midnightRolloverTimer = null;
 
 /**
  * Return the duration table currently in effect based on the debugTimer setting.
  * @returns {{ sit: number, stand: number, move: number }}
  */
 function getDurations() {
-  return settings.get('debugTimer') ? DEBUG_DURATIONS : DEFAULT_DURATIONS;
+  if (settings.get('debugTimer')) return DEBUG_DURATIONS;
+  return PHASES.reduce((durations, phase) => {
+    const key = DURATION_SETTING_KEYS[phase];
+    const value = Number(settings.get(key));
+    durations[phase] = Number.isInteger(value) && value >= MIN_DURATION_MINUTES && value <= MAX_DURATION_MINUTES
+      ? value * 60
+      : DEFAULT_DURATIONS[phase];
+    return durations;
+  }, {});
 }
 
 /** Seconds remaining for a given phase at the current debug/prod setting. */
@@ -261,15 +357,66 @@ function phaseDuration(phase) {
   return getDurations()[phase];
 }
 
+function serializeTimerSession() {
+  return {
+    version: 1,
+    activePhase: timerState.activePhase,
+    secondsRemaining: Math.max(0, Math.ceil(Number(timerState.secondsRemaining) || 0)),
+    isRunning: !!timerState.isRunning,
+    targetEpochTime: timerState.isRunning && Number.isFinite(targetEpochTime) ? targetEpochTime : null,
+    pendingTransition: timerState.pendingTransition ? { ...timerState.pendingTransition } : null,
+    savedAt: Date.now(),
+  };
+}
+
+function persistTimerSession() {
+  if (!settings) return;
+  settings.set('timerSession', serializeTimerSession());
+}
+
+function restoreTimerSession(now = Date.now()) {
+  if (!settings) {
+    return restoreTimerSnapshot(null, getDurations(), now, { autoStart: false });
+  }
+  const restored = restoreTimerSnapshot(
+    settings.get('timerSession'),
+    getDurations(),
+    now,
+    { autoStart: !!settings.get('autoStart') }
+  );
+  timerState.activePhase = restored.activePhase;
+  timerState.secondsRemaining = restored.secondsRemaining;
+  timerState.isRunning = restored.isRunning;
+  timerState.pendingTransition = restored.pendingTransition;
+  targetEpochTime = restored.targetEpochTime;
+  return restored;
+}
+
+/**
+ * Master popup switch (v0.4.5). `floatingPopup` only picks the floating
+ * popup style; when `popupNotifications` is explicitly false NO popup
+ * channel (floating window, native toast, in-app popover, follow-up) may
+ * fire. The timer still enters pendingTransition so the mini widget,
+ * tray and play control stay actionable.
+ */
+function popupRemindersEnabled() {
+  return !settings || settings.get('popupNotifications') !== false;
+}
+
 /** Build a plain-object snapshot suitable for IPC transport. */
 function buildSnapshot() {
+  const pending = timerState.pendingTransition;
+  const popupsOn = popupRemindersEnabled();
   return {
     activePhase:        timerState.activePhase,
     secondsRemaining:   timerState.secondsRemaining,
     phaseDurationSeconds: phaseDuration(timerState.activePhase),
     isRunning:          timerState.isRunning,
     totalCompletedCycles: timerState.totalCompletedCycles,
-    pendingTransition: timerState.pendingTransition ? { ...timerState.pendingTransition } : null,
+    pendingTransition: pending ? { ...pending } : null,
+    pendingPrompt: pending && popupsOn
+      ? popupPayloadFor(pending.from, pending.id, pending.presentationCount)
+      : null,
   };
 }
 
@@ -304,6 +451,7 @@ function stopTick() {
 /** Single tick — called every 1 s while running. */
 function tick() {
   if (!timerState.isRunning) return;
+  rolloverCyclesIfNeeded();
 
   // Drift-correct against wall clock.
   const now = Date.now();
@@ -325,19 +473,71 @@ function tick() {
 // -- Always-on-top for mini mode ------------------------------------------
 
 /**
- * Recompute whether the main window should be always-on-top based on
- * the current `miniMode` and `pinMiniOnTop` settings. Mini mode + pin
- * enabled = on top; anything else = normal z-order. Safe to call when
- * the window doesn't exist yet.
+ * Apply the native-window traits of a pinned mini desktop widget. A pinned
+ * mini window is kept above normal windows, hidden from the taskbar, and
+ * restored if Windows minimizes every window (Win+D / Minimize All).
+ * Full mode and unpinned mini mode keep normal taskbar/z-order behavior.
  */
 function applyAlwaysOnTopForCurrentMode() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
-  const mini = currentMiniMode;
-  const pin  = !!settings.get('pinMiniOnTop');
-  const desired = mini && pin;
+  const desired = currentMiniMode && !!settings.get('pinMiniOnTop');
   if (mainWindow.isAlwaysOnTop() !== desired) {
-    mainWindow.setAlwaysOnTop(desired);
+    mainWindow.setAlwaysOnTop(desired, desired ? 'floating' : undefined);
   }
+  if (typeof mainWindow.setSkipTaskbar === 'function') {
+    mainWindow.setSkipTaskbar(desired);
+  }
+}
+
+/** Normalized persisted mini widget shape: 'box' (default) or 'circle'. */
+function getMiniShape() {
+  return settings && settings.get('miniShape') === 'circle' ? 'circle' : 'box';
+}
+
+/** Window size for the current mini shape. Full mode has its own size. */
+function getMiniWindowSize() {
+  return getMiniShape() === 'circle' ? MINI_CIRCLE_SIZE : MINI_BOX_SIZE;
+}
+
+/**
+ * Resize the main window for the current mode and mini shape. Shared by the
+ * window:setMiniMode IPC handler and the miniShape setting reaction so the
+ * window never drifts from the layout the renderer is painting.
+ */
+function applyMainWindowSizeForMode() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const target = currentMiniMode ? getMiniWindowSize() : FULL_WINDOW_SIZE;
+  mainWindow.setResizable(true);
+  mainWindow.setMinimumSize(target.width, target.height);
+  mainWindow.setSize(target.width, target.height, { animate: false });
+  mainWindow.setResizable(false);
+}
+
+function clearWidgetRestoreTimer() {
+  if (widgetRestoreTimer !== null) {
+    clearTimeout(widgetRestoreTimer);
+    widgetRestoreTimer = null;
+  }
+}
+
+function schedulePinnedMiniRestore() {
+  clearWidgetRestoreTimer();
+  widgetRestoreTimer = setTimeout(() => {
+    widgetRestoreTimer = null;
+    if (
+      appIsQuitting
+      || !mainWindow
+      || mainWindow.isDestroyed()
+      || !(currentMiniMode && settings.get('pinMiniOnTop'))
+    ) {
+      return;
+    }
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    mainWindow.showInactive();
+    applyAlwaysOnTopForCurrentMode();
+  }, 80);
 }
 
 // -- Phase transitions -----------------------------------------------------
@@ -351,35 +551,31 @@ function applyAlwaysOnTopForCurrentMode() {
  * @param {string} fromPhase
  * @returns {{ title: string, body: string, confirmLabel: string, snoozeLabel: string, snoozeSeconds: number } | null}
  */
-function buildTransitionCopy(fromPhase) {
-  if (fromPhase === 'sit') {
-    return {
-      title:         i18n.t('popup.sit.title'),
-      body:          i18n.t('popup.sit.body'),
-      confirmLabel:  i18n.t('popup.sit.confirm'),
-      snoozeLabel:   i18n.t('popup.sit.snooze'),
-      snoozeSeconds: 300,
-    };
-  }
-  if (fromPhase === 'stand') {
-    return {
-      title:         i18n.t('popup.stand.title'),
-      body:          i18n.t('popup.stand.body'),
-      confirmLabel:  i18n.t('popup.stand.confirm'),
-      snoozeLabel:   i18n.t('popup.stand.snooze'),
-      snoozeSeconds: 60,
-    };
-  }
-  if (fromPhase === 'move') {
-    return {
-      title:         i18n.t('popup.move.title'),
-      body:          i18n.t('popup.move.body'),
-      confirmLabel:  i18n.t('popup.move.confirm'),
-      snoozeLabel:   i18n.t('popup.move.snooze'),
-      snoozeSeconds: 300,
-    };
-  }
-  return null;
+function buildTransitionCopy(fromPhase, isFollowUp = false) {
+  const snoozeByPhase = { sit: 300, stand: 60, move: 300 };
+  if (!PHASES.includes(fromPhase)) return null;
+  const idx = PHASES.indexOf(fromPhase);
+  const nextPhase = PHASES[(idx + 1) % PHASES.length];
+  const durationKey = DURATION_SETTING_KEYS[nextPhase];
+  const configuredMinutes = Number(settings.get(durationKey));
+  const minutes = Number.isInteger(configuredMinutes)
+    && configuredMinutes >= MIN_DURATION_MINUTES
+    && configuredMinutes <= MAX_DURATION_MINUTES
+    ? configuredMinutes
+    : Math.round(DEFAULT_DURATIONS[nextPhase] / 60);
+  const titleKey = isFollowUp
+    ? `popup.${fromPhase}.followUpTitle`
+    : `popup.${fromPhase}.title`;
+  const bodyKey = isFollowUp
+    ? `popup.${fromPhase}.followUpBody`
+    : `popup.${fromPhase}.body`;
+  return {
+    title:         i18n.t(titleKey),
+    body:          i18n.t(bodyKey, { minutes }),
+    confirmLabel:  i18n.t(`popup.${fromPhase}.confirm`),
+    snoozeLabel:   i18n.t(`popup.${fromPhase}.snooze`),
+    snoozeSeconds: snoozeByPhase[fromPhase],
+  };
 }
 
 /**
@@ -397,28 +593,50 @@ function appendRingBuffer(key, entry, cap) {
   settings.set(key, current);
 }
 
-function todayIsoDate() {
-  return new Date().toISOString().slice(0, 10);
+function rolloverCyclesIfNeeded(now = new Date()) {
+  const today = localDayKey(now);
+  if (settings.get('cyclesDate') === today) return false;
+  timerState.totalCompletedCycles = 0;
+  settings.set('totalCompletedCycles', 0);
+  settings.set('cyclesDate', today);
+  return true;
 }
 
 function loadCyclesFromSettings() {
-  const saved = Number(settings.get('totalCompletedCycles')) || 0;
   const savedDate = settings.get('cyclesDate') || '';
-  const today = todayIsoDate();
-
+  const today = localDayKey();
   if (savedDate === today) {
-    timerState.totalCompletedCycles = saved;
+    timerState.totalCompletedCycles = Number(settings.get('totalCompletedCycles')) || 0;
   } else {
-    timerState.totalCompletedCycles = 0;
-    settings.set('totalCompletedCycles', 0);
-    settings.set('cyclesDate', today);
+    rolloverCyclesIfNeeded();
   }
 }
 
 function incrementCompletedCycles() {
+  rolloverCyclesIfNeeded();
   timerState.totalCompletedCycles += 1;
   settings.set('totalCompletedCycles', timerState.totalCompletedCycles);
-  settings.set('cyclesDate', todayIsoDate());
+  settings.set('cyclesDate', localDayKey());
+}
+
+function clearMidnightRolloverTimer() {
+  if (midnightRolloverTimer !== null) {
+    clearTimeout(midnightRolloverTimer);
+    midnightRolloverTimer = null;
+  }
+}
+
+function scheduleMidnightRollover() {
+  clearMidnightRolloverTimer();
+  const now = new Date();
+  const next = new Date(now.getTime());
+  next.setHours(24, 0, 0, 250);
+  const delay = Math.max(1000, next.getTime() - now.getTime());
+  midnightRolloverTimer = setTimeout(() => {
+    midnightRolloverTimer = null;
+    if (rolloverCyclesIfNeeded()) broadcast();
+    scheduleMidnightRollover();
+  }, delay);
 }
 
 function playSystemSound() {
@@ -448,50 +666,50 @@ function playBundledTransitionSound() {
 /**
  * Visible-window branch: tell the renderer to show its in-app popover.
  */
-function broadcastTransitionPopover(fromPhase, nextPhase, transitionId) {
-  const copy = buildTransitionCopy(fromPhase);
-  if (!copy) return;
-
-  const payload = {
-    id:             transitionId,
-    from:           fromPhase,
-    to:             nextPhase,
-    title:          copy.title,
-    body:           copy.body,
-    confirmLabel:   copy.confirmLabel,
-    snoozeLabel:    copy.snoozeLabel,
-    snoozeSeconds:  copy.snoozeSeconds,
-  };
-
+function broadcastTransitionPopover(fromPhase, nextPhase, transitionId, presentationCount = 1) {
+  const payload = popupPayloadFor(fromPhase, transitionId, presentationCount);
+  if (!payload) return;
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('phase:transition', payload);
   }
 }
 
 /**
- * Hidden-window branch: fire an OS toast with action buttons.
- * Routes the user's action back through the normal transition handlers.
+ * Native notification branch. Returns false synchronously when the platform
+ * cannot create/show a notification so the caller can select a visible fallback.
  */
-function fireOsTransitionToast(fromPhase, transitionId) {
-  if (!Notification.isSupported()) return;
+function fireOsTransitionToast(fromPhase, transitionId, presentationCount = 1, callbacks = {}) {
+  let supported = false;
+  try {
+    supported = Notification.isSupported();
+  } catch (_) {
+    supported = false;
+  }
+  if (!supported) return false;
 
-  const copy = buildTransitionCopy(fromPhase);
-  if (!copy) return;
+  const copy = buildTransitionCopy(fromPhase, presentationCount > 1);
+  if (!copy) return false;
 
-  const audioChimes = !!settings.get('audioChimes');
-
-  const notif = new Notification({
-    title:  copy.title,
-    body:   copy.body,
-    urgency: 'normal',
-    silent: audioChimes ? false : true,
-    actions: [
-      { type: 'button', text: copy.confirmLabel },
-      { type: 'button', text: copy.snoozeLabel  },
-      { type: 'button', text: i18n.t('popup.skip') },
-    ],
-    closeButtonText: i18n.t('popup.dismiss'),
-  });
+  let notif;
+  try {
+    notif = new Notification({
+      title:  copy.title,
+      body:   copy.body,
+      urgency: 'normal',
+      // The app owns the configured chime on every channel. The OS must not
+      // add a second sound on top of it.
+      silent: true,
+      actions: [
+        { type: 'button', text: copy.confirmLabel },
+        { type: 'button', text: copy.snoozeLabel  },
+        { type: 'button', text: i18n.t('popup.skip') },
+      ],
+      closeButtonText: i18n.t('popup.dismiss'),
+    });
+  } catch (err) {
+    log.warn('[transition] native notification construction failed:', err && err.message ? err.message : err);
+    return false;
+  }
 
   // Action button clicks: route to confirm / snooze / skip.
   notif.on('action', (_event, index) => {
@@ -509,56 +727,204 @@ function fireOsTransitionToast(fromPhase, transitionId) {
     advancePhase(transitionId);
   });
 
-  if (audioChimes) {
-    playSystemSound();
+  // Closing or expiring without an action keeps the transition pending and
+  // starts the next follow-up interval from now.
+  notif.on('close', () => {
+    dismissPendingReminder(transitionId);
+  });
+
+  notif.on('failed', () => {
+    if (callbacks.onFailed) callbacks.onFailed();
+  });
+
+  try {
+    notif.show();
+  } catch (err) {
+    log.warn('[transition] native notification show failed:', err && err.message ? err.message : err);
+    return false;
   }
 
-  notif.show();
+  if (callbacks.onShown) callbacks.onShown();
+  return true;
+}
+
+function showFloatingFallback(pending, includeSound, onStillPending) {
+  let played = !includeSound;
+  return showTransitionPopup(
+    pending.from,
+    pending.id,
+    pending.presentationCount,
+    {
+      onReady: () => {
+        if (!played) {
+          played = true;
+          playBundledTransitionSound();
+        }
+      },
+      onFailed: onStillPending,
+    }
+  );
+}
+
+function deliverNativeWithFallback(pending, includeSound) {
+  let played = !includeSound;
+  const ok = fireOsTransitionToast(
+    pending.from,
+    pending.id,
+    pending.presentationCount,
+    {
+      onShown: () => {
+        if (!played) {
+          played = true;
+          playBundledTransitionSound();
+        }
+      },
+      onFailed: () => {
+        if (!transitionIdMatches(pending.id)) return;
+        if (!showFloatingFallback(pending, false)) {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            showMainWindow({ present: false });
+            broadcastTransitionPopover(pending.from, pending.to, pending.id, pending.presentationCount);
+          }
+        }
+      },
+    }
+  );
+  if (ok) return true;
+  if (showFloatingFallback(pending, includeSound)) return true;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    showMainWindow({ present: false });
+    broadcastTransitionPopover(pending.from, pending.to, pending.id, pending.presentationCount);
+    if (!played) playBundledTransitionSound();
+    return true;
+  }
+  return false;
 }
 
 /**
- * Top-level transition dispatcher. Called from `triggerTransition()` with the
- * phase we just left.
+ * Select the delivery channel and assign sound ownership to the main process.
+ * Every branch calls playBundledTransitionSound at most once and native
+ * notifications stay silent.
  */
-function handlePhaseTransition(fromPhase, nextPhase, transitionId) {
-  // Play the selected bundled chime before choosing popup/toast/popover,
-  // so floating popups do not bypass transition audio.
-  playBundledTransitionSound();
+function deliverPendingReminder(pending) {
+  if (!pending) return false;
 
-  // 1. If the floating popup is enabled, always show it. This is the most
-  //    reliable channel because OS notifications can be silenced by Focus
-  //    Assist / Do Not Disturb, and the popup should fire even when the
-  //    main window is currently visible.
+  // Master popup switch off: no floating popup, native toast or in-app
+  // popover. Still play the optional chime once so a pop-up-free reminder
+  // is audible when Notification sound is enabled.
+  if (!popupRemindersEnabled()) {
+    playBundledTransitionSound();
+    return false;
+  }
+
   if (settings.get('floatingPopup')) {
-    showTransitionPopup(fromPhase, transitionId);
-    return;
+    if (showFloatingFallback(pending, true)) return true;
   }
 
-  // In mini mode the in-app popover would cover the small UI, so always
-  // route transitions to the OS toast regardless of window visibility.
   if (settings.get('miniMode')) {
-    fireOsTransitionToast(fromPhase, transitionId);
-    return;
+    if (deliverNativeWithFallback(pending, true)) return true;
   }
 
-  // Try the in-app popover first if the window is currently visible.
-  // `isWindowVisible` flips on show/hide/minimize/restore — see createWindow.
   if (isWindowVisible && mainWindow && !mainWindow.isDestroyed()) {
-    broadcastTransitionPopover(fromPhase, nextPhase, transitionId);
-    return;
+    broadcastTransitionPopover(pending.from, pending.to, pending.id, pending.presentationCount);
+    playBundledTransitionSound();
+    return true;
   }
 
-  fireOsTransitionToast(fromPhase, transitionId);
+  if (deliverNativeWithFallback(pending, true)) return true;
+  if (showFloatingFallback(pending, true)) return true;
+
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    showMainWindow({ present: false });
+    broadcastTransitionPopover(pending.from, pending.to, pending.id, pending.presentationCount);
+    playBundledTransitionSound();
+    return true;
+  }
+  return false;
+}
+
+function transitionIdMatches(transitionId) {
+  return !!timerState.pendingTransition
+    && transitionId !== undefined
+    && transitionId !== null
+    && timerState.pendingTransition.id === transitionId;
+}
+
+function pendingActionAuthorized(transitionId, trusted) {
+  if (!timerState.pendingTransition) return false;
+  if (transitionId !== undefined && transitionId !== null) {
+    return transitionIdMatches(transitionId);
+  }
+  return !!trusted;
+}
+
+function clearReminderFollowUpTimer() {
+  if (reminderFollowUpTimer !== null) {
+    clearTimeout(reminderFollowUpTimer);
+    reminderFollowUpTimer = null;
+  }
+}
+
+function schedulePendingFollowUp() {
+  clearReminderFollowUpTimer();
+  const pending = timerState.pendingTransition;
+  if (!pending) return;
+  // No follow-up popups when the master popup switch is off.
+  if (!popupRemindersEnabled()) {
+    if (pending.followUpAt !== null) {
+      pending.followUpAt = null;
+      persistTimerSession();
+    }
+    return;
+  }
+  const intervalMs = getFollowUpIntervalMs(settings.getAll(), pending.from);
+  if (!intervalMs) {
+    pending.followUpAt = null;
+    persistTimerSession();
+    return;
+  }
+  const now = Date.now();
+  if (!Number.isFinite(Number(pending.followUpAt))) {
+    pending.followUpAt = now + intervalMs;
+  }
+  const delay = Math.max(0, Number(pending.followUpAt) - now);
+  reminderFollowUpTimer = setTimeout(() => {
+    reminderFollowUpTimer = null;
+    if (timerState.pendingTransition && timerState.pendingTransition.id === pending.id) {
+      presentPendingReminder('follow-up');
+    }
+  }, delay);
+}
+
+function presentPendingReminder(reason = 'transition') {
+  const pending = timerState.pendingTransition;
+  if (!pending) return false;
+
+  const now = Date.now();
+  pending.presentationCount = (Number(pending.presentationCount) || 0) + 1;
+  pending.lastPresentedAt = now;
+  const intervalMs = getFollowUpIntervalMs(settings.getAll(), pending.from);
+  pending.followUpAt = intervalMs ? now + intervalMs : null;
+
+  persistTimerSession();
+  schedulePendingFollowUp();
+  broadcast();
+  deliverPendingReminder(pending);
+  return true;
 }
 
 /**
- * Snooze the current phase by adding seconds to its countdown. The next
- * tick will pick up the new target epoch automatically.
+ * A prompt was dismissed/expired without an answer. Keep the transition
+ * pending and schedule the next follow-up instead of advancing or snoozing.
  */
-function transitionIdMatches(transitionId) {
-  if (transitionId !== undefined && transitionId !== null) {
-    return !!timerState.pendingTransition && timerState.pendingTransition.id === transitionId;
-  }
+function dismissPendingReminder(transitionId) {
+  if (!transitionIdMatches(transitionId)) return false;
+  const pending = timerState.pendingTransition;
+  const intervalMs = getFollowUpIntervalMs(settings.getAll(), pending.from);
+  pending.followUpAt = intervalMs ? Date.now() + intervalMs : null;
+  persistTimerSession();
+  schedulePendingFollowUp();
+  broadcast();
   return true;
 }
 
@@ -581,18 +947,28 @@ function triggerTransition(fromPhase) {
     from: fromPhase,
     to: nextPhase,
     startedAt: Date.now(),
+    followUpAt: null,
+    presentationCount: 0,
+    lastPresentedAt: null,
   };
 
-  handlePhaseTransition(fromPhase, nextPhase, transitionId);
-  broadcast();
+  presentPendingReminder('transition');
 }
 
-function snoozeTimer(seconds, transitionId) {
+function snoozeTimer(seconds, transitionId, { trusted = false } = {}) {
   if (!Number.isFinite(seconds) || seconds <= 0) return false;
-  if (timerState.pendingTransition && !transitionIdMatches(transitionId)) return false;
+  const pending = timerState.pendingTransition;
+  if (pending) {
+    if (!pendingActionAuthorized(transitionId, trusted)) return false;
+  } else {
+    if (transitionId !== undefined && transitionId !== null) return false;
+    if (!trusted) return false;
+  }
 
-  const phase = timerState.pendingTransition ? timerState.pendingTransition.from : timerState.activePhase;
-  if (timerState.pendingTransition) {
+  const phase = pending ? pending.from : timerState.activePhase;
+  if (pending) {
+    clearReminderFollowUpTimer();
+    closeTransitionPopup();
     timerState.pendingTransition = null;
     timerState.activePhase = phase;
     timerState.isRunning = false;
@@ -602,6 +978,7 @@ function snoozeTimer(seconds, transitionId) {
   appendRingBuffer('snoozes', { ts: Date.now(), seconds, phase }, 200);
   if (timerState.isRunning) {
     targetEpochTime = Date.now() + timerState.secondsRemaining * 1000;
+    persistTimerSession();
     broadcast();
   } else {
     playTimer();
@@ -618,10 +995,14 @@ function logConfirmation(phase) {
   appendRingBuffer('confirmations', { phase, ts: Date.now() }, 200);
 }
 
-function advancePhase(transitionId) {
-  if (!transitionIdMatches(transitionId)) return;
-
+function advancePhase(transitionId, { trusted = false } = {}) {
   const pending = timerState.pendingTransition;
+  if (pending) {
+    if (!pendingActionAuthorized(transitionId, trusted)) return false;
+  } else if ((transitionId !== undefined && transitionId !== null) || !trusted) {
+    return false;
+  }
+
   const from = pending ? pending.from : timerState.activePhase;
   const nextPhase = pending
     ? pending.to
@@ -631,21 +1012,29 @@ function advancePhase(transitionId) {
     incrementCompletedCycles();
   }
 
+  clearReminderFollowUpTimer();
+  if (pending) closeTransitionPopup();
   timerState.pendingTransition = null;
   timerState.activePhase = nextPhase;
   timerState.secondsRemaining = phaseDuration(timerState.activePhase);
   timerState.isRunning = false;
   stopTick();
   playTimer();
+  return true;
 }
 
 // -- Public controls -------------------------------------------------------
 
 function playTimer() {
+  if (timerState.pendingTransition) {
+    presentPendingReminder('play-attempt');
+    return;
+  }
   if (timerState.isRunning) return;
   timerState.isRunning = true;
   targetEpochTime = Date.now() + timerState.secondsRemaining * 1000;
   startTick();
+  persistTimerSession();
   broadcast();
 }
 
@@ -653,10 +1042,18 @@ function pauseTimer() {
   if (!timerState.isRunning) return;
   timerState.isRunning = false;
   stopTick();
+  persistTimerSession();
   broadcast();
 }
 
 function togglePlayPause() {
+  // While a phase transition is pending the mini widget shows the next
+  // action (Sit Now / Stand Now / Move Now). Clicking the ring or the play
+  // control then confirms that action and starts the next countdown.
+  if (timerState.pendingTransition) {
+    confirmTransition(timerState.pendingTransition.id, { trusted: true });
+    return;
+  }
   if (timerState.isRunning) {
     pauseTimer();
   } else {
@@ -664,21 +1061,25 @@ function togglePlayPause() {
   }
 }
 
-function confirmTransition(transitionId) {
-  const hasPending = !!timerState.pendingTransition;
-  if (hasPending && !transitionIdMatches(transitionId)) return false;
-  const phase = hasPending ? timerState.pendingTransition.to : timerState.activePhase;
+function confirmTransition(transitionId, { trusted = false } = {}) {
+  const pending = timerState.pendingTransition;
+  if (pending) {
+    if (!pendingActionAuthorized(transitionId, trusted)) return false;
+  } else if ((transitionId !== undefined && transitionId !== null) || !trusted) {
+    return false;
+  }
+  const phase = pending ? pending.to : timerState.activePhase;
   logConfirmation(phase);
-  if (hasPending) {
-    advancePhase(transitionId);
+  if (pending) {
+    return advancePhase(transitionId, { trusted });
   } else {
     broadcast();
   }
   return true;
 }
 
-function skipPhase(transitionId) {
-  advancePhase(transitionId);
+function skipPhase(transitionId, options = {}) {
+  return advancePhase(transitionId, options);
 }
 
 function resetPhase() {
@@ -687,6 +1088,9 @@ function resetPhase() {
   // flip `isRunning`. Force the state to stopped before `playTimer()` so a
   // reset from an already-running timer can start a fresh interval instead of
   // returning early because `isRunning` was still true.
+  clearReminderFollowUpTimer();
+  nextTransitionId += 1;
+  closeTransitionPopup();
   timerState.pendingTransition = null;
   stopTick();
   timerState.isRunning = false;
@@ -706,6 +1110,14 @@ function applyDurationSetting() {
   broadcast();
 }
 
+function normalizeDurationMinutes(value) {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < MIN_DURATION_MINUTES || number > MAX_DURATION_MINUTES) {
+    return null;
+  }
+  return number;
+}
+
 // ---------------------------------------------------------------------------
 // Power-monitor hooks (suspend / resume)
 // ---------------------------------------------------------------------------
@@ -714,20 +1126,37 @@ function registerPowerHandlers() {
   powerMonitor.on('suspend', () => {
     if (timerState.isRunning) {
       wasRunningBeforeSuspend = true;
-      // Keep the absolute target so elapsed sleep time is consumed on resume.
-      // Chromium timers stop during suspend, but Date.now() continues.
       clearTickInterval();
+      // Sleep pauses a running countdown. Freeze the remaining seconds and
+      // clear the old target so a long sleep cannot create a stale reminder.
+      const remaining = freezeRemainingSeconds(targetEpochTime, Date.now());
+      if (remaining !== null) timerState.secondsRemaining = Math.max(1, remaining);
+      timerState.isRunning = false;
+      targetEpochTime = null;
+      persistTimerSession();
+    } else if (timerState.pendingTransition) {
+      // The OS may deliver a late timeout on wake. Reconcile explicitly on
+      // resume so a pending follow-up is shown at most once.
+      clearReminderFollowUpTimer();
     }
   });
 
   powerMonitor.on('resume', () => {
     const shouldResume = wasRunningBeforeSuspend;
     wasRunningBeforeSuspend = false;
-    if (shouldResume) {
-      // Reconcile immediately. This may trigger a transition that elapsed
-      // while the machine was asleep; otherwise restart the one-second tick.
-      tick();
-      if (timerState.isRunning) startTick();
+    if (shouldResume && !timerState.pendingTransition) {
+      timerState.isRunning = true;
+      targetEpochTime = resumeTargetEpochTime(timerState.secondsRemaining, Date.now());
+      startTick();
+      persistTimerSession();
+      broadcast();
+    } else if (timerState.pendingTransition) {
+      const pending = timerState.pendingTransition;
+      if (Number.isFinite(Number(pending.followUpAt)) && Number(pending.followUpAt) <= Date.now()) {
+        presentPendingReminder('resume');
+      } else {
+        schedulePendingFollowUp();
+      }
     }
   });
 }
@@ -741,8 +1170,8 @@ const POPUP_WIDTH  = 340;
 const POPUP_HEIGHT = 180;
 const POPUP_MARGIN = 24;
 
-function popupPayloadFor(fromPhase, transitionId) {
-  const copy = buildTransitionCopy(fromPhase);
+function popupPayloadFor(fromPhase, transitionId, presentationCount = 1) {
+  const copy = buildTransitionCopy(fromPhase, presentationCount > 1);
   if (!copy) return null;
   const idx = PHASES.indexOf(fromPhase);
   const nextPhase = PHASES[(idx + 1) % PHASES.length];
@@ -755,6 +1184,7 @@ function popupPayloadFor(fromPhase, transitionId) {
     confirmLabel:  copy.confirmLabel,
     snoozeLabel:   copy.snoozeLabel,
     snoozeSeconds: copy.snoozeSeconds,
+    presentationCount,
   };
 }
 
@@ -775,9 +1205,9 @@ function positionPopupAtBottomRight(win) {
  * payload into it. If a popup is already open, dismiss it first to
  * avoid stacking duplicates on rapid back-to-back transitions.
  */
-function showTransitionPopup(fromPhase, transitionId) {
-  const payload = popupPayloadFor(fromPhase, transitionId);
-  if (!payload) return;
+function showTransitionPopup(fromPhase, transitionId, presentationCount = 1, callbacks = {}) {
+  const payload = popupPayloadFor(fromPhase, transitionId, presentationCount);
+  if (!payload) return false;
 
   // Close any existing popup so we always show exactly one at a time.
   if (popupWindow && !popupWindow.isDestroyed()) {
@@ -786,46 +1216,72 @@ function showTransitionPopup(fromPhase, transitionId) {
     popupWindow = null;
   }
 
-  popupWindow = new BrowserWindow({
-    width:  POPUP_WIDTH,
-    height: POPUP_HEIGHT,
-    resizable: false,
-    movable: true,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    frame: false,
-    transparent: true,
-    alwaysOnTop: true,
-    skipTaskbar: true,
-    focusable: true,
-    show: false,
-    backgroundColor: '#00000000',
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      preload: path.join(__dirname, 'preload.js'),
-    },
-  });
-
-  popupWindow.setAlwaysOnTop(true, 'floating');
-  popupWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-
-  popupWindow.loadFile(path.join(__dirname, 'popup.html'));
-
-  popupWindow.once('ready-to-show', () => {
-    positionPopupAtBottomRight(popupWindow);
-    popupWindow.showInactive(); // don't steal focus from the user's current app
-    popupWindow.webContents.send('phase:transition', payload);
-  });
-
-  popupWindow.on('closed', () => {
+  let win;
+  try {
+    win = new BrowserWindow({
+      width:  POPUP_WIDTH,
+      height: POPUP_HEIGHT,
+      resizable: false,
+      movable: true,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      frame: false,
+      transparent: true,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      focusable: true,
+      show: false,
+      backgroundColor: '#00000000',
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, 'preload.js'),
+      },
+    });
+    popupWindow = win;
+    win.setAlwaysOnTop(true, 'floating');
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    win.loadFile(path.join(__dirname, 'popup.html'));
+  } catch (err) {
+    log.warn('[transition] floating popup creation failed:', err && err.message ? err.message : err);
     popupWindow = null;
+    return false;
+  }
+
+  let ready = false;
+  let failed = false;
+  const fail = () => {
+    if (ready || failed) return;
+    failed = true;
+    if (popupWindow === win) popupWindow = null;
+    if (callbacks.onFailed) callbacks.onFailed();
+  };
+
+  win.once('ready-to-show', () => {
+    if (failed || win.isDestroyed()) return;
+    ready = true;
+    positionPopupAtBottomRight(win);
+    win.showInactive(); // don't steal focus from the user's current app
+    win.webContents.send('phase:transition', payload);
+    if (callbacks.onReady) callbacks.onReady();
   });
+
+  win.webContents.once && win.webContents.once('did-fail-load', fail);
+
+  win.on('closed', () => {
+    if (popupWindow === win) popupWindow = null;
+    // Alt+F4 or another native close bypasses the renderer button. Re-arm the
+    // follow-up if the same transition is still pending.
+    if (!ready) fail();
+  });
+
+  return true;
 }
 
 function closeTransitionPopup() {
   if (popupWindow && !popupWindow.isDestroyed()) {
+    try { popupWindow.removeAllListeners('closed'); } catch (_) {}
     popupWindow.close();
   }
   popupWindow = null;
@@ -859,6 +1315,10 @@ function cleanupLegacyLoginItemEntries(loginItemPath) {
 }
 
 function applyLaunchOnBootSetting() {
+  if (!SUPPORTS_LOGIN_ITEM) {
+    log.info(`[startup] launch on boot is not supported on ${PLATFORM}`);
+    return;
+  }
   const enabled = !!settings.get('launchOnBoot');
   const loginItemPath = getLoginItemPath();
 
@@ -942,6 +1402,10 @@ function applyLanguageSetting(code) {
 }
 
 function registerIpcHandlers() {
+  const isTrustedSender = (event) => {
+    return !!(event && mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents);
+  };
+
   // -- Settings ---------------------------------------------------------------
 
   ipcMain.handle('settings:getAll', () => {
@@ -953,6 +1417,29 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('settings:set', (_event, key, value) => {
+    if (Object.values(DURATION_SETTING_KEYS).includes(key)) {
+      const normalized = normalizeDurationMinutes(value);
+      if (normalized === null) {
+        throw new Error(`Invalid duration for ${key}; expected an integer from ${MIN_DURATION_MINUTES} to ${MAX_DURATION_MINUTES}`);
+      }
+      value = normalized;
+    }
+    if (Object.values(FOLLOW_UP_SETTING_KEYS).includes(key)) {
+      const normalized = normalizeFollowUpMinutes(value);
+      if (normalized === null) {
+        throw new Error(`Invalid follow-up interval for ${key}; expected an integer from ${MIN_FOLLOW_UP_MINUTES} to ${MAX_FOLLOW_UP_MINUTES}`);
+      }
+      value = normalized;
+    }
+    if (key === 'reminderRepeatsEnabled' && typeof value !== 'boolean') {
+      throw new Error('reminderRepeatsEnabled must be a boolean');
+    }
+    if (key === 'popupNotifications' && typeof value !== 'boolean') {
+      throw new Error('popupNotifications must be a boolean');
+    }
+    if (key === 'miniShape' && value !== 'box' && value !== 'circle') {
+      throw new Error('miniShape must be box or circle');
+    }
     settings.set(key, value);
 
     // React to theme changes immediately.
@@ -964,14 +1451,53 @@ function registerIpcHandlers() {
     }
 
     // React to debug timer toggle — update durations instantly.
-    if (key === 'debugTimer') {
+    if (key === 'debugTimer' || Object.values(DURATION_SETTING_KEYS).includes(key)) {
       applyDurationSetting();
+    }
+
+    // Re-arm an already-pending reminder with the new cadence immediately.
+    if (
+      key === 'reminderRepeatsEnabled'
+      || Object.values(FOLLOW_UP_SETTING_KEYS).includes(key)
+    ) {
+      const pending = timerState.pendingTransition;
+      if (pending) {
+        const intervalMs = getFollowUpIntervalMs(settings.getAll(), pending.from);
+        pending.followUpAt = intervalMs ? Date.now() + intervalMs : null;
+        persistTimerSession();
+        schedulePendingFollowUp();
+        broadcast();
+      }
     }
 
     // React to mini-mode toggle or the pin-mini-on-top toggle by
     // recomputing always-on-top from the current settings.
     if (key === 'miniMode' || key === 'pinMiniOnTop') {
       applyAlwaysOnTopForCurrentMode();
+    }
+
+    // Shape change: the renderer swaps its layout class; the main process
+    // resizes the window immediately when mini mode is active.
+    if (key === 'miniShape') {
+      windowDragOrigin = null;
+      if (currentMiniMode) applyMainWindowSizeForMode();
+    }
+
+    // Master popup switch: turning it off while a reminder is pending stops
+    // follow-ups and closes open popups; turning it on re-presents it.
+    if (key === 'popupNotifications') {
+      const pending = timerState.pendingTransition;
+      if (pending) {
+        if (value === false) {
+          clearReminderFollowUpTimer();
+          pending.followUpAt = null;
+          persistTimerSession();
+          closeTransitionPopup();
+          broadcast();
+        } else {
+          presentPendingReminder('popup-enabled');
+        }
+      }
     }
 
     // Keep OS login-item state in sync with the persisted setting.
@@ -1031,8 +1557,8 @@ function registerIpcHandlers() {
     return buildSnapshot();
   });
 
-  ipcMain.handle('timer:skip', (_event, transitionId) => {
-    skipPhase(transitionId);
+  ipcMain.handle('timer:skip', (event, transitionId) => {
+    skipPhase(transitionId, { trusted: isTrustedSender(event) });
     return buildSnapshot();
   });
 
@@ -1049,8 +1575,8 @@ function registerIpcHandlers() {
    * v0.2.4: returns { ok, snapshot } so renderers can distinguish a
    * successful confirm from a stale-transitionId no-op.
    */
-  ipcMain.handle('timer:confirm', (_event, transitionId) => {
-    const ok = confirmTransition(transitionId);
+  ipcMain.handle('timer:confirm', (event, transitionId) => {
+    const ok = confirmTransition(transitionId, { trusted: isTrustedSender(event) });
     return { ok, snapshot: buildSnapshot() };
   });
 
@@ -1059,8 +1585,8 @@ function registerIpcHandlers() {
    * merit-time to prevent runaway stacks.
    * v0.2.4: returns { ok, snapshot } for stale-ID detection.
    */
-  ipcMain.handle('timer:snooze', (_event, seconds, transitionId) => {
-    const ok = snoozeTimer(seconds, transitionId);
+  ipcMain.handle('timer:snooze', (event, seconds, transitionId) => {
+    const ok = snoozeTimer(seconds, transitionId, { trusted: isTrustedSender(event) });
     return { ok, snapshot: buildSnapshot() };
   });
 
@@ -1069,12 +1595,8 @@ function registerIpcHandlers() {
    * pending (toasts auto-dismiss on the OS side, but this lets the
    * renderer tear down popover UI immediately without waiting).
    */
-  ipcMain.handle('timer:dismissTransition', () => {
-    const pending = timerState.pendingTransition;
-    if (!pending) return { ok: true, snoozed: false };
-    const copy = buildTransitionCopy(pending.from);
-    const seconds = copy && copy.snoozeSeconds ? copy.snoozeSeconds : 300;
-    return { ok: snoozeTimer(seconds, pending.id), snoozed: true };
+  ipcMain.handle('timer:dismissTransition', (_event, transitionId) => {
+    return { ok: dismissPendingReminder(transitionId), snoozed: false };
   });
 
   // -- System sound ----------------------------------------------------------
@@ -1096,24 +1618,44 @@ function registerIpcHandlers() {
     return app.getVersion();
   });
 
-  /** Manually check for app updates (NSIS-installed builds only). */
+  ipcMain.handle('app:getCapabilities', () => {
+    const updateKind = getCurrentSelfUpdateKind();
+    return {
+      platform: PLATFORM,
+      launchOnBoot: SUPPORTS_LOGIN_ITEM,
+      autoUpdate: updateKind !== null,
+      updateKind: updateKind || 'manual',
+    };
+  });
+
+  /** Manually check for app updates (NSIS installer / Linux AppImage). */
   ipcMain.handle('update:checkNow', () => {
     return checkForUpdates('manual');
   });
 
-  /** Report whether the current process can self-update. Portable builds cannot. */
+  /** Report whether the current process can self-update. */
   ipcMain.handle('update:getStatus', () => {
+    const updateKind = getCurrentSelfUpdateKind();
     return {
       ok: true,
       version: app.getVersion(),
       packaged: app.isPackaged,
+      supported: updateKind !== null,
+      updateKind: updateKind || 'manual',
+      platform: PLATFORM,
       checking: updateCheckInProgress,
       downloadedVersion: updateDownloadedVersion,
       skippedVersion: updateSkippedVersion,
       provider: 'github',
       owner: 'xenstar',
       repo: 'sitstandgo',
-      note: 'Auto-update works only for NSIS-installed builds. Portable builds must be updated manually.',
+      note: updateKind === 'nsis'
+        ? 'Automatic updates are available for this installed Windows build.'
+        : updateKind === 'appimage'
+          ? 'Automatic updates are available for this AppImage build.'
+          : updateKind === 'mac'
+            ? 'Automatic updates are available for this signed macOS build.'
+          : 'Use GitHub Releases to update this build manually.',
     };
   });
 
@@ -1138,13 +1680,10 @@ function registerIpcHandlers() {
   // -- Window mode ---------------------------------------------------------
 
   /**
-   * Resize the main window between full (380x540) and mini (130x110) layouts.
-   * The mini widget is a compact horizontal pill: 88px ring on the left,
-   * a vertical column of four 24px window-control buttons on the right, with
-   * an 8px horizontal gutter between them. The shallow height (110px) is the
-   * tightest form factor that still keeps the time text readable, and the
-   * narrow width (130px) collapses the dead zone that used to sit between
-   * the ring and the dot column.
+   * Resize the main window between full (380x540) and mini layouts.
+   * v0.4.7 compact mini sizes: Box is a 120x100 horizontal pill (82px ring
+   * on the left, column of five 18px window-control buttons on the right),
+   * Circle is a 96x96 square window holding an 88px disc.
    *
    * Because the window is created with `resizable: false`, we must briefly
    * flip it to `resizable: true` before calling `setSize` + `setMinimumSize`,
@@ -1156,20 +1695,13 @@ function registerIpcHandlers() {
   ipcMain.handle('window:setMiniMode', (_event, on) => {
     if (!mainWindow || mainWindow.isDestroyed()) return { ok: false };
     const mini = !!on;
-    const target = mini
-      ? { width: 130, height: 110 }
-      : { width: 380, height: 540 };
-
-    mainWindow.setResizable(true);
-    mainWindow.setMinimumSize(target.width, target.height);
-    mainWindow.setSize(target.width, target.height, { animate: false });
-    mainWindow.setResizable(false);
     currentMiniMode = mini;
+    applyMainWindowSizeForMode();
 
     // Re-evaluate always-on-top after the mini/full transition.
     applyAlwaysOnTopForCurrentMode();
 
-    return { ok: true, mini };
+    return { ok: true, mini, shape: getMiniShape() };
   });
 
   /**
@@ -1179,6 +1711,10 @@ function registerIpcHandlers() {
    */
   ipcMain.handle('window:minimize', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return { ok: false };
+    // The user explicitly asked the widget to minimize. Let this one through
+    // without the pinned-widget restore guard.
+    clearWidgetRestoreTimer();
+    suppressWidgetRestoreUntil = Date.now() + 1000;
     mainWindow.minimize();
     return { ok: true };
   });
@@ -1190,8 +1726,46 @@ function registerIpcHandlers() {
    */
   ipcMain.handle('window:setAlwaysOnTop', (_event, on) => {
     if (!mainWindow || mainWindow.isDestroyed()) return { ok: false };
-    mainWindow.setAlwaysOnTop(currentMiniMode && !!on);
+    const desired = currentMiniMode && !!on;
+    mainWindow.setAlwaysOnTop(desired, desired ? 'floating' : undefined);
     return { ok: true, alwaysOnTop: mainWindow.isAlwaysOnTop() };
+  });
+
+  /**
+   * Circle-mode drag-to-move (v0.4.6). The main process owns the cursor
+   * position: the renderer only reports pointerdown / moved / pointerup and
+   * main moves the window by the system-cursor delta from the drag start.
+   * This works the same on Windows, macOS and Linux and never needs a
+   * `-webkit-app-region: drag` area (which swallowed button clicks).
+   */
+  ipcMain.handle('window:dragStart', () => {
+    if (!mainWindow || mainWindow.isDestroyed() || !currentMiniMode || getMiniShape() !== 'circle') {
+      windowDragOrigin = null;
+      return { ok: false };
+    }
+    const cursor = screen.getCursorScreenPoint();
+    const bounds = mainWindow.getBounds();
+    windowDragOrigin = {
+      cursorX: Number(cursor.x) || 0,
+      cursorY: Number(cursor.y) || 0,
+      windowX: Number(bounds.x) || 0,
+      windowY: Number(bounds.y) || 0,
+    };
+    return { ok: true };
+  });
+
+  ipcMain.handle('window:dragMove', () => {
+    if (!windowDragOrigin || !mainWindow || mainWindow.isDestroyed()) return { ok: false };
+    const cursor = screen.getCursorScreenPoint();
+    const x = Math.round(windowDragOrigin.windowX + ((Number(cursor.x) || 0) - windowDragOrigin.cursorX));
+    const y = Math.round(windowDragOrigin.windowY + ((Number(cursor.y) || 0) - windowDragOrigin.cursorY));
+    mainWindow.setPosition(x, y, false);
+    return { ok: true, x, y };
+  });
+
+  ipcMain.handle('window:dragEnd', () => {
+    windowDragOrigin = null;
+    return { ok: true };
   });
 
   // -- Floating popup ------------------------------------------------------
@@ -1257,7 +1831,7 @@ function registerIpcHandlers() {
 // Tray
 // ---------------------------------------------------------------------------
 
-function showMainWindow() {
+function showMainWindow({ present = true } = {}) {
   if (!mainWindow || mainWindow.isDestroyed()) {
     createWindow();
     return;
@@ -1268,6 +1842,10 @@ function showMainWindow() {
   }
   mainWindow.show();
   mainWindow.focus();
+  applyAlwaysOnTopForCurrentMode();
+  if (present && timerState.pendingTransition) {
+    presentPendingReminder('window-open');
+  }
 }
 
 function toggleMainWindow() {
@@ -1288,6 +1866,41 @@ function toggleMainWindow() {
 }
 
 function buildTrayMenu() {
+  const pending = timerState.pendingTransition;
+  if (pending) {
+    const copy = buildTransitionCopy(pending.from, pending.presentationCount > 1);
+    return Menu.buildFromTemplate([
+      {
+        label: i18n.t('tray.open'),
+        click: () => showMainWindow(),
+      },
+      {
+        label: copy.confirmLabel,
+        click: () => confirmTransition(undefined, { trusted: true }),
+      },
+      {
+        label: copy.snoozeLabel,
+        click: () => snoozeTimer(copy.snoozeSeconds, undefined, { trusted: true }),
+      },
+      {
+        label: i18n.t('tray.skipPhase'),
+        click: () => skipPhase(undefined, { trusted: true }),
+      },
+      {
+        label: i18n.t('tray.resetPhase'),
+        click: () => resetPhase(),
+      },
+      { type: 'separator' },
+      {
+        label: i18n.t('tray.quit'),
+        click: () => {
+          appIsQuitting = true;
+          app.quit();
+        },
+      },
+    ]);
+  }
+
   const playPauseLabel = timerState.isRunning
     ? i18n.t('tray.pause')
     : i18n.t('tray.play');
@@ -1295,7 +1908,7 @@ function buildTrayMenu() {
   return Menu.buildFromTemplate([
     {
       label: i18n.t('tray.open'),
-      click: showMainWindow,
+      click: () => showMainWindow(),
     },
     {
       label: playPauseLabel,
@@ -1303,7 +1916,7 @@ function buildTrayMenu() {
     },
     {
       label: i18n.t('tray.skipPhase'),
-      click: () => skipPhase(),
+      click: () => skipPhase(undefined, { trusted: true }),
     },
     {
       label: i18n.t('tray.resetPhase'),
@@ -1325,14 +1938,31 @@ function updateTray(snapshot = buildSnapshot()) {
 
   const phaseKey = `phase.${snapshot.activePhase}`;
   const phase = i18n.t(phaseKey);
-  const status = snapshot.isRunning ? i18n.t('status.running') : i18n.t('status.paused');
-  tray.setToolTip(i18n.t('tray.tooltip', { phase, status }));
+  const pending = snapshot.pendingTransition;
+  let status;
+  if (pending) {
+    status = i18n.t('status.actionNeeded');
+    const copy = buildTransitionCopy(pending.from, pending.presentationCount > 1);
+    tray.setToolTip(i18n.t('tray.tooltipPending', { prompt: copy.title, status }));
+  } else {
+    status = snapshot.isRunning ? i18n.t('status.running') : i18n.t('status.paused');
+    tray.setToolTip(i18n.t('tray.tooltip', { phase, status }));
+  }
   tray.setContextMenu(buildTrayMenu());
 }
 
 function createTray() {
   const iconPath = path.join(__dirname, 'assets', 'tray-icon.png');
-  const icon = nativeImage.createFromPath(iconPath);
+  let icon = nativeImage.createFromPath(iconPath);
+  if (PLATFORM === 'darwin') {
+    const templatePath = path.join(__dirname, 'assets', 'tray-iconTemplate.png');
+    const templateIcon = nativeImage.createFromPath(templatePath);
+    if (!templateIcon.isEmpty()) icon = templateIcon;
+    icon.setTemplateImage(true);
+  }
+  if (icon.isEmpty()) {
+    throw new Error(`Tray icon could not be loaded: ${iconPath}`);
+  }
   tray = new Tray(icon);
   tray.setToolTip(i18n.t('app.brand'));
   tray.on('click', toggleMainWindow);
@@ -1352,8 +1982,8 @@ function createWindow() {
   // initial app launch is always full mode.
   const isMini = false;
   currentMiniMode = isMini;
-  const winW = isMini ? 130 : 380;
-  const winH = isMini ? 110 : 540;
+  const winW = isMini ? MINI_BOX_SIZE.width : 380;
+  const winH = isMini ? MINI_BOX_SIZE.height : 540;
 
   // Both modes are frameless. The OS title bar was ~30px tall and pushed
   // the ring content down + added ~30px to the OS window dimensions (so a
@@ -1409,8 +2039,18 @@ function createWindow() {
   // transition dispatcher so we always pick the right channel.
   mainWindow.on('show',    () => { isWindowVisible = true;  });
   mainWindow.on('hide',    () => { isWindowVisible = false; });
-  mainWindow.on('minimize',() => { isWindowVisible = false; });
-  mainWindow.on('restore', () => { isWindowVisible = true;  });
+  mainWindow.on('minimize',() => {
+    isWindowVisible = false;
+    const explicitWidgetMinimize = Date.now() <= suppressWidgetRestoreUntil;
+    if (!explicitWidgetMinimize && currentMiniMode && settings.get('pinMiniOnTop')) {
+      schedulePinnedMiniRestore();
+    }
+  });
+  mainWindow.on('restore', () => {
+    clearWidgetRestoreTimer();
+    isWindowVisible = true;
+    applyAlwaysOnTopForCurrentMode();
+  });
   mainWindow.on('focus',   () => { isWindowVisible = true;  });
   mainWindow.on('blur',    () => { /* keep current — hidden != blurred */ });
 
@@ -1425,7 +2065,9 @@ function createWindow() {
 // ---------------------------------------------------------------------------
 
 app.whenReady().then(() => {
-  app.setAppUserModelId('com.sitstandgo.app');
+  if (PLATFORM === 'win32') {
+    app.setAppUserModelId('com.sitstandgo.app');
+  }
 
   if (process.platform === 'darwin' && app.dock) {
     app.dock.hide();
@@ -1433,6 +2075,7 @@ app.whenReady().then(() => {
 
   settings = new SettingsStore(app.getPath('userData'));
   loadCyclesFromSettings();
+  const restored = restoreTimerSession();
   nativeTheme.themeSource = settings.get('theme');
 
   // Initialise i18n BEFORE any IPC handlers register or any UI surface
@@ -1450,8 +2093,21 @@ app.whenReady().then(() => {
   createWindow();
   createTray();
   scheduleUpdateChecks();
+  scheduleMidnightRollover();
 
-  if (settings.get('autoStart')) {
+  if (restored.shouldStartRunning) {
+    startTick();
+  } else if (restored.overduePhase) {
+    setTimeout(() => {
+      if (!timerState.pendingTransition && !timerState.isRunning) {
+        triggerTransition(restored.overduePhase);
+      }
+    }, 500);
+  } else if (restored.shouldPresentPending) {
+    setTimeout(() => {
+      if (timerState.pendingTransition) presentPendingReminder('startup');
+    }, 500);
+  } else if (!restored.restored && settings.get('autoStart')) {
     playTimer();
   }
 
@@ -1471,6 +2127,76 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   appIsQuitting = true;
+  clearWidgetRestoreTimer();
+  persistTimerSession();
+  clearReminderFollowUpTimer();
+  clearMidnightRolloverTimer();
   stopTick();
   closeTransitionPopup();
 });
+
+// Test-only handles. Electron ignores `module.exports` for the main entrypoint,
+// while Node's integration tests can drive the same state machine with mocked
+// Electron APIs.
+module.exports.__test = {
+  get settings() { return settings; },
+  get timerState() { return timerState; },
+  get mainWindow() { return mainWindow; },
+  get popupWindow() { return popupWindow; },
+  get targetEpochTime() { return targetEpochTime; },
+  set targetEpochTime(value) { targetEpochTime = value; },
+  get isWindowVisible() { return isWindowVisible; },
+  set isWindowVisible(value) { isWindowVisible = !!value; },
+  get nextTransitionId() { return nextTransitionId; },
+  functions: {
+    buildSnapshot,
+    buildTransitionCopy,
+    popupPayloadFor,
+    triggerTransition,
+    presentPendingReminder,
+    dismissPendingReminder,
+    confirmTransition,
+    snoozeTimer,
+    skipPhase,
+    resetPhase,
+    playTimer,
+    pauseTimer,
+    togglePlayPause,
+    advancePhase,
+    restoreTimerSession,
+    persistTimerSession,
+    rolloverCyclesIfNeeded,
+    incrementCompletedCycles,
+    loadCyclesFromSettings,
+    schedulePendingFollowUp,
+    clearReminderFollowUpTimer,
+    getDurations,
+    getCurrentSelfUpdateKind,
+    getUpdateParentWindow,
+    applyDurationSetting,
+    buildTrayMenu,
+    updateTray,
+    showMainWindow,
+    closeTransitionPopup,
+  },
+  resetForTests() {
+    cachedMacBuildSigned = null;
+    clearWidgetRestoreTimer();
+    suppressWidgetRestoreUntil = 0;
+    windowDragOrigin = null;
+    clearReminderFollowUpTimer();
+    clearMidnightRolloverTimer();
+    stopTick();
+    closeTransitionPopup();
+    nextTransitionId = 0;
+    wasRunningBeforeSuspend = false;
+    targetEpochTime = null;
+    timerState = {
+      activePhase: 'sit',
+      secondsRemaining: 1200,
+      isRunning: false,
+      totalCompletedCycles: 0,
+      pendingTransition: null,
+    };
+  },
+};

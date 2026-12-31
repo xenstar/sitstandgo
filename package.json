@@ -1,7 +1,7 @@
 {
   "name": "sitstandgo",
   "productName": "SitStandGo",
-  "version": "0.3.9",
+  "version": "0.4.8",
   "description": "SitStandGo - a desktop 20-8-2 standing desk reminder",
   "homepage": "https://github.com/xenstar/sitstandgo",
   "main": "main.js",
@@ -9,8 +9,9 @@
     "name": "SitStandGo",
     "email": "support@sitstandgo.app"
   },
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
+    "test": "node --test test/reminder-policy.test.js test/reminder-integration.test.js test/widget-window.test.js test/updater-policy.test.js test/release-policy.test.js",
     "start": "electron .",
     "pack": "electron-builder --dir",
     "dist": "electron-builder --win",
@@ -87,10 +88,9 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icon-512.png",
       "category": "public.app-category.productivity",
-      "artifactName": "SitStandGo-${version}-${arch}-mac.${ext}",
-      "identity": null
+  "artifactName": "SitStandGo-${version}-${arch}-mac.${ext}"
     },
     "linux": {
       "target": [
@@ -103,8 +103,10 @@
           "arch": "x64"
         }
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icon-512.png",
+      "executableName": "sitstandgo",
       "category": "Utility",
+      "synopsis": "20-8-2 standing desk reminder",
       "maintainer": "SitStandGo <support@sitstandgo.app>",
       "artifactName": "SitStandGo-${version}-${arch}.${ext}"
     },

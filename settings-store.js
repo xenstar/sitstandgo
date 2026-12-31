@@ -9,8 +9,14 @@ const DEFAULTS = Object.freeze({
   autoStart: false,
   launchOnBoot: true,
   debugTimer: false,
+  sitDurationMinutes: 20,
+  standDurationMinutes: 8,
+  moveDurationMinutes: 2,
   selectedSound: 'chimes',
   miniMode: false,
+  // Mini widget shape: 'box' (rounded card with always-visible controls) or
+  // 'circle' (round widget that reveals controls on hover and can be dragged).
+  miniShape: 'box',
   pinMiniOnTop: true,
   windowOpacity: 100,
   floatingPopup: true,
@@ -18,6 +24,14 @@ const DEFAULTS = Object.freeze({
   // editing settings.json directly; for now it's a build-time + setting
   // key with default-on behaviour.
   analyticsEnabled: true,
+  // Master switch for every popup channel (floating popup, native toast,
+  // in-app popover). When false the timer still enters the pending state
+  // and the mini widget / tray stay actionable, but nothing pops up.
+  popupNotifications: true,
+  reminderRepeatsEnabled: true,
+  followUpSitMinutes: 5,
+  followUpStandMinutes: 2,
+  followUpMoveMinutes: 5,
   // Empty string means "follow system locale". When the user picks a
   // specific language in Settings, this gets set to the resolved code
   // (e.g. 'zh') so we don't re-detect on every launch.
@@ -26,6 +40,9 @@ const DEFAULTS = Object.freeze({
   cyclesDate: '',
   confirmations: [],
   snoozes: [],
+  // Persisted timer/session snapshot. null means a fresh session or a
+  // pre-persistence upgrade, which keeps the historical startup behavior.
+  timerSession: null,
 });
 
 function defaultSettings() {

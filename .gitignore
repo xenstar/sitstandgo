@@ -54,3 +54,4 @@ coverage/
 .qa-*/
 git-gui-*.png
 capture-running.png
+AGENTS.md

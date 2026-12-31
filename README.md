@@ -9,9 +9,8 @@
 <br/>
 
 [![Download](https://img.shields.io/badge/Download-Windows%20App-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/xenstar/sitstandgo/releases/latest)
-[![Version](https://img.shields.io/badge/version-0.3.6-7c3aed?style=for-the-badge)](https://github.com/xenstar/sitstandgo/releases/latest)
-[![License](https://img.shields.io/badge/license-MIT-16a34a?style=for-the-badge)](#license)
-[![No Telemetry](https://img.shields.io/badge/no-telemetry-f97316?style=for-the-badge)](#privacy)
+[![Version](https://img.shields.io/badge/version-0.4.8-7c3aed?style=for-the-badge)](https://github.com/xenstar/sitstandgo/releases/latest)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-16a34a?style=for-the-badge)](#license)
 
 <br/>
 
@@ -91,17 +90,19 @@ You can confirm, snooze, skip, reset, or switch to the small mini timer if you d
 
 ## ✨ Features
 
-### 🆕 What's new in v0.3.x
+### 🆕 What's new in v0.4.8
 
-- **9-language interface** — English, Chinese (Simplified), Japanese, Korean, Spanish, Portuguese, Russian, Turkish, Vietnamese. Pick a language from Settings → Language, or leave it on **Follow system** to match your Windows locale.
-- **Reset always restarts the timer** — even when the timer was paused. Pressing Reset on a paused phase now starts counting down from the full duration of the current phase.
-- **Correct phase text on every transition** — the floating popup and the in-app popover now always show the prompt for the phase you are entering ("I'm moving" after standing finishes, "Yes, sitting" after moving finishes), never a stale default.
-- **Once-a-day update check** — SitStandGo now checks GitHub for a newer release once per day (down from every 4 hours). Existing installed builds will auto-update the next time they open after this version is published.
-- **Optional anonymous usage analytics** — anonymous pageview, launch, heartbeat, and phase-transition events sent to the self-hosted Umami tracker at `git.s99corp.com`. No personal data, no IPs, no cookies. You can opt out by editing `analyticsEnabled` in `%APPDATA%\StandFit\settings.json` to `false`; a Settings toggle is coming soon.
+- **Reminder copy matches your schedule** — popup and follow-up messages now use your configured standing and moving durations instead of always saying 8 and 2 minutes.
+- **Translation cleanup** — corrected awkward and inconsistent wording across all nine languages, including the English “Are you sitting down?” prompt.
+- **Mini quick-panel fit** — shortened the Japanese, Russian, Turkish, and Vietnamese notification labels so the controls fit cleanly inside the compact widget.
+- **Public release preparation** — the source is now published under the PolyForm Noncommercial License 1.0.0, and GitHub Actions prepares draft Windows, Linux, and macOS releases.
+- **Still there from v0.4.7** — compact Box (120×100) and Circle (96×96) widgets with larger phase labels, countdowns, and next-action cues.
+- **Still there from v0.4.6** — Box or Circle shape setting, circle hover controls, drag-to-move in circle mode, and clean box corners.
+- **Still there from v0.4.5** — tap the next action to start it, the **Popup notifications** master switch, and the mini quick-settings panel.
 
 ### ⏱️ Core timer
 
-- 20-8-2 cycle: sit, stand, move, repeat
+- Default 20-8-2 cycle with customizable sit, stand, and move durations
 - Drift-free countdown that stays accurate while minimized
 - Daily completed-cycle counter
 - Pause, resume, reset, and skip controls
@@ -141,7 +142,9 @@ You can confirm, snooze, skip, reset, or switch to the small mini timer if you d
 - No account
 - No cloud sync
 - Settings are stored locally on your computer
-- Anonymous usage analytics (pageviews, launches, heartbeats, phase transitions) are sent to the self-hosted Umami tracker at `git.s99corp.com` by default. No personal data is collected. You can opt out by editing `analyticsEnabled` in `%APPDATA%\StandFit\settings.json` and setting it to `false`. A Settings toggle is coming soon.
+- Anonymous usage analytics (pageviews, app launches, a 15-minute heartbeat, and phase transitions) are sent to the self-hosted Umami tracker at `git.s99corp.com` by default. No account identifiers or settings are included.
+- Set `analyticsEnabled` to `false` in `%APPDATA%\SitStandGo\settings.json` to stop the custom renderer events. The Umami tracker script still loads and records a pageview unless it is removed from the build.
+- Installed builds contact GitHub Releases to check for and download app updates.
 
 ---
 
@@ -156,10 +159,8 @@ Here is what I would like to add over the coming versions. These are plans, not 
 
 ### 🌐 More platforms
 
-SitStandGo is Windows-only today. The dream is to have it on every device you might want to work from.
+SitStandGo is available for Windows today. Linux and macOS builds are prepared for the next release, with mobile versions still on the wish list.
 
-- **Mac** version
-- **Linux** version
 - **Android** app
 - **iPhone** app
 
@@ -179,7 +180,11 @@ Download the latest Windows build here:
 
 ## 📄 License
 
-MIT
+SitStandGo is **source-available** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+You may inspect, run, modify, and share the software for permitted personal and other noncommercial purposes. Commercial use, commercial redistribution, resale, or offering SitStandGo as a paid product or service is not permitted without a separate written license.
+
+This is not an OSI-approved open-source license because it restricts commercial use.
 
 
 
